@@ -639,6 +639,24 @@ function openDevisUpload(){dvFile=null;document.getElementById('fp-dv').innerHTM
 document.getElementById('fi-dv').addEventListener('change',e=>{dvFile=e.target.files[0];if(dvFile){document.getElementById('fp-dv').innerHTML=`<div class="fp"><span>📎</span><span class="fp-nm">${dvFile.name}</span></div>`;document.getElementById('btn-dv').disabled=false;}});
 setupDZ('dz-dv',f=>{dvFile=f[0];document.getElementById('fp-dv').innerHTML=`<div class="fp"><span>📎</span><span class="fp-nm">${f[0].name}</span></div>`;document.getElementById('btn-dv').disabled=false;});
 
+
+// ═══ LECTURE ROBUSTE DES RÉPONSES IA ═══
+// Extrait le JSON même si l'IA ajoute du texte autour, et convertit les montants écrits en texte ("1 100,00 €") en nombres.
+function parseAIJSON(text){
+  const t=String(text||'').replace(/```json|```/g,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<=a)throw new Error('Réponse IA sans JSON — réessayez');
+  return JSON.parse(t.slice(a,b+1));
+}
+function toNum(v){
+  if(typeof v==='number')return isFinite(v)?v:0;
+  if(v==null)return 0;
+  let s=String(v).replace(/[^0-9,.\-]/g,'');
+  if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');}
+  else if(s.includes(','))s=s.replace(',','.');
+  const n=parseFloat(s);return isFinite(n)?n:0;
+}
+
 async function analyzeDV(){
   if(!dvFile)return;
   const btn=document.getElementById('btn-dv');btn.disabled=true;
@@ -650,7 +668,7 @@ async function analyzeDV(){
     const data=await b64f(dvFile);const mime=mtype(dvFile);
     const prompt=`Tu analyses un devis de chantier. Lis ATTENTIVEMENT chaque ligne et extrait TOUS les postes avec leur montant TTC exact tel qu'écrit dans le document.
 IMPORTANT : lis les colonnes "Total HT" ou "Total TTC" pour chaque poste. Ne mets jamais 0 si un montant est visible.
-Réponds UNIQUEMENT en JSON valide sans backticks :
+Réponds UNIQUEMENT avec le JSON, sans aucune phrase avant ou après, sans backticks. Les montants sont des nombres (ex. 1100.5), jamais du texte :
 {"postes":[{"emoji":"🔨","name":"Demolition et Protection","montant":1100,"type":"mixed"},{"emoji":"⚡","name":"Electricite Generale","montant":3080,"type":"mixed"}]}
 Règles :
 - montant = Total TTC du poste (HT + TVA). Si seulement HT visible, ajoute 10%.
@@ -659,8 +677,9 @@ Règles :
 - Ne jamais mettre montant:0 si un prix est lisible dans le document.`;
     const content=mime==='application/pdf'?[{type:'document',source:{type:'base64',media_type:mime,data}},{type:'text',text:prompt}]:[{type:'image',source:{type:'base64',media_type:mime,data}},{type:'text',text:prompt}];
     const text=await apiCall([{role:'user',content}]);
-    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
-    const c=getC();c.dvPostes=parsed.postes.map(p=>({id:uid(),...p}));
+    const parsed=parseAIJSON(text);
+    if(!Array.isArray(parsed.postes)||!parsed.postes.length)throw new Error('Aucun poste trouvé dans le devis');
+    const c=getC();c.dvPostes=parsed.postes.map(p=>({id:uid(),...p,montant:toNum(p.montant)}));
     log(`✅ ${c.dvPostes.length} postes détectés`);
     c.dvPostes.forEach(p=>log(`  ${p.emoji} ${p.name} — ${fmt(p.montant)} (${p.type})`));
     sv();cM('m-dvu');renderDetail();notif('✅ Devis chargé — '+c.dvPostes.length+' postes');
@@ -844,7 +863,7 @@ function setupDZ(id,cb){const el=document.getElementById(id);el.addEventListener
 // ═══ AI ═══
 async function b64f(f){return new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.onerror=j;x.readAsDataURL(f);});}
 function mtype(f){if(f.type)return f.type;const e=f.name.split('.').pop().toLowerCase();return e==='pdf'?'application/pdf':e==='png'?'image/png':'image/jpeg';}
-async function apiCall(messages){const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:2000,messages})});const d=await r.json();if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');return d.content.map(b=>b.text||'').join('');}
+async function apiCall(messages){const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,messages})});const d=await r.json();if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');return d.content.map(b=>b.text||'').join('');}
 
 async function analyzeDoc(type){
   const files=selFiles[type];if(!files.length)return;
@@ -877,7 +896,8 @@ Réponds UNIQUEMENT en JSON valide sans backticks :
       }
       const content=mime==='application/pdf'?[{type:'document',source:{type:'base64',media_type:mime,data}},{type:'text',text:prompt}]:[{type:'image',source:{type:'base64',media_type:mime,data}},{type:'text',text:prompt}];
       const text=await apiCall([{role:'user',content}]);
-      parsedRes[type]=JSON.parse(text.replace(/```json|```/g,'').trim());
+      parsedRes[type]=parseAIJSON(text);
+      {const r=parsedRes[type];r.montantTotal=toNum(r.montantTotal);(r.lignes||[]).forEach(l=>l.montant=toNum(l.montant));(r.prestations||[]).forEach(l=>l.montant=toNum(l.montant));if(type==='mat'&&!r.lignes)r.lignes=[];if(type!=='mat'&&!r.prestations)r.prestations=[];}
       if(type==='mat'){log(`✅ ${parsedRes[type].fournisseur||'?'} · ${fmt(parsedRes[type].montantTotal)}`);parsedRes[type].lignes.forEach(l=>log(`  → ${l.poste} | ${l.description} | ${fmt(l.montant)}`));}
       else{log(`✅ ${parsedRes[type].entreprise||'?'} · ${fmt(parsedRes[type].montantTotal)}`);parsedRes[type].prestations.forEach(l=>log(`  → ${l.description} | ${fmt(l.montant)}`));}
     }
