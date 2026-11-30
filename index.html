@@ -97,6 +97,10 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 
 /* TABLE */
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.tbl .mono{white-space:nowrap}
+@media(max-width:600px){.tbl{font-size:11px}.tbl th{font-size:9px;padding:5px 4px}.tbl td{padding:6px 4px}.acc-body{padding:12px 10px}}
+
 .tbl th{text-align:left;color:var(--mut);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:5px 7px;border-bottom:1px solid var(--bdr)}
 .tbl td{padding:7px 7px;border-bottom:1px solid var(--s2);vertical-align:middle}
 .tbl tr:last-child td{border-bottom:none}
@@ -573,7 +577,7 @@ function renderDVView(){
   const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
   const mn=c.mano.reduce((s,l)=>s+l.montant,0);
   // Map devis postes to actual spending
-  el.innerHTML=`<table class="tbl">
+  el.innerHTML=`<div class="tbl-scroll"><table class="tbl">
     <thead><tr><th>Poste</th><th class="r">Devis TTC</th><th class="r">Dépensé</th><th class="r">Restant</th></tr></thead>
     <tbody>${c.dvPostes.map(p=>{
       // Try to match with mat postes or mano
@@ -594,7 +598,7 @@ function renderDVView(){
       <td class="mono r">${fmt(mt+mn)}</td>
       <td class="mono r ${mt+mn>c.dvPostes.reduce((s,p)=>s+p.montant,0)?'over':'ok'}">${fmt(c.dvPostes.reduce((s,p)=>s+p.montant,0)-(mt+mn))}</td>
     </tr>
-    </tbody></table>`;
+    </tbody></table></div>`;
 }
 
 // ═══ DEVIS EDIT ═══
@@ -714,7 +718,7 @@ function renderPostes(){
       </div>
       <div class="pi-body" id="pb-${p.id}">
         ${p.budget?`<div class="pbar" style="margin-bottom:10px"><div class="pb ${over?'over':''}" style="width:${pct}%"></div></div>`:''}
-        ${p.lignes.length?`<table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Source</th><th class="r">Montant</th><th></th></tr></thead><tbody>
+        ${p.lignes.length?`<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Source</th><th class="r">Montant</th><th></th></tr></thead><tbody>
         ${p.lignes.map(l=>`<tr>
           <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
           <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
@@ -722,7 +726,7 @@ function renderPostes(){
           <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
           <td class="mono r">${fmt(l.montant)}</td>
           <td style="white-space:nowrap"><button class="ib" onclick="openEL('mat','${p.id}','${l.id}')">✏️</button><button class="ib del" onclick="delL('mat','${p.id}','${l.id}')">✕</button></td>
-        </tr>`).join('')}</tbody></table>`:`<p style="color:var(--mut);font-size:12px;text-align:center;padding:10px">Aucune dépense</p>`}
+        </tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--mut);font-size:12px;text-align:center;padding:10px">Aucune dépense</p>`}
         <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
           <button class="btn btn-sm btn-s" onclick="openManual('mat','${p.id}')">+ Ajouter</button>
           <button class="btn btn-sm btn-s" onclick="openEP('${p.id}')">✏️ Poste</button>
@@ -767,14 +771,14 @@ function renderMano(){
       <div class="amt actual ${dvMano&&tot>dvMano?'over':tot>0?'ok':''}">${fmt(tot)}${dvMano?' / '+fmt(dvMano):''}</div>
     </div>
     ${dvMano?`<div class="pbar" style="margin-bottom:12px"><div class="pb ${tot>dvMano?'over':''}" style="width:${Math.min(tot/dvMano*100,100)}%"></div></div>`:''}
-    <table class="tbl"><thead><tr><th>Date</th><th>Prestation</th><th>Entreprise</th><th class="r">Montant</th><th></th></tr></thead>
+    <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th><th>Prestation</th><th>Entreprise</th><th class="r">Montant</th><th></th></tr></thead>
     <tbody>${c.mano.map(l=>`<tr>
       <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
       <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
       <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
       <td class="mono r">${fmt(l.montant)}</td>
       <td style="white-space:nowrap"><button class="ib" onclick="openEL('mano',null,'${l.id}')">✏️</button><button class="ib del" onclick="delL('mano',null,'${l.id}')">✕</button></td>
-    </tr>`).join('')}</tbody></table>
+    </tr>`).join('')}</tbody></table></div>
   </div>`;
 }
 
@@ -912,17 +916,17 @@ function renderRes(type){
   const el=document.getElementById('res-'+type);el.style.display='block';
   let html='';
   if(type==='mat'){
-    html=`<table class="tbl" style="margin-bottom:10px"><thead><tr><th>Description</th><th>Montant</th><th>Poste</th></tr></thead><tbody>
+    html=`<div class="tbl-scroll"><table class="tbl" style="margin-bottom:10px"><thead><tr><th>Description</th><th>Montant</th><th>Poste</th></tr></thead><tbody>
     ${r.lignes.map((l,i)=>`<tr><td>${l.description}</td><td class="mono">${fmt(l.montant)}</td>
     <td><select class="rp" data-idx="${i}" style="font-size:11px;padding:3px 6px;border:1px solid var(--bdr);border-radius:4px;background:var(--bg)">
       ${c.postes.map(p=>`<option value="${p.id}" ${p.name.toLowerCase().includes(l.poste.toLowerCase().slice(0,4))?'selected':''}>${p.name}</option>`).join('')}
       <option value="__new__">+ Créer : ${l.poste}</option>
     </select></td></tr>`).join('')}
-    </tbody></table>`;
+    </tbody></table></div>`;
   } else {
-    html=`<table class="tbl" style="margin-bottom:10px"><thead><tr><th>Prestation</th><th>Montant</th></tr></thead><tbody>
+    html=`<div class="tbl-scroll"><table class="tbl" style="margin-bottom:10px"><thead><tr><th>Prestation</th><th>Montant</th></tr></thead><tbody>
     ${r.prestations.map(l=>`<tr><td>${l.description}</td><td class="mono">${fmt(l.montant)}</td></tr>`).join('')}
-    </tbody></table>`;
+    </tbody></table></div>`;
   }
   html+=`<div style="display:flex;align-items:center;gap:7px"><label style="font-size:11px;color:var(--mut)">Date :</label><input type="date" id="rd-${type}" value="${date}" style="font-size:12px;padding:5px 8px;border:1px solid var(--bdr);border-radius:4px;background:var(--bg)"></div>`;
   document.getElementById('rc-'+type).innerHTML=html;
