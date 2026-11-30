@@ -489,9 +489,59 @@ let cId=null,selFiles={mat:[],mano:[]},parsedRes={mat:null,mano:null};
 let editL=null,manCtx=null,editPId=null,dvFile=null,editTId=null;
 let calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=null;
 
-function sv(){try{localStorage.setItem('ct4',JSON.stringify(db));}catch(e){}}
-function ld(){try{const d=localStorage.getItem('ct4');if(d)db=JSON.parse(d);}catch(e){}}
+// Mode démo : ouvrir l'appli avec ?demo dans l'adresse. Données fictives, stockées à part des vraies données.
+const DEMO=new URLSearchParams(location.search).has('demo');
+const SKEY=DEMO?'ct4-demo':'ct4';
+function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){}}
+function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}}
+function demoData(){
+  const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+  const id=()=>Math.random().toString(36).slice(2,9);
+  const L=(desc,montant,date,source,note='')=>({id:id(),desc,montant,date,type:'achat',source,note});
+  const M=(desc,montant,date,source,note='')=>({id:id(),desc,montant,date,type:'mano',source,note});
+  const T=(date,desc,cat,time,done)=>({id:id(),date,desc,cat,time,note:'',done});
+  return {chantiers:[
+   {id:id(),name:'Rénovation salle de bain + cuisine',addr:'12 rue des Lilas — Chantier de démonstration',startDate:d(-24),
+    dvPostes:[
+     {id:id(),emoji:'🚿',name:'Plomberie sanitaire',montant:4200,type:'mixed'},
+     {id:id(),emoji:'🧱',name:'Carrelage faience',montant:3600,type:'mixed'},
+     {id:id(),emoji:'⚡',name:'Electricite',montant:2400,type:'mixed'},
+     {id:id(),emoji:'🎨',name:'Peinture',montant:1500,type:'mixed'},
+     {id:id(),emoji:'👷',name:"Main d'oeuvre pose cuisine",montant:2800,type:'mano'}],
+    postes:[
+     {id:id(),name:'Plomberie sanitaire',budget:4200,lignes:[
+       L('Receveur de douche extra-plat 90x120',389,d(-20),'Brico Dépôt (démo)'),
+       L('Mitigeur thermostatique + colonne de douche',265,d(-20),'Brico Dépôt (démo)'),
+       L('Raccords PER, coudes, vannes',148.6,d(-18),'Point P (démo)'),
+       L('Meuble vasque 80 cm + miroir',612,d(-12),'Leroy Merlin (démo)','Modèle changé à la demande du client')]},
+     {id:id(),name:'Carrelage faience',budget:3600,lignes:[
+       L('Carrelage sol grès cérame 60x60 — 18 m²',774,d(-15),'Point P (démo)'),
+       L('Faïence murale 30x60 — 22 m²',836,d(-15),'Point P (démo)'),
+       L('Colle, joints, croisillons',212.4,d(-14),'Brico Dépôt (démo)')]},
+     {id:id(),name:'Electricite',budget:2400,lignes:[
+       L('Tableau électrique + disjoncteurs',486,d(-19),'Rexel (démo)'),
+       L('Spots LED encastrés x12',238.8,d(-10),'Leroy Merlin (démo)'),
+       L('Câbles, gaines, prises',3120,d(-9),'Rexel (démo)','⚠️ Dépassement : remplacement complet du câblage découvert en cours de chantier')]},
+     {id:id(),name:'Peinture',budget:1500,lignes:[
+       L('Peinture murs et plafonds — 30 L',318,d(-4),'Leroy Merlin (démo)')]}],
+    mano:[
+     M('Dépose ancienne cuisine et évacuation',650,d(-22),'Rénov Express (démo)'),
+     M('Pose cuisine — acompte 50 %',1400,d(-6),'Rénov Express (démo)')],
+    tasks:[
+     T(d(-22),'Démolition et dépose','mano','08:00',true),
+     T(d(-15),'Livraison carrelage','livraison','10:00',true),
+     T(d(2),'Pose faïence salle de bain','mano','08:30',false),
+     T(d(5),'Passage électricien — consuel','rdv','14:00',false),
+     T(d(12),'Réception des travaux avec le client','rdv','17:00',false)]},
+   {id:id(),name:'Ravalement façade pavillon',addr:'8 allée des Tilleuls — Chantier de démonstration',startDate:d(7),
+    dvPostes:[{id:id(),emoji:'🏠',name:'Echafaudage',montant:1800,type:'mixed'},{id:id(),emoji:'🎨',name:'Enduit et peinture facade',montant:6900,type:'mixed'}],
+    postes:[],mano:[],tasks:[T(d(7),'Montage échafaudage','mano','08:00',false)]}
+  ]};
+}
+function resetDemo(){if(!confirm('Remettre la démo à zéro ?'))return;localStorage.removeItem(SKEY);db={chantiers:[]};ld();goHome();notif('🔄 Démo réinitialisée');}
 ld();
+function demoBanner(){const b=document.createElement('div');b.style.cssText='background:#c8602a;color:#fff;font-size:12px;padding:8px 12px;text-align:center;line-height:1.5';b.innerHTML='Mode démonstration — données fictives. Modifiez librement. <button onclick="resetDemo()" style="margin-left:6px;background:#fff;color:#c8602a;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">Réinitialiser</button>';document.body.prepend(b);}
+if(DEMO){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBanner);else demoBanner();}
 
 // ═══ UTILS ═══
 function uid(){return Math.random().toString(36).slice(2,9);}
