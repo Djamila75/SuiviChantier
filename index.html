@@ -114,12 +114,21 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .dq-l2 label{display:flex;flex-direction:column;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--mut);gap:2px}
 .dq-l2 input{width:64px;padding:5px 6px;border:1px solid var(--bdr);border-radius:5px;font-size:12px;font-family:'DM Mono',monospace;background:var(--sur)}
 .dq-l2 label:nth-child(2) input{width:48px;font-family:'DM Sans',sans-serif}
-.dq-l2 label:nth-child(3) input{width:78px}
+.dq-l2 label:nth-child(3) input,.dq-l2 label:nth-child(4) input{width:74px}
 .dq-tot{flex:1;text-align:right;font-family:'DM Mono',monospace;font-size:13px;font-weight:500;padding-bottom:5px;white-space:nowrap}
 .dq-tt{display:flex;justify-content:space-between;padding:5px 2px;font-size:13px}
 .dq-tt.big{border-top:2px solid var(--bdr);margin-top:4px;padding-top:8px;font-weight:700;font-size:14px}
 .dq-nt{background:var(--s2);border-radius:7px;padding:9px 11px;margin-top:10px;font-size:12px;line-height:1.5}
 .dq-nt ul{margin:4px 0 0 16px}
+.dq-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+.dq-mode button{background:var(--s2);border:1px solid var(--bdr);border-radius:7px;padding:8px 4px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;color:var(--txt)}
+.dq-mode button.on{background:var(--al);border-color:var(--acc);color:var(--acc)}
+.dq-ck{width:18px;height:18px;accent-color:var(--acc);flex-shrink:0}
+.dq-l.off{opacity:.45}.dq-l.off .dq-des{text-decoration:line-through}
+.dq-l3{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.dq-fck{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer}.dq-fck input{width:16px;height:16px;accent-color:var(--acc)}
+.dq-mut{font-size:11px;color:var(--mut)}
+.dq-l2 label.dim input{opacity:.4;text-decoration:line-through}
 .dq-sv{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s2)}
 #print-devis{display:none}
 @media print{
@@ -333,7 +342,7 @@ input[type=file]{display:none}
       <div class="modal-actions" style="justify-content:flex-start">
         <button class="btn btn-s" onclick="dvSave()">💾 Enregistrer</button>
         <button class="btn btn-s" onclick="dvPrint()">🖨️ PDF / Imprimer</button>
-        <button class="btn btn-p" onclick="dvToChantier()">🏗️ Créer le chantier</button>
+        <button class="btn btn-p" id="btn-dq-ch" onclick="dvToChantier()">🏗️ Créer le chantier</button>
       </div>
     </div>
   </div>
@@ -1376,23 +1385,26 @@ Description : ${desc||'(voir photos)'}${dqInsp.length?`
 
 Les ${dqInsp.length===1?'dernière image est un exemple':dqInsp.length+' dernières images sont des exemples'} de RENDU SOUHAITÉ par le client (inspiration, pas l'existant). Choisis pour la gamme "std" des matériaux, couleurs et équipements proches de ce style, et précise-le dans "gamme". Mentionne le style retenu dans les hypothèses.`:''}
 
-Donne pour CHAQUE ligne trois prix unitaires HT, fourniture et pose comprises, selon trois gammes : "eco" (entrée de gamme), "std" (milieu de gamme), "prem" (haut de gamme). Prix réalistes du marché français actuel, adaptés à la localisation.
-Pour chaque gamme, précise en 2 à 6 mots le matériau ou le produit retenu.
+Fais UNE LIGNE PAR ÉLÉMENT, sans jamais regrouper plusieurs éléments avec « + » : par exemple le miroir, le porte-serviettes, le meuble vasque et le mitigeur sont 4 lignes distinctes. Inclus aussi les lignes de préparation (protection, dépose, évacuation des gravats, nettoyage de fin de chantier).
+Pour CHAQUE ligne, donne séparément deux prix unitaires HT, chacun selon trois gammes "eco" (entrée de gamme), "std" (milieu de gamme), "prem" (haut de gamme) :
+- "mo" = main d'œuvre seule (pose, application, installation) ;
+- "fo" = fourniture seule (produits et matériaux). Mets 0 pour une ligne de pure main d'œuvre (ex. dépose, préparation).
+Prix réalistes du marché français actuel, adaptés à la localisation.
+Pour chaque gamme, précise en 2 à 6 mots le produit ou le matériau retenu (vide si sans objet).
 Estime les quantités à partir de la description et des photos ; si une dimension manque, fais une hypothèse raisonnable et note-la.
-Maximum 14 lignes. Regroupe les lignes par lot (ex. Démolition, Plomberie, Électricité, Carrelage, Peinture, Menuiserie).
+Maximum 25 lignes, regroupées par lot (ex. Préparation, Démolition, Plomberie, Électricité, Carrelage, Peinture, Menuiserie, Accessoires).
 Réponds UNIQUEMENT avec ce JSON, sans phrase avant ou après, sans backticks. Les nombres sont des nombres, jamais du texte :
-{"titre":"","lignes":[{"lot":"","designation":"","unite":"m²","qte":0,"pu":{"eco":0,"std":0,"prem":0},"gamme":{"eco":"","std":"","prem":""}}],"hypotheses":[""],"a_verifier":[""]}`;
+{"titre":"","lignes":[{"lot":"","designation":"","unite":"m²","qte":0,"mo":{"eco":0,"std":0,"prem":0},"fo":{"eco":0,"std":0,"prem":0},"gamme":{"eco":"","std":"","prem":""}}],"hypotheses":[""],"a_verifier":[""]}`;
   const img=p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}});
   const content=[...(dqPhotos.length?[{type:'text',text:'Photos de l\'existant :'}]:[]),...dqPhotos.map(img),...(dqInsp.length?[{type:'text',text:'Exemple(s) de rendu souhaité :'}]:[]),...dqInsp.map(img),{type:'text',text:prompt}];
   try{
-    const text=await streamAI([{role:'user',content}],3500,n=>{document.getElementById('lbl-dq').textContent='Rédaction du devis… '+n+' caractères reçus';});
+    const text=await streamAI([{role:'user',content}],7000,n=>{document.getElementById('lbl-dq').textContent='Rédaction du devis… '+n+' caractères reçus';});
     const res=parseAIJSON(text);
     if(!Array.isArray(res.lignes)||!res.lignes.length)throw new Error('Aucune ligne proposée — précisez la description');
     const prev=dq;
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
-      lignes:res.lignes.map(l=>({id:uid(),lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,
-        pu:{eco:toNum(l.pu?.eco),std:toNum(l.pu?.std),prem:toNum(l.pu?.prem)},gamme:{eco:l.gamme?.eco||'',std:l.gamme?.std||'',prem:l.gamme?.prem||''}}))};
+      lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme}))};
     dqG='std';document.getElementById('lbl-dq').textContent='✅ Devis généré — '+dq.lignes.length+' lignes';
     document.getElementById('dq-result').style.display='block';dvRender();
     setTimeout(()=>document.getElementById('dq-result').scrollIntoView({behavior:'smooth'}),100);
@@ -1400,41 +1412,55 @@ Réponds UNIQUEMENT avec ce JSON, sans phrase avant ou après, sans backticks. L
   document.getElementById('sp-dq').style.display='none';btn.disabled=false;
 }
 
-function dvTotals(g){const ht=dq.lignes.reduce((s,l)=>s+l.qte*(l.pu[g]||0),0);const t=tvaRate();const tva=ht*t/100;return{ht,tva,ttc:ht+tva,t};}
+// Une ligne = main d'œuvre (mo) + fourniture (fo), par gamme. on = ligne retenue ; fourni = fourniture incluse (sinon fournie par le client).
+function g3(o){return{eco:toNum(o?.eco),std:toNum(o?.std),prem:toNum(o?.prem)};}
+function normL(l){const n={id:l.id||uid(),lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte),gamme:{eco:l.gamme?.eco||'',std:l.gamme?.std||'',prem:l.gamme?.prem||''},on:l.on!==false,fourni:l.fourni!==false};
+  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}return n;}
+function normDQ(d){d.lignes=(d.lignes||[]).map(normL);return d;}
+function lpu(l,g){return (l.mo[g]||0)+(l.fourni?(l.fo[g]||0):0);}
+function lt(l,g){return l.on?l.qte*lpu(l,g):0;}
+function dvTotals(g){const ht=dq.lignes.reduce((s,l)=>s+lt(l,g),0);const t=tvaRate();const tva=ht*t/100;return{ht,tva,ttc:ht+tva,t};}
 function dvRender(){
   if(!dq)return;
   document.getElementById('dq-titre').textContent=dq.titre+' — '+dq.num;
   document.getElementById('dq-gammes').innerHTML=Object.keys(G).map(g=>`<button class="dq-g ${g===dqG?'on':''}" onclick="dqG='${g}';dvRender()"><span>${G[g]}</span><strong>${fmt(dvTotals(g).ttc)}</strong></button>`).join('');
-  let lot=null,h='';
+  const withF=dq.lignes.filter(l=>l.fo[dqG]>0),allF=withF.length&&withF.every(l=>l.fourni);
+  let lot=null,h=`<div class="dq-mode"><button class="${allF?'on':''}" onclick="dvAllF(true)">🧰 Main d'œuvre + fournitures</button><button class="${withF.length&&!withF.some(l=>l.fourni)?'on':''}" onclick="dvAllF(false)">👷 Main d'œuvre seule</button></div>`;
   dq.lignes.forEach((l,i)=>{
     if(l.lot!==lot){lot=l.lot;h+=`<div class="dq-lot">${esc(lot)}</div>`;}
-    h+=`<div class="dq-l">
-      <div class="dq-l1"><input class="dq-des" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
-      ${l.gamme[dqG]?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
+    const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
+    h+=`<div class="dq-l ${l.on?'':'off'}">
+      <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
+      ${l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
       <div class="dq-l2">
         <label>Qté<input type="number" step="0.01" value="${l.qte}" onchange="dvSet(${i},'qte',this.value)"></label>
         <label>Unité<input value="${esc(l.unite)}" onchange="dvSet(${i},'unite',this.value)"></label>
-        <label>PU HT<input type="number" step="0.01" value="${l.pu[dqG]}" onchange="dvSet(${i},'pu',this.value)"></label>
-        <div class="dq-tot">${fmt(l.qte*(l.pu[dqG]||0))}</div>
-      </div></div>`;
+        <label>M.O. /u<input type="number" step="0.01" value="${l.mo[dqG]}" onchange="dvSet(${i},'mo',this.value)"></label>
+        <label class="${l.fourni?'':'dim'}">Fourn. /u<input type="number" step="0.01" value="${l.fo[dqG]}" onchange="dvSet(${i},'fo',this.value)"></label>
+      </div>
+      <div class="dq-l3">${hasF?`<label class="dq-fck"><input type="checkbox" ${l.fourni?'checked':''} onchange="dvSet(${i},'fourni',this.checked)"> Fourniture incluse</label>`:'<span class="dq-mut">Main d\'œuvre uniquement</span>'}<div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
+    </div>`;
   });
   document.getElementById('dq-lignes').innerHTML=h;
-  const T=dvTotals(dqG);
-  document.getElementById('dq-totaux').innerHTML=`<div class="dq-tt"><span>Total HT</span><span class="mono">${fmt(T.ht)}</span></div>`+
+  const T=dvTotals(dqG),nOff=dq.lignes.filter(l=>!l.on).length,nCl=dq.lignes.filter(l=>l.on&&!l.fourni&&l.fo[dqG]>0).length;
+  document.getElementById('dq-totaux').innerHTML=(nOff||nCl?`<div class="dq-mut" style="margin-bottom:6px">${nOff?nOff+' ligne(s) retirée(s)':''}${nOff&&nCl?' · ':''}${nCl?nCl+' fourniture(s) à la charge du client':''}</div>`:'')+`<div class="dq-tt"><span>Total HT</span><span class="mono">${fmt(T.ht)}</span></div>`+
     (T.t?`<div class="dq-tt"><span>TVA ${String(T.t).replace('.',',')} %</span><span class="mono">${fmt(T.tva)}</span></div>`:`<div class="dq-tt" style="font-size:11px;color:var(--mut)"><span>TVA non applicable, art. 293 B du CGI</span><span></span></div>`)+
     `<div class="dq-tt big"><span>Total TTC — gamme ${G[dqG]}</span><span class="mono">${fmt(T.ttc)}</span></div>`;
   const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
   document.getElementById('dq-notes').innerHTML=(dq.hypotheses.length?`<div class="dq-nt"><strong>Hypothèses retenues</strong><ul>${li(dq.hypotheses)}</ul></div>`:'')+(dq.a_verifier.length?`<div class="dq-nt"><strong>À vérifier sur place</strong><ul>${li(dq.a_verifier)}</ul></div>`:'');
+  const bc=document.getElementById('btn-dq-ch');if(bc)bc.textContent=dvLinkedC()?'🔄 Mettre à jour le chantier':'🏗️ Créer le chantier';
 }
-function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='pu')l.pu[dqG]=toNum(v);else l[k]=v;dvRender();}
-function dvDel(i){if(!confirm('Supprimer cette ligne ?'))return;dq.lignes.splice(i,1);dvRender();}
-function dvAddLine(){const lot=dq.lignes.length?dq.lignes[dq.lignes.length-1].lot:'Divers';dq.lignes.push({id:uid(),lot,designation:'Nouvelle ligne',unite:'u',qte:1,pu:{eco:0,std:0,prem:0},gamme:{eco:'',std:'',prem:''}});dvRender();}
+function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='mo'||k==='fo')l[k][dqG]=toNum(v);else l[k]=v;dvRender();}
+function dvAllF(on){dq.lignes.forEach(l=>l.fourni=on);dvRender();notif(on?'🧰 Fournitures incluses':'👷 Main d\'œuvre seule — fournitures à la charge du client');}
+function dvDel(i){if(!confirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
+function dvAddLine(){const lot=dq.lignes.length?dq.lignes[dq.lignes.length-1].lot:'Divers';dq.lignes.push(normL({lot,designation:'Nouvelle ligne',unite:'u',qte:1,mo:{},fo:{}}));dvRender();}
+function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
 function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
 function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();dq.gammeChoisie=dqG;const i=db.devis.findIndex(d=>d.id===dq.id);const copy=JSON.parse(JSON.stringify(dq));if(i>=0)db.devis[i]=copy;else db.devis.unshift(copy);sv();dvRenderSaved();notif('💾 Devis enregistré');}
 function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-saved-card').style.display=L.length?'block':'none';
-  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.reduce((s,l)=>s+l.qte*(l.pu[g]||0),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
-function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dq=JSON.parse(JSON.stringify(d));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
+  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
+function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
   document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();document.getElementById('dq-result').scrollIntoView({behavior:'smooth'});}
 function dvRemove(id){if(!confirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
@@ -1444,8 +1470,9 @@ function dvPrint(){
   if(!e.nm||!e.siret)notif('⚠️ Pensez à remplir « Mon entreprise » (nom, SIRET)');
   const fin=new Date(dq.date);fin.setDate(fin.getDate()+(e.val||30));
   let lot=null,rows='';
-  dq.lignes.forEach(l=>{if(l.lot!==lot){lot=l.lot;rows+=`<tr class="p-lot"><td colspan="5">${esc(lot)}</td></tr>`;}
-    rows+=`<tr><td>${esc(l.designation)}${l.gamme[dqG]?`<div class="p-gm">${esc(l.gamme[dqG])}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(l.pu[dqG])}</td><td class="r">${fmt(l.qte*(l.pu[dqG]||0))}</td></tr>`;});
+  dq.lignes.filter(l=>l.on).forEach(l=>{if(l.lot!==lot){lot=l.lot;rows+=`<tr class="p-lot"><td colspan="5">${esc(lot)}</td></tr>`;}
+    const sub=[l.fourni&&l.gamme[dqG]?esc(l.gamme[dqG]):'',(l.fo[dqG]>0)?(l.fourni?'Fourniture et pose':'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ');
+    rows+=`<tr><td>${esc(l.designation)}${sub?`<div class="p-gm">${sub}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(lpu(l,dqG))}</td><td class="r">${fmt(lt(l,dqG))}</td></tr>`;});
   document.getElementById('print-devis').innerHTML=`
   <div class="p-head"><div><div class="p-ent">${esc(e.nm||'Nom de l\'entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div></div>
     <div class="p-box"><div class="p-ti">DEVIS N° ${esc(dq.num)}</div><div>Date : ${new Date(dq.date).toLocaleDateString('fr-FR')}</div><div>Valable jusqu'au ${fin.toLocaleDateString('fr-FR')}</div></div></div>
@@ -1461,12 +1488,14 @@ function dvPrint(){
 
 function dvToChantier(){
   if(!dq)return;dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();
-  const t=tvaRate(),lots={};
-  dq.lignes.forEach(l=>{lots[l.lot]=(lots[l.lot]||0)+l.qte*(l.pu[dqG]||0)*(1+t/100);});
-  const em=n=>{n=na(n).toLowerCase();return /plomb|sanit/.test(n)?'🚿':/elec/.test(n)?'⚡':/carrel|faience|sol/.test(n)?'🧱':/peint/.test(n)?'🎨':/menuis|porte|fenetre/.test(n)?'🚪':/demol|depose/.test(n)?'🔨':/isol|platr|cloison/.test(n)?'🏠':'🔧';};
-  const c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),addr:dq.adresse,startDate:'',
-    dvPostes:Object.entries(lots).map(([n,m])=>({id:uid(),emoji:em(n),name:n,montant:Math.round(m*100)/100,type:'mixed'})),postes:[],mano:[],tasks:[]};
-  db.chantiers.unshift(c);dq.gammeChoisie=dqG;dvSave();sv();notif('🏗️ Chantier créé à partir du devis');openC(c.id);
+  const t=tvaRate(),lots={},onlyMO={};
+  dq.lignes.filter(l=>l.on).forEach(l=>{lots[l.lot]=(lots[l.lot]||0)+lt(l,dqG)*(1+t/100);if(!(l.fourni&&l.fo[dqG]>0))onlyMO[l.lot]=onlyMO[l.lot]!==false;else onlyMO[l.lot]=false;});
+  const em=n=>{n=na(n).toLowerCase();return /plomb|sanit/.test(n)?'🚿':/elec/.test(n)?'⚡':/carrel|faience|sol/.test(n)?'🧱':/peint/.test(n)?'🎨':/menuis|porte|fenetre/.test(n)?'🚪':/demol|depose/.test(n)?'🔨':/isol|platr|cloison/.test(n)?'🏠':/prepa|protect|nettoy/.test(n)?'🧹':/access/.test(n)?'🪞':'🔧';};
+  const postes=Object.entries(lots).map(([n,m])=>({id:uid(),emoji:em(n),name:n,montant:Math.round(m*100)/100,type:onlyMO[n]?'mano':'mixed'}));
+  let c=dvLinkedC();
+  if(c){if(!confirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;}
+  else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
+  dq.gammeChoisie=dqG;dvSave();sv();notif(dvLinkedC()&&c.postes.length+c.mano.length?'🔄 Budget du chantier mis à jour':'🏗️ Chantier prêt pour le suivi des dépenses');openC(c.id);
   const a=document.getElementById('acc-devis');if(a&&!a.classList.contains('open'))toggleAcc('acc-devis');
 }
 
@@ -1501,7 +1530,7 @@ function mdSave(){const desc=document.getElementById('dq-desc').value.trim();if(
 // ═══ COPIER UN DEVIS ═══
 // Repartir d'un devis déjà chiffré : nouveau numéro, client vide, lignes et prix conservés (sans IA).
 function dvCopy(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;
-  dq=JSON.parse(JSON.stringify(d));dq.id=uid();dq.num=dvNextNum();dq.date=tod();dq.client='';dq.adresse='';dqG=d.gammeChoisie||'std';dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();
+  dq=normDQ(JSON.parse(JSON.stringify(d)));dq.id=uid();dq.num=dvNextNum();delete dq.chantierId;dq.date=tod();dq.client='';dq.adresse='';dqG=d.gammeChoisie||'std';dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();
   document.getElementById('dq-cl').value='';document.getElementById('dq-ad').value='';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();notif('📄 Copie créée — ajustez les quantités et le client');document.getElementById('dq-cl').scrollIntoView({behavior:'smooth'});}
 
