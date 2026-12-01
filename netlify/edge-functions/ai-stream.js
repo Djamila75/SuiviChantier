@@ -3,7 +3,7 @@
 const MODEL = 'claude-sonnet-4-6';
 const MAX_TOKENS = 8000;
 const MAX_BODY = 9 * 1024 * 1024; // 9 Mo (photos comprises)
-const ALLOWED_TOOLS = ['devis'];
+const ALLOWED_TOOLS = ['devis', 'fournisseur'];
 
 const deny = (status, message) =>
   new Response(JSON.stringify({ error: { message } }), { status, headers: { 'content-type': 'application/json' } });

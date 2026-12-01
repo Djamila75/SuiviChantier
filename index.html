@@ -56,6 +56,16 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-hdr-l{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
 .acc-body{display:none;padding:14px 16px;border-top:1px solid var(--bdr)}
 .acc-body.open{display:block}
+.px-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.px-top label{font-size:12px;display:flex;gap:6px;align-items:center}.px-top input[type=search]{flex:1 1 160px;min-width:0;padding:7px 10px;border:1px solid var(--bdr);border-radius:8px}
+.px-lot{font-weight:700;font-size:13px;padding:9px 4px;border-bottom:1px solid var(--bdr);cursor:pointer}
+.px-r{padding:8px 0;border-bottom:1px dashed var(--bdr)}.px-u{width:60px;flex:0 0 60px}
+.px-g{display:grid;grid-template-columns:52px repeat(3,1fr);gap:4px;align-items:center;font-size:11px;margin-top:5px}.px-g b{text-align:center;font-weight:600;color:var(--mut)}.px-g input{width:100%;min-width:0;padding:5px;font-size:12px;box-sizing:border-box}
+.src{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;margin:3px 0 0 26px}.src.g{background:var(--gl);color:var(--grn)}.src.f{background:#e3ecf7;color:#1f4f8a}.src.ia{background:var(--al);color:var(--acc)}
+.dq-pb{background:none;border:1px solid var(--bdr);border-radius:6px;font-size:11px;padding:3px 7px;cursor:pointer;margin-right:4px}
+.dq-prod{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;background:var(--s2);padding:8px;border-radius:8px}.dq-prod input{flex:1 1 120px;min-width:0;font-size:12px;padding:6px}
+.fn-box{border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px}
+.fn-l{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--bdr)}
+.fn-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fn-opts label{display:flex;flex-direction:column;font-size:11px;flex:1 1 140px}.fn-opts input{margin-top:3px;padding:6px;font-size:13px}
 .eq-o{border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-top:8px}
 .eq-j,.eq-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.eq-j input,.eq-f input,.eq-f select{flex:1 1 100px;min-width:0;font-size:13px}
 .eq-f{background:var(--s2);border-radius:10px;padding:10px;margin-bottom:6px}
@@ -307,6 +317,11 @@ input[type=file]{display:none}
     <button class="btn btn-s btn-sm" onclick="dvNew()">+ Nouveau devis</button>
   </div>
 
+  <div class="acc" style="margin-bottom:14px;background:var(--sur)">
+    <div class="acc-hdr" onclick="toggleAcc('acc-px');prixRender()"><div class="acc-hdr-l">💰 Ma grille de prix <span id="px-n" class="badge b-neu"></span></div><span id="acc-px-chev">▾</span></div>
+    <div class="acc-body" id="acc-px"><div id="px-body"></div></div>
+  </div>
+
   <div class="card" id="fc-card" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" class="card-title">🧾 Mes factures
       <span style="display:flex;gap:5px"><button class="btn btn-g btn-sm" onclick="fcExport()">📊 Export CSV</button><button class="btn btn-g btn-sm" onclick="fcExportLignes()">📄 Export détaillé</button></span></div>
@@ -371,10 +386,12 @@ input[type=file]{display:none}
   <div id="dq-result" style="display:none">
     <div class="card">
       <div class="card-title" id="dq-titre">Devis</div>
-      <div class="dq-warn">⚠️ Prix estimés par l'IA à partir de moyennes du marché. Vérifiez chaque ligne et ajustez à vos propres tarifs avant d'envoyer le devis.</div>
+      <div class="dq-warn">⚠️ Vérifiez chaque ligne avant d'envoyer le devis. 📗 = prix de votre grille · 🧾 = prix fournisseur · 🤖 = estimation de l'IA, à contrôler.</div>
       <div class="dq-gammes" id="dq-gammes"></div>
       <div id="dq-lignes"></div>
-      <button class="btn btn-s btn-sm" onclick="dvAddLine()" style="margin:8px 0 12px">+ Ajouter un nouveau poste</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button></div>
+      <input type="file" id="fi-fn" accept="image/*,.pdf" style="display:none">
+      <div id="fn-box" class="fn-box" style="display:none"></div>
       <div id="dq-totaux"></div>
       <div id="dq-notes"></div>
       <div class="modal-actions" style="justify-content:flex-start">
@@ -1414,7 +1431,7 @@ function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value
 function openDevis(){
   if(DEMO&&!entGet().nm){try{localStorage.setItem(entKey(),JSON.stringify({nm:'Rénov Express (démo)',siret:'000 000 000 00000',ad:'1 rue de l\'Exemple, 95000 Ville',tel:'06 00 00 00 00',mail:'contact@exemple.fr',tva:'10',val:30,ass:'Assureur Démo, contrat n° 000000'}));}catch(e){}}
   cId=null;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;
-  showPg('devis');entLoad();dvRenderSaved();fcRender();mdRender();
+  showPg('devis');entLoad();dvRenderSaved();fcRender();mdRender();prixRender();
   if(!entGet().nm){const b=document.getElementById('acc-ent');if(!b.classList.contains('open'))toggleAcc('acc-ent');}
 }
 function dvNew(){dq=null;dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';window.scrollTo(0,0);}
@@ -1462,7 +1479,7 @@ const G3N={"type":"object","properties":{"eco":{"type":"number"},"std":{"type":"
 const DEVIS_TOOL={name:'devis',description:'Enregistre le devis de travaux détaillé.',input_schema:{type:'object',properties:{
   titre:{type:'string'},
   lignes:{type:'array',items:{type:'object',properties:{lot:{type:'string'},designation:{type:'string'},unite:{type:'string'},qte:{type:'number'},mo:G3N,fo:G3N,
-    gamme:{type:'object',properties:{eco:{type:'string'},std:{type:'string'},prem:{type:'string'}}}},required:['lot','designation','unite','qte','mo','fo']}},
+    gamme:{type:'object',properties:{eco:{type:'string'},std:{type:'string'},prem:{type:'string'}}},grille:{type:'boolean'}},required:['lot','designation','unite','qte','mo','fo']}},
   hypotheses:{type:'array',items:{type:'string'}},a_verifier:{type:'array',items:{type:'string'}}},required:['titre','lignes']}};
 async function dvGenerate(){
   const cl=document.getElementById('dq-cl').value.trim(),ad=document.getElementById('dq-ad').value.trim(),tr=document.getElementById('dq-tr').value.trim(),desc=document.getElementById('dq-desc').value.trim();
@@ -1484,7 +1501,12 @@ Prix réalistes du marché français actuel, adaptés à la localisation.
 Pour chaque gamme, précise en 2 à 6 mots le produit ou le matériau retenu (vide si sans objet).
 Estime les quantités à partir de la description et des photos ; si une dimension manque, fais une hypothèse raisonnable et note-la.
 Maximum 25 lignes, regroupées par lot (ex. Préparation, Démolition, Plomberie, Électricité, Carrelage, Peinture, Menuiserie, Accessoires).
-Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont des nombres.`;
+Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont des nombres.
+
+GRILLE DE PRIX DE L'ARTISAN (prix unitaires HT, format : poste | prestation | unité | mo éco/std/prem | fo éco/std/prem) :
+${prixPrompt()}
+
+Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMENT ses prix mo et fo (même unité) et mets "grille": true. Sinon estime les prix toi-même, cohérents avec le niveau de la grille, et mets "grille": false.`;
   const img=p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}});
   const content=[...(dqPhotos.length?[{type:'text',text:'Photos de l\'existant :'}]:[]),...dqPhotos.map(img),...(dqInsp.length?[{type:'text',text:'Exemple(s) de rendu souhaité :'}]:[]),...dqInsp.map(img),{type:'text',text:prompt}];
   try{
@@ -1496,7 +1518,7 @@ Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont 
     const prev=dq;
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
-      lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme}))};
+      lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme,src:l.grille===true?'grille':'ia'}))};
     dqG='std';document.getElementById('lbl-dq').textContent='✅ Devis généré — '+dq.lignes.length+' lignes';
     document.getElementById('dq-result').style.display='block';dvRender();
     setTimeout(()=>document.getElementById('dq-result').scrollIntoView({behavior:'smooth'}),100);
@@ -1507,7 +1529,7 @@ Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont 
 // Une ligne = main d'œuvre (mo) + fourniture (fo), par gamme. on = ligne retenue ; fourni = fourniture incluse (sinon fournie par le client).
 function g3(o){return{eco:toNum(o?.eco),std:toNum(o?.std),prem:toNum(o?.prem)};}
 function normL(l){const n={id:l.id||uid(),lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte),gamme:{eco:l.gamme?.eco||'',std:l.gamme?.std||'',prem:l.gamme?.prem||''},on:l.on!==false,fourni:l.fourni!==false};
-  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}return n;}
+  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;return n;}
 function normDQ(d){d.lignes=(d.lignes||[]).map(normL);return d;}
 function lpu(l,g){return (l.mo[g]||0)+(l.fourni?(l.fo[g]||0):0);}
 function lt(l,g){return l.on?l.qte*lpu(l,g):0;}
@@ -1524,13 +1546,16 @@ function dvRender(){
     const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
     h+=`<div class="dq-l ${l.on?'':'off'}">
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
-      ${l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
+      ${l.src==='grille'?'<span class="src g">📗 Ma grille</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
+      ${l.produit?`<div class="dq-gm">🛒 ${l.produit.url?`<a href="${esc(l.produit.url)}" target="_blank" rel="noopener">${esc(prodTxt(l)||'Voir le produit')}</a>`:esc(prodTxt(l))}</div>`:l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
       <div class="dq-l2">
         <label>Qté<input type="number" step="0.01" value="${l.qte}" onchange="dvSet(${i},'qte',this.value)"></label>
         <label>Unité<input value="${esc(l.unite)}" onchange="dvSet(${i},'unite',this.value)"></label>
         <label>M.O. /u<input type="number" step="0.01" value="${l.mo[dqG]}" onchange="dvSet(${i},'mo',this.value)"></label>
         <label class="${l.fourni?'':'dim'}">Fourn. /u<input type="number" step="0.01" value="${l.fo[dqG]}" onchange="dvSet(${i},'fo',this.value)"></label>
       </div>
+      ${dqProd.has(l.id)?`<div class="dq-prod"><input placeholder="Produit (ex. Baignoire Jacob Delafon 170)" value="${esc(l.produit?.nom||'')}" onchange="prodSet(${i},'nom',this.value)"><input placeholder="Référence" value="${esc(l.produit?.ref||'')}" onchange="prodSet(${i},'ref',this.value)"><input type="url" placeholder="Lien du produit (Leroy Merlin, Castorama…)" value="${esc(l.produit?.url||'')}" onchange="prodSet(${i},'url',this.value)"><input type="number" step="0.01" placeholder="Prix HT €" value="${l.produit?.prix||''}" onchange="prodSet(${i},'prix',this.value)"></div>`:''}
+      <div style="margin-top:6px"><button class="dq-pb" onclick="dqProd.has('${l.id}')?dqProd.delete('${l.id}'):dqProd.add('${l.id}');dvRender()">🛒 Produit choisi</button><button class="dq-pb" onclick="prixFromLine(${i})">📗 Ajouter à ma grille</button></div>
       <div class="dq-l3"><label class="dq-fck"><input type="checkbox" ${l.fourni?'checked':''} onchange="dvSet(${i},'fourni',this.checked)"> Fourniture incluse${!hasF&&!(l.mo[dqG]>0)?' <span class="dq-mut">(saisir les prix)</span>':''}</label><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
     </div>`;
   });
@@ -1544,7 +1569,7 @@ function dvRender(){
   document.getElementById('dq-notes').innerHTML=(dq.hypotheses.length?`<div class="dq-nt"><strong>Hypothèses retenues</strong><ul>${li(dq.hypotheses)}</ul></div>`:'')+(dq.a_verifier.length?`<div class="dq-nt"><strong>À vérifier sur place</strong><ul>${li(dq.a_verifier)}</ul></div>`:'');
   const bc=document.getElementById('btn-dq-ch');if(bc)bc.textContent=dvLinkedC()?'🔄 Mettre à jour le chantier':'🏗️ Créer le chantier';
 }
-function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='mo'||k==='fo')l[k][dqG]=toNum(v);else l[k]=v;dvRender();}
+function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='mo'||k==='fo'){l[k][dqG]=toNum(v);if(l.src==='ia')l.src='';}else l[k]=v;dvRender();}
 function dvAllF(on){dq.lignes.forEach(l=>l.fourni=on);dvRender();notif(on?'🧰 Fournitures incluses':'👷 Main d\'œuvre seule — fournitures à la charge du client');}
 function dvDel(i){if(!confirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
 function dvAddLine(i){
@@ -1571,7 +1596,7 @@ function dvPrint(){
   const fin=new Date(dq.date);fin.setDate(fin.getDate()+(e.val||30));
   let lot=null,rows='';
   dq.lignes.filter(l=>l.on).forEach(l=>{if(l.lot!==lot){lot=l.lot;rows+=`<tr class="p-lot"><td colspan="5">${esc(lot)}</td></tr>`;}
-    const sub=[l.fourni&&l.gamme[dqG]?esc(l.gamme[dqG]):'',(l.fo[dqG]>0)?(l.fourni?'Fourniture et pose':'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ');
+    const sub=[l.fourni&&l.produit?esc(prodTxt(l)):l.fourni&&l.gamme[dqG]?esc(l.gamme[dqG]):'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ');
     rows+=`<tr><td>${esc(l.designation)}${sub?`<div class="p-gm">${sub}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(lpu(l,dqG))}</td><td class="r">${fmt(lt(l,dqG))}</td></tr>`;});
   document.getElementById('print-devis').innerHTML=`
   <div class="p-head"><div><div class="p-ent">${esc(e.nm||'Nom de l\'entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div></div>
@@ -1673,7 +1698,7 @@ function fcFromDevis(){
   const f={id:uid(),num:fcNextNum(),date:tod(),echeance:ech.toISOString().slice(0,10),devisId:dq.id,devisNum:dq.num,chantierId:c?c.id:null,
     client:dq.client,adresse:dq.adresse,titre:dq.titre,pro,ent:e,
     lignes:dq.lignes.filter(l=>l.on).map(l=>({lot:l.lot,designation:l.designation,unite:l.unite,qte:l.qte,pu:lpu(l,dqG),total:lt(l,dqG),
-      sub:[l.fourni&&l.gamme[dqG]?l.gamme[dqG]:'',(l.fo[dqG]>0)?(l.fourni?'Fourniture et pose':'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ')})),
+      sub:[l.fourni&&l.produit?prodTxt(l):l.fourni&&l.gamme[dqG]?l.gamme[dqG]:'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ')})),
     ht:T.ht,t:T.t,tva:T.tva,ttc:T.ttc,acomptes:acs,deduit:ded,net:Math.round((T.ttc-ded)*100)/100,statut:'emise'};
   if(!confirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
   db.factures=db.factures||[];db.factures.unshift(f);sv();fcRender();notif('🧾 Facture '+f.num+' créée');fcPrint(f.id);}
@@ -1862,6 +1887,119 @@ function eqDel(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);const n=
   if(!confirm('Retirer '+o.nom+' de l\'équipe ?'+(n?'\n\nSes '+n+' journée(s) déjà saisie(s) restent dans les dépenses de main d\'œuvre.':'')))return;
   c.mano.filter(l=>l.ouvrierId===id).forEach(l=>delete l.ouvrierId);c.ouvriers=c.ouvriers.filter(x=>x.id!==id);eqOpen=null;sv();renderDetail();}
 
+// ═══ GRILLE DE PRIX ═══
+// Prix HT de départ (France, hors Île-de-France), à ajuster par l'artisan. Sources : guides de prix 2026
+// (travaux.com, Obat, abctravaux, La Maison Saint-Gobain, Habitatpresto). mo/fo = [éco, standard, premium].
+const P=(lot,designation,unite,mo,fo)=>({lot,designation,unite,mo:{eco:mo[0],std:mo[1],prem:mo[2]},fo:{eco:fo[0],std:fo[1],prem:fo[2]}});
+const PRIX_DEFAUT=[
+ P('Préparation','Protection des sols et des meubles','m²',[3,4,5],[1,1.5,2]),
+ P('Préparation','Évacuation des gravats en déchetterie','forfait',[150,250,400],[100,150,250]),
+ P('Préparation','Nettoyage de fin de chantier','forfait',[150,250,400],[0,0,0]),
+ P('Démolition','Dépose de baignoire ou receveur','u',[150,200,280],[0,0,0]),
+ P('Démolition','Dépose de WC ou lavabo','u',[70,90,120],[0,0,0]),
+ P('Démolition','Dépose de carrelage sol ou mur','m²',[15,20,28],[0,0,0]),
+ P('Démolition','Dépose d\'une cuisine','forfait',[300,450,650],[0,0,0]),
+ P('Peinture','Préparation des murs (rebouchage, ponçage)','m²',[4,6,9],[1,1.5,2.5]),
+ P('Peinture','Peinture murs, impression + 2 couches','m²',[10,14,18],[3,5,9]),
+ P('Peinture','Peinture plafond, impression + 2 couches','m²',[13,17,22],[3,5,9]),
+ P('Peinture','Peinture d\'une porte (2 faces)','u',[45,60,80],[8,12,20]),
+ P('Peinture','Pose de papier peint','m²',[12,16,22],[5,12,30]),
+ P('Revêtements','Ragréage du sol','m²',[8,12,15],[4,6,8]),
+ P('Revêtements','Pose de carrelage au sol','m²',[30,40,55],[15,30,65]),
+ P('Revêtements','Pose de faïence murale','m²',[35,45,60],[15,30,60]),
+ P('Revêtements','Pose de parquet stratifié','m²',[12,18,25],[10,20,35]),
+ P('Revêtements','Pose de parquet contrecollé','m²',[22,30,40],[30,50,90]),
+ P('Revêtements','Pose de sol vinyle (lames)','m²',[12,18,25],[12,25,45]),
+ P('Revêtements','Pose de plinthes','ml',[5,7,10],[2,4,8]),
+ P('Plâtrerie','Cloison en plaques de plâtre','m²',[22,30,40],[12,18,28]),
+ P('Plâtrerie','Doublage isolant collé','m²',[18,25,32],[15,22,35]),
+ P('Plâtrerie','Faux plafond en plaques de plâtre','m²',[28,35,45],[14,20,30]),
+ P('Plomberie','Pose WC suspendu avec bâti-support','u',[300,400,550],[250,450,900]),
+ P('Plomberie','Pose WC à poser','u',[150,200,280],[100,220,450]),
+ P('Plomberie','Pose meuble vasque avec mitigeur','u',[150,220,300],[200,450,1000]),
+ P('Plomberie','Pose receveur et paroi de douche','u',[450,650,900],[300,700,1500]),
+ P('Plomberie','Création douche à l\'italienne (étanchéité, siphon)','u',[900,1300,1800],[400,800,1500]),
+ P('Plomberie','Pose de baignoire','u',[300,400,550],[250,600,1500]),
+ P('Plomberie','Remplacement d\'un mitigeur','u',[70,90,120],[50,120,250]),
+ P('Plomberie','Pose chauffe-eau électrique 200 L','u',[250,350,450],[400,650,1000]),
+ P('Plomberie','Pose radiateur sèche-serviettes','u',[120,160,220],[120,300,700]),
+ P('Électricité','Pose prise de courant','u',[35,50,70],[10,20,40]),
+ P('Électricité','Pose interrupteur','u',[30,45,60],[8,18,40]),
+ P('Électricité','Création point lumineux','u',[50,70,100],[15,40,100]),
+ P('Électricité','Prise spécialisée 32 A (plaque de cuisson)','u',[80,120,160],[25,40,60]),
+ P('Électricité','Remplacement tableau électrique','u',[400,600,900],[300,600,1100]),
+ P('Menuiserie','Pose bloc-porte intérieur','u',[120,170,250],[100,220,500]),
+ P('Menuiserie','Pose cuisine équipée','ml',[150,220,300],[300,700,1500]),
+ P('Menuiserie','Pose plan de travail','ml',[40,60,90],[50,120,350]),
+ P('Main d\'œuvre','Journée de manœuvre','jour',[180,220,260],[0,0,0]),
+ P('Main d\'œuvre','Journée d\'ouvrier qualifié','jour',[260,320,400],[0,0,0]),
+ P('Main d\'œuvre','Heure d\'artisan','h',[35,45,60],[0,0,0])];
+function prixL(){if(!db.prix){db.prix=PRIX_DEFAUT.map(p=>({id:uid(),...JSON.parse(JSON.stringify(p))}));}return db.prix;}
+function prixCoef(){return db.prixCoef||1;}
+let prixOpenLot=null,prixQ='';
+function prixRender(){const el=document.getElementById('px-body');if(!el)return;const L=prixL(),q=na(prixQ).toLowerCase();
+  document.getElementById('px-n').textContent=L.length+' prestations';
+  const lots=[...new Set(L.map(p=>p.lot))];
+  const num=(p,k,g)=>`<input type="number" step="0.01" value="${p[k][g]}" onchange="prixSet('${p.id}','${k}','${g}',this.value)">`;
+  el.innerHTML=`<div class="px-top"><label>Coefficient région <select onchange="db.prixCoef=parseFloat(this.value);sv();prixRender()">${[[0.95,'× 0,95 — zone rurale'],[1,'× 1 — province'],[1.1,'× 1,10 — grande ville'],[1.2,'× 1,20 — Île-de-France']].map(([v,t])=>`<option value="${v}" ${prixCoef()===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <input type="search" placeholder="🔍 Rechercher (ex. carrelage)" value="${esc(prixQ)}" oninput="prixQ=this.value;prixRender();const s=document.querySelector('.px-top input[type=search]');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
+    <p class="dq-mut" style="margin:6px 0 10px">Prix HT avant coefficient. L'IA reprend ces prix quand une ligne du devis correspond. Ajustez-les à vos tarifs.</p>
+    ${lots.map(lot=>{const R=L.filter(p=>p.lot===lot&&(!q||na(p.designation+' '+p.lot).toLowerCase().includes(q)));if(!R.length)return '';const open=q||prixOpenLot===lot;
+      return`<div class="px-lot" data-l="${esc(lot)}" onclick="prixOpenLot=prixOpenLot===this.dataset.l?null:this.dataset.l;prixRender()">${esc(lot)} <span class="dq-mut">(${R.length}) ${open?'▴':'▾'}</span></div>
+      ${open?R.map(p=>`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"><input class="px-u" value="${esc(p.unite)}" onchange="prixSet('${p.id}','unite',null,this.value)" title="Unité"><button class="dq-x" onclick="prixDel('${p.id}')">✕</button></div>
+        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div></div>`).join('')+`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`:''}`;}).join('')}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-s btn-sm" onclick="prixAdd()">+ Nouvelle catégorie</button><button class="btn btn-s btn-sm" onclick="prixReset()">🔄 Revenir aux prix de départ</button></div>`;}
+function prixSet(id,k,g,v){const p=prixL().find(x=>x.id===id);if(!p)return;if(g)p[k][g]=toNum(v);else p[k]=String(v).trim();sv();}
+function prixDel(id){if(!confirm('Supprimer cette prestation de la grille ?'))return;db.prix=prixL().filter(p=>p.id!==id);sv();prixRender();}
+function prixAdd(lot){if(!lot){lot=prompt('Nom de la catégorie (ex. Couverture) :');if(!lot)return;lot=lot.trim();}
+  const d=prompt('Nom de la prestation :');if(!d)return;const u=prompt('Unité (m², ml, u, forfait, jour…) :','u')||'u';
+  prixL().push({id:uid(),...P(lot,d.trim(),u.trim(),[0,0,0],[0,0,0])});prixOpenLot=lot;prixQ='';sv();prixRender();notif('✏️ Saisissez maintenant les prix');}
+function prixReset(){if(!confirm('Remplacer toute votre grille par les prix de départ ?\nVos modifications seront perdues.'))return;delete db.prix;prixL();sv();prixRender();}
+// Depuis une ligne de devis : enregistrer ses prix dans la grille (remplace la prestation du même nom)
+function prixFromLine(i){const l=dq.lignes[i];if(!l.designation.trim()){notif('⚠️ Donnez d\'abord un nom à la ligne');return;}const k=1/prixCoef();
+  const v={lot:l.lot,designation:l.designation.trim(),unite:l.unite,mo:{},fo:{}};['eco','std','prem'].forEach(g=>{v.mo[g]=Math.round(l.mo[g]*k*100)/100;v.fo[g]=Math.round(l.fo[g]*k*100)/100;});
+  const L=prixL(),ex=L.find(p=>na(p.designation).toLowerCase()===na(v.designation).toLowerCase());
+  if(ex){if(!confirm('« '+ex.designation+' » existe déjà dans votre grille. Remplacer ses prix ?'))return;Object.assign(ex,v);}else L.push({id:uid(),...v});
+  l.src='grille';sv();dvRender();prixRender();notif('📗 Ajouté à votre grille de prix');}
+function prixPrompt(){const k=prixCoef(),r=v=>Math.round(v*k*100)/100;
+  return prixL().filter(p=>p.designation).map(p=>`${p.lot} | ${p.designation} | ${p.unite} | mo ${r(p.mo.eco)}/${r(p.mo.std)}/${r(p.mo.prem)} | fo ${r(p.fo.eco)}/${r(p.fo.std)}/${r(p.fo.prem)}`).join('\n');}
+
+// ═══ PRODUIT CHOISI ═══
+let dqProd=new Set();
+function prodSet(i,k,v){const l=dq.lignes[i];l.produit=l.produit||{};l.produit[k]=String(v).trim();
+  if(k==='prix'){const p=toNum(v);l.produit.prix=p;if(p>0){l.fo[dqG]=p;l.fourni=true;}}
+  if(k==='url'&&v&&!/^https?:\/\//i.test(v))l.produit.url='https://'+String(v).trim();
+  if(!l.produit.nom&&!l.produit.ref&&!l.produit.url&&!l.produit.prix)delete l.produit;dvRender();}
+function prodTxt(l){const p=l.produit;if(!p)return '';return [p.nom&&p.nom!==l.designation?p.nom:'',p.ref?'réf. '+p.ref:'',p.fournisseur].filter(Boolean).join(' — ');}
+
+// ═══ IMPORT D'UN DEVIS FOURNISSEUR ═══
+const FOURN_TOOL={name:'fournisseur',description:'Enregistre les articles lus sur le devis ou la facture du fournisseur.',input_schema:{type:'object',properties:{
+  fournisseur:{type:'string'},date:{type:'string'},
+  lignes:{type:'array',items:{type:'object',properties:{designation:{type:'string'},reference:{type:'string'},quantite:{type:'number'},unite:{type:'string'},prix_unitaire_ht:{type:'number'}},required:['designation','quantite','prix_unitaire_ht']}}},required:['lignes']}};
+let fnRes=null;
+async function fnImport(files){const f=files[0];if(!f)return;if(!dq){notif('⚠️ Ouvrez d\'abord un devis');return;}
+  const box=document.getElementById('fn-box');box.style.display='block';box.innerHTML='<div class="aip-t"><span class="sp"></span><span id="fn-lbl">Lecture du devis fournisseur…</span></div>';
+  try{const mime=mtype(f);let src;
+    if(mime==='application/pdf'){if(f.size>8*1024*1024)throw new Error('PDF trop lourd (8 Mo maximum)');src={type:'document',source:{type:'base64',media_type:mime,data:await b64f(f)}};}
+    else src={type:'image',source:{type:'base64',media_type:'image/jpeg',data:await shrink(f)}};
+    const prompt='Ce document est un devis, une facture ou un bon de commande d\'un fournisseur de matériaux du bâtiment. Relève chaque article : désignation, référence produit, quantité, unité et prix unitaire HT APRÈS remise. Ignore les frais de port, l\'éco-participation et les totaux. Les quantités et les prix sont des nombres. Remplis l\'outil « fournisseur ».';
+    const out=await streamAI([{role:'user',content:[src,{type:'text',text:prompt}]}],4000,n=>{const e=document.getElementById('fn-lbl');if(e)e.textContent='Lecture du devis fournisseur… '+n+' caractères';},FOURN_TOOL);
+    const r=parseLoose(out);fnRes={fournisseur:r.fournisseur||'Fournisseur',lignes:(r.lignes||[]).map(l=>({designation:l.designation||'',reference:l.reference||'',quantite:toNum(l.quantite)||1,unite:l.unite||'u',pu:toNum(l.prix_unitaire_ht),on:true}))};
+    if(!fnRes.lignes.length)throw new Error('Aucun article trouvé sur ce document');
+    fnRender();
+  }catch(e){box.innerHTML=`<div class="ai-log">❌ ${esc(e.message)}</div><button class="btn btn-s btn-sm" style="margin-top:8px" onclick="document.getElementById('fn-box').style.display='none'">Fermer</button>`;}}
+function fnRender(){const box=document.getElementById('fn-box');const R=fnRes;
+  box.innerHTML=`<div style="font-weight:600;margin-bottom:6px">🧾 ${esc(R.fournisseur)} — ${R.lignes.length} article(s) lus</div>
+  ${R.lignes.map((l,i)=>`<label class="fn-l"><input type="checkbox" ${l.on?'checked':''} onchange="fnRes.lignes[${i}].on=this.checked"><span style="flex:1">${esc(l.designation)}${l.reference?` <span class="dq-mut">réf. ${esc(l.reference)}</span>`:''}</span><span class="mono" style="white-space:nowrap">${String(l.quantite).replace('.',',')} ${esc(l.unite)} × ${fmt(l.pu)}</span></label>`).join('')}
+  <div class="fn-opts"><label>Ajouter dans le poste<input id="fn-lot" value="Fournitures — ${esc(R.fournisseur)}"></label><label>Marge sur fournitures (%)<input id="fn-mg" type="number" value="0" min="0" step="1"></label></div>
+  <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="document.getElementById('fn-box').style.display='none'">Annuler</button><button class="btn btn-p btn-sm" onclick="fnAdd()">📥 Ajouter au devis</button></div>`;}
+function fnAdd(){const lot=document.getElementById('fn-lot').value.trim()||'Fournitures',mg=1+(toNum(document.getElementById('fn-mg').value)||0)/100;
+  const L=fnRes.lignes.filter(l=>l.on);if(!L.length){notif('⚠️ Aucun article coché');return;}
+  L.forEach(l=>{const p=Math.round(l.pu*mg*100)/100;const n=normL({lot,designation:l.designation,unite:l.unite,qte:l.quantite,mo:{eco:0,std:0,prem:0},fo:{eco:p,std:p,prem:p}});
+    n.produit={nom:l.designation,ref:l.reference,fournisseur:fnRes.fournisseur,prix:p};n.src='fournisseur';dq.lignes.push(n);});
+  document.getElementById('fn-box').style.display='none';fnRes=null;dvRender();notif('📥 '+L.length+' article(s) ajouté(s) au devis');}
+
+document.getElementById('fi-fn').addEventListener('change',e=>{fnImport(Array.from(e.target.files));e.target.value='';});
 if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
