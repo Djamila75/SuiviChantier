@@ -171,8 +171,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .p-m{font-size:9.5pt;margin-top:8px}
 .p-ded td{color:#333;font-size:10pt}
 .p-sig{margin-top:30px;display:flex;justify-content:flex-end}.p-sig div{border:1px solid #000;width:55%;height:90px;padding:8px;font-size:10pt}
-#pdf-src{background:#fff;color:#000;font-family:'DM Sans',Arial,sans-serif;font-size:11pt}
-.pdf-fr{width:100%;height:60vh;border:1px solid var(--bdr);border-radius:8px;background:#fff}
+.pdf-prev{background:#fff;color:#000;border:1px solid var(--bdr);border-radius:8px;padding:18px;max-height:62vh;overflow:auto;font-size:11pt;font-family:'DM Sans',Arial,sans-serif}
 @media print{
   body>*:not(#print-devis){display:none!important}
   #print-devis{display:block;font-family:'DM Sans',Arial,sans-serif;font-size:11pt;color:#000;padding:0}
@@ -657,15 +656,14 @@ input[type=file]{display:none}
 </main>
 
 <!-- MODALS -->
-<div class="mbg" id="m-pdf"><div class="modal" style="max-width:760px">
-  <div class="modal-title" id="pdf-t">Document PDF</div>
-  <div id="pdf-st" class="dq-mut" style="margin-bottom:8px">Préparation du PDF…</div>
-  <iframe id="pdf-fr" class="pdf-fr" style="display:none"></iframe>
+<div class="mbg" id="m-pdf"><div class="modal" style="max-width:820px">
+  <div class="modal-title" id="pdf-t">Document</div>
+  <div id="pdf-prev" class="pdf-prev"></div>
+  <div id="pdf-st" class="dq-mut" style="margin:8px 0;min-height:16px"></div>
   <div class="modal-actions" style="flex-wrap:wrap">
     <button class="btn btn-s" onclick="cM('m-pdf')">Fermer</button>
-    <button class="btn btn-s" id="pdf-pr" onclick="window.print()">🖨️ Imprimer</button>
-    <button class="btn btn-s" id="pdf-vw" onclick="pdfView()">👁️ Ouvrir</button>
-    <button class="btn btn-p" id="pdf-dl" onclick="pdfDl()">⬇️ Télécharger le PDF</button>
+    <button class="btn btn-s" onclick="window.print()">🖨️ Imprimer</button>
+    <button class="btn btn-p" onclick="pdfDl()">⬇️ Télécharger le PDF</button>
   </div>
 </div></div>
 <div class="mbg" id="m-nc"><div class="modal">
@@ -1755,24 +1753,65 @@ function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab
 async function dvRemove(id){if(!await uiConfirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
 
 
-// PDF réel (téléchargeable et visualisable) généré dans le navigateur
-let pdfBlob=null,pdfName='document.pdf',pdfUrl=null;
-function loadPdfLib(){return new Promise((res,rej)=>{if(window.html2pdf)return res();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('lib'));document.head.appendChild(sc);});}
-async function pdfShow(title,name){
-  pdfBlob=null;if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}pdfName=name+'.pdf';
-  document.getElementById('pdf-t').textContent=title;const st=document.getElementById('pdf-st'),fr=document.getElementById('pdf-fr');
-  st.textContent='Préparation du PDF…';st.style.display='';fr.style.display='none';['pdf-dl','pdf-vw'].forEach(i=>document.getElementById(i).style.display='none');oM('m-pdf');
-  try{
-    await loadPdfLib();
-    const w=document.createElement('div');w.id='pdf-src';w.style.cssText='width:186mm;background:#fff;color:#000;padding:0';w.innerHTML=document.getElementById('print-devis').innerHTML;window.scrollTo(0,0);
-    try{pdfBlob=await html2pdf().set({margin:[12,12,12,12],image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:['tr','.p-sig','.p-sum']}}).from(w).outputPdf('blob');}finally{}
-    pdfUrl=URL.createObjectURL(pdfBlob);st.textContent='✅ PDF prêt : '+pdfName;
-    ['pdf-dl','pdf-vw'].forEach(i=>document.getElementById(i).style.display='');
-    if(window.innerWidth>700){fr.src=pdfUrl;fr.style.display='';}
-  }catch(e){st.textContent='⚠️ Le PDF n\'a pas pu être créé ici (connexion ?). Utilisez « Imprimer », puis « Enregistrer au format PDF ».';}
-}
-function pdfDl(){if(!pdfUrl)return;const a=document.createElement('a');a.href=pdfUrl;a.download=pdfName;document.body.appendChild(a);a.click();a.remove();}
-function pdfView(){if(!pdfUrl)return;const w=window.open(pdfUrl,'_blank');if(!w){location.href=pdfUrl;}}
+// PDF fabriqué directement par l'appli (aucune bibliothèque externe) : texte net, sélectionnable, 100 % hors ligne.
+let pdfBlob=null,pdfName='document.pdf';
+const _mc=document.createElement('canvas').getContext('2d');
+function pdfW(t,sz,b){_mc.font=(b?'bold ':'')+sz+'px Arial, Helvetica, sans-serif';return _mc.measureText(t).width*1.02;}
+function pdfEnc(t){const M={'−':0x2D,'€':0x80,'’':0x92,'‘':0x91,'“':0x93,'”':0x94,'–':0x96,'—':0x97,'…':0x85,'œ':0x9C,'Œ':0x8C,' ':0x20,' ':0x20};let o='';
+  for(const ch of String(t)){const c=ch.codePointAt(0);if(M[ch]!==undefined)o+=String.fromCharCode(M[ch]);else if(c<256&&c>=32)o+=ch;else if(c===10||c===9)o+=' ';else if(c>=0x2000&&c<0x2200||c>=0x1F000||c===0xFE0F||c===0x200D)continue;else o+='?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function pdfParse(){const root=document.getElementById('print-devis'),M=[];
+  const tx=n=>(n.textContent||'').replace(/\s+/g,' ').trim();
+  [...root.children].forEach(n=>{
+    if(n.classList.contains('p-head')){const L=[...n.children[0].children].map((d,i)=>({t:tx(d),b:i===0,sz:i===0?15:10})).filter(x=>x.t);const R=[...n.querySelectorAll('.p-box > div')].map((d,i)=>({t:tx(d),b:i===0,sz:i===0?13:10})).filter(x=>x.t);M.push({k:'head',L,R});}
+    else if(n.classList.contains('p-cl')){const h=n.innerHTML.split(/<br\s*\/?>/i).map(x=>{const d=document.createElement('div');d.innerHTML=x;const st=d.querySelector('strong');return{lab:st?tx(st):'',t:tx(d).slice(st?tx(st).length:0).trim()};});M.push({k:'cl',h});}
+    else if(n.tagName==='TABLE'&&n.classList.contains('p-t')){const rows=[...n.tBodies[0].rows].map(r=>r.classList.contains('p-lot')?{lot:tx(r)}:{d:(r.cells[0].firstChild?.textContent||'').trim(),g:tx(r.cells[0].querySelector('.p-gm')||{textContent:''}),q:tx(r.cells[1]),u:tx(r.cells[2]),pu:tx(r.cells[3]),t:tx(r.cells[4])});M.push({k:'tab',rows});}
+    else if(n.tagName==='TABLE'&&n.classList.contains('p-sum')){M.push({k:'sum',rows:[...n.rows].map(r=>({a:tx(r.cells[0]),v:tx(r.cells[1]),b:r.classList.contains('b')}))});}
+    else if(n.classList.contains('p-m')){M.push({k:'m',t:tx(n)});}
+    else if(n.classList.contains('p-sig')){M.push({k:'sig',t:[...n.querySelector('div').childNodes].map(c=>c.textContent.trim()).filter(Boolean)});}
+  });return M;}
+function pdfBuild(){
+  const M=pdfParse(),PW=595.28,PH=841.89,MX=40,MT=44,MB=50,CW=PW-2*MX;let pages=[],cur=[],y=MT;
+  const newPage=()=>{pages.push(cur.join('\n'));cur=[];y=MT;};
+  const need=h=>{if(y+h>PH-MB)newPage();};
+  // coordonnées : y mesuré depuis le haut, converti à l'écriture
+  const T=(x,yy,t,sz,b,al)=>{const w=pdfW(t,sz,b);const xx=al==='r'?x-w:x;cur.push(`BT /${b?'F2':'F1'} ${sz} Tf ${xx.toFixed(2)} ${(PH-yy).toFixed(2)} Td (${pdfEnc(t)}) Tj ET`);};
+  const LN=(x1,yy,x2,wd,g)=>cur.push(`${g} G ${wd} w ${x1.toFixed(2)} ${(PH-yy).toFixed(2)} m ${x2.toFixed(2)} ${(PH-yy).toFixed(2)} l S`);
+  const RC=(x,yy,w,h,g)=>cur.push(`${g} g ${x.toFixed(2)} ${(PH-yy-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f 0 g`);
+  const wrap=(t,w,sz,b)=>{const out=[];let line='';String(t).split(' ').forEach(wd=>{const tr=line?line+' '+wd:wd;if(pdfW(tr,sz,b)<=w||!line)line=tr;else{out.push(line);line=wd;}});if(line)out.push(line);return out.length?out:[''];};
+  M.forEach(m=>{
+    if(m.k==='head'){let yl=y,yr=y;const bw=190;
+      m.L.forEach(l=>{wrap(l.t,CW-bw-20,l.sz,l.b).forEach(s=>{T(MX,yl+l.sz,s,l.sz,l.b);yl+=l.sz+4;});});
+      const bx=PW-MX-bw;let hh=m.R.reduce((a,l)=>a+l.sz+4,0)+12;cur.push(`0.6 w 0 G ${bx} ${(PH-y-hh).toFixed(2)} ${bw} ${hh} re S`);
+      m.R.forEach(l=>{yr+=l.sz+4;T(PW-MX-8,y+yr-y+(0),l.t,l.sz,l.b,'r');});
+      y=Math.max(yl,y+hh)+14;}
+    else if(m.k==='cl'){m.h.forEach(l=>{const lab=l.lab?l.lab+' ':'';const lw=pdfW(lab,10.5,true);const ls=wrap(l.t,CW-lw,10.5,false);need(15*ls.length);
+        T(MX,y+10.5,lab.trim(),10.5,true);ls.forEach((s,i)=>{T(MX+lw,y+10.5,s,10.5,false);y+=15;});});y+=8;}
+    else if(m.k==='tab'){const cx=[MX+4,MX+262,MX+318,MX+408,MX+CW-4],hdr=()=>{need(30);T(cx[0],y+10,'Désignation',9.5,true);T(cx[1]+30,y+10,'Qté',9.5,true,'r');T(cx[2],y+10,'Unité',9.5,true);T(cx[3]+30,y+10,'PU HT',9.5,true,'r');T(cx[4],y+10,'Total HT',9.5,true,'r');y+=16;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
+      m.rows.forEach(r=>{if(r.lot!==undefined){need(22);RC(MX,y,CW,17,0.94);T(cx[0],y+12,r.lot,10,true);y+=19;return;}
+        const dl=wrap(r.d,250,10,false),gl=r.g?wrap(r.g,250,8.5,false):[],h=dl.length*13+gl.length*11+8;if(y+h>PH-MB){newPage();hdr();}
+        let yy=y;dl.forEach(s=>{T(cx[0],yy+10,s,10,false);yy+=13;});gl.forEach(s=>{cur.push('0.4 g');T(cx[0],yy+8.5,s,8.5,false);cur.push('0 g');yy+=11;});
+        T(cx[1]+30,y+10,r.q,10,false,'r');T(cx[2],y+10,r.u,10,false);T(cx[3]+30,y+10,r.pu,10,false,'r');T(cx[4],y+10,r.t,10,false,'r');y+=h;LN(MX,y-3,MX+CW,0.4,0.8);});y+=8;}
+    else if(m.k==='sum'){const x0=PW-MX-250;m.rows.forEach(r=>{need(20);if(r.b){LN(x0,y,PW-MX,1,0);y+=3;}T(x0+6,y+12,r.a,11,r.b);T(PW-MX-6,y+12,r.v,11,r.b,'r');y+=19;});y+=6;}
+    else if(m.k==='m'){const ls=wrap(m.t,CW,9.5,false);need(13*ls.length);ls.forEach(s=>{T(MX,y+9.5,s,9.5,false);y+=13;});y+=4;}
+    else if(m.k==='sig'){need(100);y+=14;const w=CW*0.55,x=PW-MX-w;cur.push(`0.6 w 0 G ${x.toFixed(2)} ${(PH-y-85).toFixed(2)} ${w.toFixed(2)} 85 re S`);m.t.forEach((t,i)=>T(x+8,y+16+i*14,t,10,false));y+=95;}
+  });
+  pages.push(cur.join('\n'));
+  // assemblage du fichier
+  const objs=[];const add=s=>{objs.push(s);return objs.length;};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('PLACEHOLDER');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];pages.forEach((c,i)=>{const nb=pages.length,foot=`BT /F1 8 Tf ${(PW/2-20).toFixed(2)} 24 Td (Page ${i+1} / ${nb}) Tj ET`;const st=c+'\n'+foot;
+    const cid=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const pid=add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`);kids.push(pid+' 0 R');});
+  objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`;});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'});}
+function pdfShow(title,name){pdfName=name+'.pdf';pdfBlob=null;
+  document.getElementById('pdf-t').textContent=title;document.getElementById('pdf-prev').innerHTML=document.getElementById('print-devis').innerHTML;
+  document.getElementById('pdf-st').textContent='';oM('m-pdf');}
+function pdfDl(){const st=document.getElementById('pdf-st');try{pdfBlob=pdfBuild();}catch(e){st.textContent='⚠️ Création du PDF impossible : '+e.message+'. Utilisez « Imprimer » puis « Enregistrer au format PDF ».';return;}
+  const u=URL.createObjectURL(pdfBlob),a=document.createElement('a');a.href=u;a.download=pdfName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);st.textContent='✅ '+pdfName+' téléchargé';}
 function dvPrint(){
   if(!dq)return;const e=entGet(),T=dvTotals(dqG);dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();
   if(!e.nm||!e.siret)notif('⚠️ Pensez à remplir « Mon entreprise » (nom, SIRET)');
