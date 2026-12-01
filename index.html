@@ -298,6 +298,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="card-title">🧾 Le chantier à chiffrer</div>
     <div class="fr"><div class="fg"><label>Client</label><input id="dq-cl" placeholder="Nom du client"></div><div class="fg"><label>Adresse du chantier</label><input id="dq-ad" placeholder="Ville ou adresse"></div></div>
+    <div class="fr"><div class="fg"><label>Partir d'un modèle</label><select id="dq-mod" onchange="mdApply(this.value)"></select></div></div>
     <div class="fr"><div class="fg"><label>Type de travaux</label><input id="dq-tr" placeholder="Ex. rénovation salle de bain"></div></div>
     <div class="fr"><div class="fg"><label>Description</label><textarea id="dq-desc" rows="4" placeholder="Ex. Salle de bain de 6 m², remplacer la baignoire par une douche à l'italienne, refaire carrelage sol et murs, nouveau meuble vasque, WC suspendu."></textarea></div></div>
     <div class="dz" id="dz-dq" onclick="document.getElementById('fi-dq').click()">
@@ -306,6 +307,13 @@ input[type=file]{display:none}
     </div>
     <input type="file" id="fi-dq" accept="image/*" multiple style="display:none">
     <div id="dq-thumbs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div class="dz" id="dz-dqi" onclick="document.getElementById('fi-dqi').click()" style="margin-top:10px;padding:14px">
+      <div style="font-size:22px;margin-bottom:4px">🎨</div>
+      <div class="dz-sub">Exemple de rendu souhaité (facultatif, 2 max)</div>
+    </div>
+    <input type="file" id="fi-dqi" accept="image/*" multiple style="display:none">
+    <div id="dq-insp" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div style="margin-top:10px"><button class="btn btn-s btn-sm" onclick="mdSave()">⭐ Enregistrer cette description comme modèle</button></div>
     <div id="aip-dq" style="display:none;margin-top:10px" class="aip">
       <div class="aip-t"><span class="sp" id="sp-dq"></span><span id="lbl-dq">Génération…</span></div>
       <div class="ai-log" id="log-dq"></div>
@@ -1318,7 +1326,7 @@ window.delT=delT;window.togT=togT;window.exportCSV=exportCSV;
 // ═══ DEVIS IA ═══
 // Génère un devis à partir d'une description et de photos, en 3 gammes (éco / standard / premium).
 const G={eco:'Économique',std:'Standard',prem:'Premium'};
-let dq=null,dqG='std',dqPhotos=[];
+let dq=null,dqG='std',dqPhotos=[],dqInsp=[];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function entKey(){return SKEY+'-ent';}
 function entGet(){try{return JSON.parse(localStorage.getItem(entKey()))||{};}catch(e){return {};}}
@@ -1329,10 +1337,10 @@ function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value
 function openDevis(){
   if(DEMO&&!entGet().nm){try{localStorage.setItem(entKey(),JSON.stringify({nm:'Rénov Express (démo)',siret:'000 000 000 00000',ad:'1 rue de l\'Exemple, 95000 Ville',tel:'06 00 00 00 00',mail:'contact@exemple.fr',tva:'10',val:30,ass:'Assureur Démo, contrat n° 000000'}));}catch(e){}}
   cId=null;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;
-  showPg('devis');entLoad();dvRenderSaved();
+  showPg('devis');entLoad();dvRenderSaved();mdRender();
   if(!entGet().nm){const b=document.getElementById('acc-ent');if(!b.classList.contains('open'))toggleAcc('acc-ent');}
 }
-function dvNew(){dq=null;dqPhotos=[];['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';window.scrollTo(0,0);}
+function dvNew(){dq=null;dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';window.scrollTo(0,0);}
 
 // Photos : réduites à 1280 px pour limiter le poids envoyé à l'IA
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.75).split(',')[1]);};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Image illisible'));};img.src=u;});}
@@ -1358,13 +1366,15 @@ async function streamAI(messages,maxTokens,onProgress){
 }
 async function dvGenerate(){
   const cl=document.getElementById('dq-cl').value.trim(),ad=document.getElementById('dq-ad').value.trim(),tr=document.getElementById('dq-tr').value.trim(),desc=document.getElementById('dq-desc').value.trim();
-  if(!desc&&!dqPhotos.length){notif('⚠️ Ajoutez une description ou des photos');return;}
+  if(!desc&&!dqPhotos.length&&!dqInsp.length){notif('⚠️ Ajoutez une description ou des photos');return;}
   const btn=document.getElementById('btn-dq');btn.disabled=true;
   document.getElementById('aip-dq').style.display='block';document.getElementById('sp-dq').style.display='inline-block';document.getElementById('lbl-dq').textContent='Envoi à l\'IA… (30 à 60 secondes)';document.getElementById('log-dq').textContent='';
   const prompt=`Tu es un métreur-économiste du bâtiment en France. Établis un devis de travaux à partir de la description${dqPhotos.length?' et des photos':''}.
 Type de travaux : ${tr||'non précisé'}
 Localisation : ${ad||'France'}
-Description : ${desc||'(voir photos)'}
+Description : ${desc||'(voir photos)'}${dqInsp.length?`
+
+Les ${dqInsp.length===1?'dernière image est un exemple':dqInsp.length+' dernières images sont des exemples'} de RENDU SOUHAITÉ par le client (inspiration, pas l'existant). Choisis pour la gamme "std" des matériaux, couleurs et équipements proches de ce style, et précise-le dans "gamme". Mentionne le style retenu dans les hypothèses.`:''}
 
 Donne pour CHAQUE ligne trois prix unitaires HT, fourniture et pose comprises, selon trois gammes : "eco" (entrée de gamme), "std" (milieu de gamme), "prem" (haut de gamme). Prix réalistes du marché français actuel, adaptés à la localisation.
 Pour chaque gamme, précise en 2 à 6 mots le matériau ou le produit retenu.
@@ -1372,7 +1382,8 @@ Estime les quantités à partir de la description et des photos ; si une dimensi
 Maximum 14 lignes. Regroupe les lignes par lot (ex. Démolition, Plomberie, Électricité, Carrelage, Peinture, Menuiserie).
 Réponds UNIQUEMENT avec ce JSON, sans phrase avant ou après, sans backticks. Les nombres sont des nombres, jamais du texte :
 {"titre":"","lignes":[{"lot":"","designation":"","unite":"m²","qte":0,"pu":{"eco":0,"std":0,"prem":0},"gamme":{"eco":"","std":"","prem":""}}],"hypotheses":[""],"a_verifier":[""]}`;
-  const content=[...dqPhotos.map(p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}})),{type:'text',text:prompt}];
+  const img=p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}});
+  const content=[...(dqPhotos.length?[{type:'text',text:'Photos de l\'existant :'}]:[]),...dqPhotos.map(img),...(dqInsp.length?[{type:'text',text:'Exemple(s) de rendu souhaité :'}]:[]),...dqInsp.map(img),{type:'text',text:prompt}];
   try{
     const text=await streamAI([{role:'user',content}],3500,n=>{document.getElementById('lbl-dq').textContent='Rédaction du devis… '+n+' caractères reçus';});
     const res=parseAIJSON(text);
@@ -1422,7 +1433,7 @@ function dvAddLine(){const lot=dq.lignes.length?dq.lignes[dq.lignes.length-1].lo
 function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
 function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();dq.gammeChoisie=dqG;const i=db.devis.findIndex(d=>d.id===dq.id);const copy=JSON.parse(JSON.stringify(dq));if(i>=0)db.devis[i]=copy;else db.devis.unshift(copy);sv();dvRenderSaved();notif('💾 Devis enregistré');}
 function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-saved-card').style.display=L.length?'block':'none';
-  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.reduce((s,l)=>s+l.qte*(l.pu[g]||0),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div></div><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
+  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.reduce((s,l)=>s+l.qte*(l.pu[g]||0),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
 function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dq=JSON.parse(JSON.stringify(d));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
   document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();document.getElementById('dq-result').scrollIntoView({behavior:'smooth'});}
@@ -1458,6 +1469,42 @@ function dvToChantier(){
   db.chantiers.unshift(c);dq.gammeChoisie=dqG;dvSave();sv();notif('🏗️ Chantier créé à partir du devis');openC(c.id);
   const a=document.getElementById('acc-devis');if(a&&!a.classList.contains('open'))toggleAcc('acc-devis');
 }
+
+// ═══ PHOTO D'INSPIRATION ═══
+async function dvAddInsp(files){for(const f of files){if(dqInsp.length>=2){notif('⚠️ 2 photos d\'inspiration maximum');break;}if(!/^image\//.test(f.type))continue;try{dqInsp.push(await shrink(f));}catch(e){notif('⚠️ '+e.message);}}dvInspThumbs();}
+function dvInspThumbs(){document.getElementById('dq-insp').innerHTML=dqInsp.map((p,i)=>`<div style="position:relative"><img src="data:image/jpeg;base64,${p}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:2px solid var(--acc)"><button onclick="dqInsp.splice(${i},1);dvInspThumbs()" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer">✕</button></div>`).join('');}
+document.getElementById('fi-dqi').addEventListener('change',e=>{dvAddInsp(Array.from(e.target.files));e.target.value='';});
+setupDZ('dz-dqi',f=>dvAddInsp(f));
+
+// ═══ MODÈLES DE DESCRIPTION ═══
+// Modèles fournis + modèles enregistrés par le pro. Les [crochets] sont à remplacer.
+const MODELES=[
+ {id:'m-sdb',nom:'Salle de bain complète',tr:'Rénovation salle de bain',desc:'Salle de bain de [5] m², hauteur sous plafond [2,50] m. Dépose de la baignoire et pose d\'une douche à l\'italienne avec paroi vitrée. Carrelage au sol et faïence sur les murs de la douche. Remplacement du meuble vasque et de la robinetterie. Peinture des murs restants et du plafond (peinture pièces humides). Style souhaité : [moderne].'},
+ {id:'m-pein',nom:'Peinture d\'une pièce',tr:'Peinture',desc:'Pièce de [15] m², hauteur sous plafond [2,50] m. Préparation des supports (rebouchage, ponçage), une couche d\'impression et deux couches de finition sur murs et plafond. Protection des sols et des meubles. Teinte : [blanc mat].'},
+ {id:'m-cuis',nom:'Cuisine',tr:'Rénovation cuisine',desc:'Cuisine de [8] m². Dépose de l\'ancienne cuisine. Pose d\'une cuisine équipée en [L] avec [4] mètres linéaires de meubles, plan de travail, évier et robinetterie, crédence. Raccordements plomberie et électricité (prises plan de travail, plaque, four). Peinture des murs. Style souhaité : [moderne].'},
+ {id:'m-sol',nom:'Pose de sol',tr:'Revêtement de sol',desc:'Surface de [20] m². Dépose de l\'ancien revêtement [moquette], ragréage si nécessaire, pose de [parquet stratifié / carrelage / sol vinyle], plinthes et barres de seuil.'},
+ {id:'m-wc',nom:'WC suspendu',tr:'Remplacement WC',desc:'Dépose du WC existant. Pose d\'un bâti-support et d\'un WC suspendu avec plaque de commande. Habillage du bâti en plaque de plâtre hydrofuge et faïence sur [1] m². Raccordements eau et évacuation.'},
+ {id:'m-fraich',nom:'Rafraîchissement appartement',tr:'Rafraîchissement avant location',desc:'Appartement de [45] m², [2] pièces. Peinture de toutes les pièces (murs et plafonds), remplacement des prises et interrupteurs, joints silicone salle de bain et cuisine, nettoyage de fin de chantier.'}];
+function mdUser(){return db.modeles||[];}
+function mdRender(){const sel=document.getElementById('dq-mod');sel.innerHTML='<option value="">— Choisir un modèle —</option><optgroup label="Modèles fournis">'+MODELES.map(m=>`<option value="${m.id}">${esc(m.nom)}</option>`).join('')+'</optgroup>'+(mdUser().length?'<optgroup label="Mes modèles">'+mdUser().map(m=>`<option value="${m.id}">⭐ ${esc(m.nom)}</option>`).join('')+'</optgroup>':'')+(mdUser().length?'<option value="__del">🗑️ Supprimer un de mes modèles…</option>':'');}
+function mdApply(id){
+  if(id==='__del'){const L=mdUser();const n=prompt('Numéro du modèle à supprimer :\n'+L.map((m,i)=>(i+1)+'. '+m.nom).join('\n'));const i=parseInt(n)-1;if(L[i]&&confirm('Supprimer « '+L[i].nom+' » ?')){L.splice(i,1);db.modeles=L;sv();notif('🗑️ Modèle supprimé');}mdRender();return;}
+  const m=[...MODELES,...mdUser()].find(x=>x.id===id);if(!m)return;
+  const d=document.getElementById('dq-desc');if(d.value.trim()&&!confirm('Remplacer la description actuelle par ce modèle ?')){document.getElementById('dq-mod').value='';return;}
+  document.getElementById('dq-tr').value=m.tr||'';d.value=m.desc||'';d.focus();
+  if(/\[/.test(m.desc))notif('✏️ Remplacez les valeurs entre [crochets]');
+}
+function mdSave(){const desc=document.getElementById('dq-desc').value.trim();if(!desc){notif('⚠️ Écrivez d\'abord une description');return;}
+  const nom=prompt('Nom du modèle :',document.getElementById('dq-tr').value.trim()||'Mon modèle');if(!nom)return;
+  db.modeles=mdUser();db.modeles.push({id:'u-'+uid(),nom:nom.trim(),tr:document.getElementById('dq-tr').value.trim(),desc});sv();mdRender();notif('⭐ Modèle enregistré');}
+
+// ═══ COPIER UN DEVIS ═══
+// Repartir d'un devis déjà chiffré : nouveau numéro, client vide, lignes et prix conservés (sans IA).
+function dvCopy(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;
+  dq=JSON.parse(JSON.stringify(d));dq.id=uid();dq.num=dvNextNum();dq.date=tod();dq.client='';dq.adresse='';dqG=d.gammeChoisie||'std';dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();
+  document.getElementById('dq-cl').value='';document.getElementById('dq-ad').value='';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
+  document.getElementById('dq-result').style.display='block';dvRender();notif('📄 Copie créée — ajustez les quantités et le client');document.getElementById('dq-cl').scrollIntoView({behavior:'smooth'});}
+
 document.getElementById('fi-dq').addEventListener('change',e=>{dvAddPhotos(Array.from(e.target.files));e.target.value='';});
 setupDZ('dz-dq',f=>dvAddPhotos(f));
 
