@@ -349,6 +349,7 @@ input[type=file]{display:none}
     </div>
   </div>
   <div id="dvt-new">
+  <datalist id="cl-list"></datalist>
   <div id="dq-ent-hint" class="dq-warn" style="display:none">🏢 Pensez à remplir <a href="#" onclick="event.preventDefault();nav('reg')" style="color:inherit;font-weight:700">Mon entreprise</a> (Réglages) : ces informations figurent sur vos devis et factures.</div>
 
 
@@ -357,7 +358,8 @@ input[type=file]{display:none}
 
   <div class="card">
     <div class="card-title">🧾 Le chantier à chiffrer</div>
-    <div class="fr"><div class="fg"><label>Client</label><input id="dq-cl" placeholder="Nom du client"></div><div class="fg"><label>Adresse du chantier</label><input id="dq-ad" placeholder="Ville ou adresse"></div></div>
+    <div class="fr"><div class="fg"><label>Chantier</label><select id="dq-ch" onchange="dvPickCh(this.value)"></select></div></div>
+    <div class="fr"><div class="fg"><label>Client</label><input id="dq-cl" list="cl-list" placeholder="Nom du client"></div><div class="fg"><label>Adresse du chantier</label><input id="dq-ad" placeholder="Ville ou adresse"></div></div>
     <div class="fr"><div class="fg"><label>Partir d'un modèle</label><select id="dq-mod" onchange="mdApply(this.value)"></select></div></div>
     <div class="fr"><div class="fg"><label>Type de travaux</label><input id="dq-tr" placeholder="Ex. rénovation salle de bain"></div></div>
     <div class="fr"><div class="fg"><label>Description</label><textarea id="dq-desc" rows="4" placeholder="Ex. Salle de bain de 6 m², remplacer la baignoire par une douche à l'italienne, refaire carrelage sol et murs, nouveau meuble vasque, WC suspendu."></textarea></div></div>
@@ -464,6 +466,7 @@ input[type=file]{display:none}
       </div>
     </div>
     <div class="d-meta" id="dMt"></div>
+    <div id="d-docs"></div>
 
     <!-- DEVIS ACCORDION -->
     <div class="acc">
@@ -638,6 +641,7 @@ input[type=file]{display:none}
 <div class="mbg" id="m-nc"><div class="modal">
   <div class="modal-title">Nouveau chantier</div>
   <div class="fr"><div class="fg"><label>Nom *</label><input type="text" id="nc-nm" placeholder="ex: Rénovation appartement"></div></div>
+  <div class="fr"><div class="fg"><label>Client</label><input type="text" id="nc-cl" list="cl-list" placeholder="Nom du client"></div></div>
   <div class="fr"><div class="fg"><label>Adresse</label><input type="text" id="nc-ad" placeholder="ex: 29 Bis Rue des Pavillons, Puteaux"></div></div>
   <div class="fr"><div class="fg"><label>Date de démarrage</label><input type="date" id="nc-dt"></div></div>
   <div class="modal-actions">
@@ -656,6 +660,7 @@ input[type=file]{display:none}
 <div class="mbg" id="m-ec"><div class="modal">
   <div class="modal-title">Modifier le chantier</div>
   <div class="fr"><div class="fg"><label>Nom</label><input type="text" id="ec-nm"></div></div>
+  <div class="fr"><div class="fg"><label>Client</label><input type="text" id="ec-cl" list="cl-list"></div></div>
   <div class="fr"><div class="fg"><label>Adresse</label><input type="text" id="ec-ad"></div></div>
   <div class="fr"><div class="fg"><label>Date démarrage</label><input type="date" id="ec-dt"></div></div>
   <div class="modal-actions">
@@ -787,7 +792,7 @@ function demoData(){
   const M=(desc,montant,date,source,note='')=>({id:id(),desc,montant,date,type:'mano',source,note});
   const T=(date,desc,cat,time,done)=>({id:id(),date,desc,cat,time,note:'',done});
   return {chantiers:[
-   {id:id(),name:'Rénovation salle de bain + cuisine',addr:'12 rue des Lilas — Chantier de démonstration',startDate:d(-24),
+   {id:id(),name:'Rénovation salle de bain + cuisine',client:'Mme Martin',addr:'12 rue des Lilas — Chantier de démonstration',startDate:d(-24),
     dvPostes:[
      {id:id(),emoji:'🚿',name:'Plomberie sanitaire',montant:4200,type:'mixed'},
      {id:id(),emoji:'🧱',name:'Carrelage faience',montant:3600,type:'mixed'},
@@ -824,7 +829,7 @@ function demoData(){
      T(d(12),'Réception des travaux avec le client','rdv','17:00',false)],
     ouvriers:[{id:'o1',nom:'Karim',role:'Carreleur',taux:220,budget:2200},{id:'o2',nom:'Lucas',role:'Manœuvre',taux:140,budget:1120}],
     paiements:[{id:id(),date:d(-25),montant:4500,type:'acompte',mode:'Virement',note:'Acompte 30 % à la signature'},{id:id(),date:d(-8),montant:4000,type:'situation',mode:'Chèque',note:'Situation n°1'}]},
-   {id:id(),name:'Ravalement façade pavillon',addr:'8 allée des Tilleuls — Chantier de démonstration',startDate:d(7),
+   {id:id(),name:'Ravalement façade pavillon',client:'M. Durand',addr:'8 allée des Tilleuls — Chantier de démonstration',startDate:d(7),
     dvPostes:[{id:id(),emoji:'🏠',name:'Echafaudage',montant:1800,type:'mixed'},{id:id(),emoji:'🎨',name:'Enduit et peinture facade',montant:6900,type:'mixed'}],
     postes:[],mano:[],tasks:[T(d(7),'Montage échafaudage','mano','08:00',false)]}
   ]};
@@ -861,6 +866,17 @@ function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dv
 function dvTab(t){dvTabCur=t;document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
   document.getElementById('st-new').classList.toggle('on',t==='new');document.getElementById('st-mes').classList.toggle('on',t==='mes');if(t==='mes')dvRenderSaved();window.scrollTo(0,0);}
 function dvTabLbl(){const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
+function clList(){const set=new Set();db.chantiers.forEach(c=>c.client&&set.add(c.client));(db.devis||[]).forEach(d=>d.client&&set.add(d.client));
+  const el=document.getElementById('cl-list');if(el)el.innerHTML=[...set].map(x=>`<option value="${esc(x)}">`).join('');}
+function dvChOpts(sel){const el=document.getElementById('dq-ch');if(!el)return;
+  el.innerHTML='<option value="">— Aucun : un chantier sera créé à partir du devis —</option>'+db.chantiers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.client?' · '+esc(c.client):''}</option>`).join('');el.value=db.chantiers.some(c=>c.id===sel)?sel:'';}
+function dvPickCh(id){const c=db.chantiers.find(x=>x.id===id);if(dq){if(id)dq.chantierId=id;else delete dq.chantierId;}
+  if(c){document.getElementById('dq-cl').value=c.client||document.getElementById('dq-cl').value;document.getElementById('dq-ad').value=c.addr||document.getElementById('dq-ad').value;}}
+function chName(id){const c=id&&db.chantiers.find(x=>x.id===id);return c?c.name:'';}
+function dDocs(c){const el=document.getElementById('d-docs');if(!el)return;
+  const D=(db.devis||[]).filter(d=>d.chantierId===c.id),F=(db.factures||[]).filter(f=>f.chantierId===c.id);
+  if(!D.length&&!F.length){el.innerHTML='<div class="dq-mut" style="margin:8px 0">Aucun devis ni facture lié à ce chantier. Dans « Devis », choisissez ce chantier avant de générer.</div>';return;}
+  el.innerHTML='<div style="margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mut)">DOCUMENTS DU CHANTIER</div>'+D.map(d=>`<div class="fc-row"><div style="flex:1">📝 Devis ${esc(d.num)}<div style="font-size:11px;color:var(--mut)">${esc(d.titre||'')}</div></div><button class="btn btn-s btn-sm" onclick="openDevisDetail('${d.id}')">Ouvrir</button></div>`).join('')+F.map(f=>`<div class="fc-row"><div style="flex:1">🧾 Facture ${esc(f.num)}<div style="font-size:11px;color:var(--mut)">${fmt(f.net)} · ${f.statut==='payee'?'Payée':'À encaisser'}</div></div><button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">🖨️ PDF</button></div>`).join('');}
 function mdList(){const L=mdUser(),el=document.getElementById('md-list');if(!el)return;
   el.innerHTML=L.length?L.map(m=>`<div class="dq-sv"><div style="flex:1"><div style="font-weight:600">${esc(m.nom)}</div><div style="font-size:11px;color:var(--mut)">${esc((m.desc||'').slice(0,90))}${(m.desc||'').length>90?'…':''}</div></div><button class="dq-x" onclick="mdDel('${m.id}')">✕</button></div>`).join(''):'<div class="empty">Aucun modèle personnel. Dans un nouveau devis, cliquez sur « ⭐ Enregistrer cette description comme modèle ».</div>';}
 async function mdDel(id){const m=mdUser().find(x=>x.id===id);if(!m||!await uiConfirm('Supprimer le modèle « '+m.nom+' » ?'))return;db.modeles=mdUser().filter(x=>x.id!==id);sv();mdList();mdRender();notif('🗑️ Modèle supprimé');}
@@ -883,7 +899,7 @@ function renderList(){
       <div class="c-ico">🏗️</div>
       <div class="c-inf">
         <div class="c-nm">${c.name}</div>
-        <div class="c-mt">${c.addr||'—'}${c.startDate?' · Démarré le '+c.startDate:''}</div>
+        <div class="c-mt">${c.client?'👤 '+esc(c.client)+' · ':''}${c.addr||'—'}${c.startDate?' · Démarré le '+c.startDate:''}</div>
         <div class="pbar" style="margin-top:6px"><div class="pb ${dv&&tot>dv?'over':''}" style="width:${pct}%"></div></div>
       </div>
       <div class="c-bgt">
@@ -895,16 +911,16 @@ function renderList(){
 }
 
 // ═══ NEW CHANTIER ═══
-function openNC(){document.getElementById('nc-nm').value='';document.getElementById('nc-ad').value='';document.getElementById('nc-dt').value='';oM('m-nc');}
+function openNC(){clList();document.getElementById('nc-nm').value='';document.getElementById('nc-cl').value='';document.getElementById('nc-ad').value='';document.getElementById('nc-dt').value='';oM('m-nc');}
 function createC(){
   const name=document.getElementById('nc-nm').value.trim();if(!name){notif('⚠️ Nom requis');return;}
-  db.chantiers.push({id:uid(),name,addr:document.getElementById('nc-ad').value.trim(),startDate:document.getElementById('nc-dt').value||'',dvPostes:[],postes:[],mano:[],tasks:[],paiements:[]});
+  db.chantiers.push({id:uid(),name,client:document.getElementById('nc-cl').value.trim(),addr:document.getElementById('nc-ad').value.trim(),startDate:document.getElementById('nc-dt').value||'',dvPostes:[],postes:[],mano:[],tasks:[],paiements:[]});
   sv();cM('m-nc');renderList();notif('✅ Chantier créé');
 }
 
 // ═══ EDIT CHANTIER ═══
-function openEC(){const c=getC();if(!c)return;document.getElementById('ec-nm').value=c.name;document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
-function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
+function openEC(){const c=getC();if(!c)return;clList();document.getElementById('ec-nm').value=c.name;document.getElementById('ec-cl').value=c.client||'';document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
+function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.client=document.getElementById('ec-cl').value.trim();c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
 function delC(id){id=id||cId;const c=db.chantiers.find(x=>x.id===id);if(!c)return;
   askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Cette action est définitive.','🗑️ Supprimer',()=>{
     db.chantiers=db.chantiers.filter(x=>x.id!==id);(db.devis||[]).forEach(d=>{if(d.chantierId===id)delete d.chantierId;});sv();cM('m-ec');goHome();notif('🗑️ Chantier supprimé');});}
@@ -926,7 +942,7 @@ function askOK(t,m,lbl,fn){uiDialog(t,m,{ok:lbl||'Confirmer',danger:true}).then(
 function renderDetail(){
   const c=getC();if(!c)return;
   document.getElementById('dNm').textContent=c.name;
-  document.getElementById('dMt').textContent=(c.addr||'')+(c.startDate?' · Démarré le '+c.startDate:'');
+  document.getElementById('dMt').textContent=(c.client?'👤 '+c.client+' · ':'')+(c.addr||'')+(c.startDate?' · Démarré le '+c.startDate:'');dDocs(c);
   // Summary
   const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
   const mn=c.mano.reduce((s,l)=>s+l.montant,0);const tot=mt+mn;
@@ -1545,10 +1561,10 @@ function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value
 function openDevis(){
   if(DEMO&&!entGet().nm){try{localStorage.setItem(entKey(),JSON.stringify({nm:'Rénov Express (démo)',siret:'000 000 000 00000',ad:'1 rue de l\'Exemple, 95000 Ville',tel:'06 00 00 00 00',mail:'contact@exemple.fr',tva:'10',val:30,ass:'Assureur Démo, contrat n° 000000'}));}catch(e){}}
   cId=null;document.getElementById('hR').innerHTML='';
-  showPg('devis');entLoad();dvRenderSaved();mdRender();dvTab(dvTabCur);dvTabLbl();
+  showPg('devis');entLoad();clList();dvChOpts(dq&&dq.chantierId||'');dvRenderSaved();mdRender();dvTab(dvTabCur);dvTabLbl();
   document.getElementById('dq-ent-hint').style.display=entGet().nm?'none':'block';
 }
-function dvNew(){dvTab('new');dq=null;dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';dvTabLbl();window.scrollTo(0,0);}
+function dvNew(){dvTab('new');dq=null;dvChOpts('');dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';dvTabLbl();window.scrollTo(0,0);}
 
 // Photos : réduites à 1280 px pour limiter le poids envoyé à l'IA
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.75).split(',')[1]);};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Image illisible'));};img.src=u;});}
@@ -1630,7 +1646,7 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
     catch(e1){if(/coupée|Erreur serveur|clé|key|auth/i.test(e1.message))throw e1;document.getElementById('log-dq').textContent='⚠️ Réponse illisible, nouvel essai…';res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));document.getElementById('log-dq').textContent='';}
     if(!Array.isArray(res.lignes)||!res.lignes.length)throw new Error('Aucune ligne proposée — précisez la description');
     const prev=dq;
-    dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
+    dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),chantierId:document.getElementById('dq-ch').value||undefined,date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
       lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme,src:l.grille===true?'grille':'ia'}))};
     {const G=prixL();dq.lignes.forEach(l=>{const g=G.find(p=>p.produit&&na(p.designation).toLowerCase()===na(l.designation).toLowerCase());if(g){l.produit={...g.produit};l.src='grille';}});}
@@ -1699,10 +1715,10 @@ async function dvRenLot(i){const old=dq.lignes[i].lot;const n=await uiPrompt('No
 function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
 function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
-function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();dq.gammeChoisie=dqG;const i=db.devis.findIndex(d=>d.id===dq.id);const copy=JSON.parse(JSON.stringify(dq));if(i>=0)db.devis[i]=copy;else db.devis.unshift(copy);sv();dvRenderSaved();notif('💾 Devis enregistré');}
+function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();{const v=document.getElementById('dq-ch').value;if(v)dq.chantierId=v;}dq.gammeChoisie=dqG;const i=db.devis.findIndex(d=>d.id===dq.id);const copy=JSON.parse(JSON.stringify(dq));if(i>=0)db.devis[i]=copy;else db.devis.unshift(copy);sv();dvRenderSaved();notif('💾 Devis enregistré');}
 function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-n').textContent=L.length?'('+L.length+')':'';if(!L.length){document.getElementById('dq-saved').innerHTML='<div class="empty">Aucun devis enregistré pour l\'instant.</div>';return;}
-  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
-function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
+  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div><div style="font-size:11px;margin-top:2px">${chName(d.chantierId)?'🏗️ '+esc(chName(d.chantierId)):'<span style="color:var(--mut)">Pas encore de chantier</span>'}</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
+function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();dvChOpts(d.chantierId||'');
   document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();dvTabLbl();}
 async function dvRemove(id){if(!await uiConfirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
@@ -1735,9 +1751,9 @@ async function dvToChantier(){
   const em=n=>{n=na(n).toLowerCase();return /plomb|sanit/.test(n)?'🚿':/elec/.test(n)?'⚡':/carrel|faience|sol/.test(n)?'🧱':/peint/.test(n)?'🎨':/menuis|porte|fenetre/.test(n)?'🚪':/demol|depose/.test(n)?'🔨':/isol|platr|cloison/.test(n)?'🏠':/prepa|protect|nettoy/.test(n)?'🧹':/access/.test(n)?'🪞':'🔧';};
   const postes=Object.entries(lots).map(([n,m])=>({id:uid(),emoji:em(n),name:n,montant:Math.round(m*100)/100,type:onlyMO[n]?'mano':'mixed'}));
   let c=dvLinkedC();
-  if(c){if(!await uiConfirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;}
-  else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[],paiements:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
-  dq.gammeChoisie=dqG;dvSave();sv();notif(dvLinkedC()&&c.postes.length+c.mano.length?'🔄 Budget du chantier mis à jour':'🏗️ Chantier prêt pour le suivi des dépenses');openC(c.id);
+  if(c){if(!await uiConfirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;if(!c.client&&dq.client)c.client=dq.client;}
+  else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),client:dq.client||'',addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[],paiements:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
+  dvChOpts(c.id);dq.gammeChoisie=dqG;dvSave();sv();notif(dvLinkedC()&&c.postes.length+c.mano.length?'🔄 Budget du chantier mis à jour':'🏗️ Chantier prêt pour le suivi des dépenses');openC(c.id);
   const a=document.getElementById('acc-devis');if(a&&!a.classList.contains('open'))toggleAcc('acc-devis');
 }
 
@@ -1772,7 +1788,7 @@ async function mdSave(){const desc=document.getElementById('dq-desc').value.trim
 // ═══ COPIER UN DEVIS ═══
 // Repartir d'un devis déjà chiffré : nouveau numéro, client vide, lignes et prix conservés (sans IA).
 function dvCopy(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');
-  dq=normDQ(JSON.parse(JSON.stringify(d)));dq.id=uid();dq.num=dvNextNum();delete dq.chantierId;dq.date=tod();dq.client='';dq.adresse='';dqG=d.gammeChoisie||'std';dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();
+  dq=normDQ(JSON.parse(JSON.stringify(d)));dq.id=uid();dq.num=dvNextNum();delete dq.chantierId;dvChOpts('');dq.date=tod();dq.client='';dq.adresse='';dqG=d.gammeChoisie||'std';dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();
   document.getElementById('dq-cl').value='';document.getElementById('dq-ad').value='';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();notif('📄 Copie créée — ajustez les quantités et le client');document.getElementById('dq-cl').scrollIntoView({behavior:'smooth'});}
 
@@ -1831,7 +1847,7 @@ async function fcFromDevis(){
   if(!await uiConfirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
   db.factures=db.factures||[];db.factures.unshift(f);sv();fcRender();notif('🧾 Facture '+f.num+' créée');fcPrint(f.id);}
 function fcRender(){const L=db.factures||[];const card=document.getElementById('fc-card');if(!card)return;if(!L.length){document.getElementById('fc-list').innerHTML='<div class="empty">Aucune facture. Ouvrez un devis et cliquez sur « 🧾 Convertir en facture ».</div>';return;}
-  document.getElementById('fc-list').innerHTML=L.map((f,i)=>`<div class="fc-row"><div style="flex:1;min-width:150px"><div style="font-weight:600">${esc(f.num)} · ${esc(f.client||'—')}</div><div style="font-size:11px;color:var(--mut)">${new Date(f.date).toLocaleDateString('fr-FR')} · devis ${esc(f.devisNum)} · échéance ${new Date(f.echeance).toLocaleDateString('fr-FR')}</div></div>
+  document.getElementById('fc-list').innerHTML=L.map((f,i)=>`<div class="fc-row"><div style="flex:1;min-width:150px"><div style="font-weight:600">${esc(f.num)} · ${esc(f.client||'—')}</div><div style="font-size:11px;color:var(--mut)">${chName(f.chantierId)?'🏗️ '+esc(chName(f.chantierId))+' · ':''}${new Date(f.date).toLocaleDateString('fr-FR')} · devis ${esc(f.devisNum)} · échéance ${new Date(f.echeance).toLocaleDateString('fr-FR')}</div></div>
     <span class="mono" style="font-weight:600">${fmt(f.net)}</span>
     <span class="badge ${f.statut==='payee'?'b-ok':'b-neu'}">${f.statut==='payee'?'Payée':'À encaisser'}</span>
     <button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">🖨️ PDF</button>
