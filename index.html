@@ -179,6 +179,23 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 }
 .tbl-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .tbl .mono{white-space:nowrap}
+.bnav{position:sticky;top:52px;z-index:190;background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;justify-content:center;gap:4px;padding:6px 8px}
+.bnav button{background:none;border:none;cursor:pointer;font-family:inherit;color:var(--mut);font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;display:flex;align-items:center;gap:6px}
+.bnav button .ni{font-size:17px}
+.bnav button.on{color:var(--acc);background:var(--al)}
+.stabs{display:flex;gap:6px;margin-bottom:14px}
+.stab{flex:1;background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.stab.on{background:var(--al);border-color:var(--acc);color:var(--acc)}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:22px 10px;line-height:1.6}
+.reg-h{font-size:12px;color:var(--mut);margin-bottom:10px}
+@media(max-width:700px){
+  .bnav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:none;border-top:1px solid var(--bdr);padding:4px 2px calc(4px + env(safe-area-inset-bottom));gap:0}
+  .bnav button{flex:1;flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px}
+  .bnav button .ni{font-size:20px}
+  main{padding-bottom:90px}
+  .notif{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;left:12px;max-width:none;text-align:center}
+}
+@media print{.bnav{display:none!important}}
 @media(max-width:600px){.tbl{font-size:11px}.tbl th{font-size:9px;padding:5px 4px}.tbl td{padding:6px 4px}.acc-body{padding:12px 10px}}
 
 .tbl th{text-align:left;color:var(--mut);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:5px 7px;border-bottom:1px solid var(--bdr)}
@@ -289,6 +306,13 @@ input[type=file]{display:none}
     <div style="position:relative"><button id="hAcc" class="acc-btn" style="display:none" onclick="accToggle(event)">👤</button>
       <div id="accMenu" class="acc-menu"><div id="accEm" style="font-weight:600;word-break:break-all"></div><div id="accSt" style="color:var(--mut);margin:4px 0 10px"></div><button class="btn btn-s btn-sm" style="width:100%" onclick="authOut()">Se déconnecter</button></div></div></div>
 </header>
+<nav class="bnav" id="bnav">
+  <button data-p="list" onclick="nav('list')"><span class="ni">🏗️</span>Chantiers</button>
+  <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis</button>
+  <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
+  <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Ma grille</button>
+  <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Réglages</button>
+</nav>
 <div id="auth" class="auth" style="display:none"><div class="auth-box">
   <div class="logo" style="color:var(--txt);font-size:26px;margin-bottom:4px">Chantier<span>Track</span></div>
   <div id="au-ti" style="font-weight:600;margin-bottom:14px">Connexion</div>
@@ -306,8 +330,8 @@ input[type=file]{display:none}
 <!-- LIST -->
 <div class="page active" id="page-list">
   <div class="list-hdr">
-    <div class="pg-title">Mes Chantiers</div>
-    <div style="display:flex;gap:6px"><button class="btn btn-s" onclick="openDevis()">📝 Devis IA</button><button class="btn btn-p" onclick="openNC()">+ Nouveau</button></div>
+    <div class="pg-title">Mes chantiers</div>
+    <button class="btn btn-p" onclick="openNC()">+ Nouveau chantier</button>
   </div>
   <div class="c-grid" id="listEl"></div>
 </div>
@@ -315,49 +339,21 @@ input[type=file]{display:none}
 <!-- DEVIS IA -->
 <div class="page" id="page-devis">
   <div class="list-hdr">
-    <div class="pg-title">Devis assisté par l'IA</div>
-    <button class="btn btn-s btn-sm" onclick="dvNew()">+ Nouveau devis</button>
+    <div class="pg-title">Devis</div>
   </div>
-
-  <div class="acc" style="margin-bottom:14px;background:var(--sur)">
-    <div class="acc-hdr" onclick="toggleAcc('acc-px');prixRender()"><div class="acc-hdr-l">💰 Ma grille de prix <span id="px-n" class="badge b-neu"></span></div><span id="acc-px-chev">▾</span></div>
-    <div class="acc-body" id="acc-px"><div id="px-body"></div></div>
-  </div>
-
-  <div class="card" id="fc-card" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" class="card-title">🧾 Mes factures
-      <span style="display:flex;gap:5px"><button class="btn btn-g btn-sm" onclick="fcExport()">📊 Export CSV</button><button class="btn btn-g btn-sm" onclick="fcExportLignes()">📄 Export détaillé</button></span></div>
-    <div id="fc-list"></div>
-  </div>
-
-  <div class="card" id="dq-saved-card" style="display:none">
-    <div class="card-title">📁 Mes devis</div>
-    <div id="dq-saved"></div>
-  </div>
-
-  <div class="card">
-    <div class="acc-hdr" onclick="toggleAcc('acc-ent')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center">
-      <div class="card-title" style="margin:0">🏢 Mon entreprise</div>
-      <span id="acc-ent-chev">▾</span>
-    </div>
-    <div class="acc-body" id="acc-ent" style="border:none;padding:12px 0 0">
-      <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Ces informations apparaissent sur tous vos devis. À remplir une seule fois.</p>
-      <div class="fr"><div class="fg"><label>Nom / raison sociale</label><input id="en-nm"></div><div class="fg"><label>SIRET</label><input id="en-siret" inputmode="numeric"></div></div>
-      <div class="fr"><div class="fg"><label>Adresse</label><input id="en-ad"></div></div>
-      <div class="fr"><div class="fg"><label>Téléphone</label><input id="en-tel" inputmode="tel"></div><div class="fg"><label>E-mail</label><input id="en-mail" inputmode="email"></div></div>
-      <div class="fr">
-        <div class="fg"><label>TVA</label><select id="en-tva">
-          <option value="ae">Auto-entrepreneur — TVA non applicable</option>
-          <option value="10">TVA 10 % (rénovation logement de plus de 2 ans)</option>
-          <option value="5.5">TVA 5,5 % (rénovation énergétique)</option>
-          <option value="20">TVA 20 %</option>
-        </select></div>
-        <div class="fg" style="max-width:120px"><label>Validité (jours)</label><input id="en-val" type="number" value="30" min="1"></div>
-      </div>
-      <div class="fr"><div class="fg"><label>Assurance décennale (assureur, n° de contrat)</label><input id="en-ass" placeholder="Obligatoire sur les devis du bâtiment"></div></div>
-      <button class="btn btn-s btn-sm" onclick="entSave()">💾 Enregistrer</button>
+  <div class="stabs"><button class="stab on" id="st-new" onclick="dvTab('new')">✏️ Nouveau devis</button><button class="stab" id="st-mes" onclick="dvTab('mes')">📁 Mes devis <span id="dq-n"></span></button></div>
+  <div id="dvt-mes" style="display:none">
+    <div class="card" id="dq-saved-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px" class="card-title">📁 Mes devis<button class="btn btn-p btn-sm" onclick="dvNew()">+ Nouveau devis</button></div>
+      <div id="dq-saved"></div>
     </div>
   </div>
+  <div id="dvt-new">
+  <div id="dq-ent-hint" class="dq-warn" style="display:none">🏢 Pensez à remplir <a href="#" onclick="event.preventDefault();nav('reg')" style="color:inherit;font-weight:700">Mon entreprise</a> (Réglages) : ces informations figurent sur vos devis et factures.</div>
+
+
+
+
 
   <div class="card">
     <div class="card-title">🧾 Le chantier à chiffrer</div>
@@ -403,6 +399,55 @@ input[type=file]{display:none}
         <button class="btn btn-s" onclick="fcFromDevis()">🧾 Convertir en facture</button>
       </div>
     </div>
+  </div>
+  </div>
+</div>
+
+<!-- FACTURES -->
+<div class="page" id="page-fact">
+  <div class="list-hdr"><div class="pg-title">Factures</div></div>
+  <div class="card" id="fc-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" class="card-title">🧾 Mes factures
+      <span style="display:flex;gap:5px"><button class="btn btn-g btn-sm" onclick="fcExport()">📊 Export CSV</button><button class="btn btn-g btn-sm" onclick="fcExportLignes()">📄 Export détaillé</button></span></div>
+    <div id="fc-list"></div>
+  </div>
+</div>
+
+<!-- MA GRILLE -->
+<div class="page" id="page-grille">
+  <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
+  <div class="card"><div id="px-body"></div></div>
+</div>
+
+<!-- REGLAGES -->
+<div class="page" id="page-reg">
+  <div class="list-hdr"><div class="pg-title">Réglages</div></div>
+  <div class="card">
+    <div class="card-title">🏢 Mon entreprise</div>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Ces informations apparaissent sur tous vos devis. À remplir une seule fois.</p>
+      <div class="fr"><div class="fg"><label>Nom / raison sociale</label><input id="en-nm"></div><div class="fg"><label>SIRET</label><input id="en-siret" inputmode="numeric"></div></div>
+      <div class="fr"><div class="fg"><label>Adresse</label><input id="en-ad"></div></div>
+      <div class="fr"><div class="fg"><label>Téléphone</label><input id="en-tel" inputmode="tel"></div><div class="fg"><label>E-mail</label><input id="en-mail" inputmode="email"></div></div>
+      <div class="fr">
+        <div class="fg"><label>TVA</label><select id="en-tva">
+          <option value="ae">Auto-entrepreneur — TVA non applicable</option>
+          <option value="10">TVA 10 % (rénovation logement de plus de 2 ans)</option>
+          <option value="5.5">TVA 5,5 % (rénovation énergétique)</option>
+          <option value="20">TVA 20 %</option>
+        </select></div>
+        <div class="fg" style="max-width:120px"><label>Validité (jours)</label><input id="en-val" type="number" value="30" min="1"></div>
+      </div>
+      <div class="fr"><div class="fg"><label>Assurance décennale (assureur, n° de contrat)</label><input id="en-ass" placeholder="Obligatoire sur les devis du bâtiment"></div></div>
+      <button class="btn btn-s btn-sm" onclick="entSave()">💾 Enregistrer</button>
+  </div>
+  <div class="card">
+    <div class="card-title">⭐ Mes modèles de devis</div>
+    <p class="reg-h">Descriptions réutilisables, proposées dans « Partir d'un modèle » lors d'un nouveau devis.</p>
+    <div id="md-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">👤 Mon compte</div>
+    <div id="reg-acc"></div>
   </div>
 </div>
 
@@ -801,7 +846,27 @@ function cM(id){document.getElementById(id).classList.remove('open');}
 function toggleAcc(id){const b=document.getElementById(id),ch=document.getElementById(id+'-chev');b.classList.toggle('open');if(ch)ch.textContent=b.classList.contains('open')?'▴':'▾';}
 
 // ═══ PAGES ═══
-function showPg(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');}
+function showPg(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');curPg=id;
+  const n=id==='detail'?'list':id;document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));window.scrollTo(0,0);}
+let curPg='list',dvTabCur='new';
+function nav(p){document.getElementById('accMenu')?.classList.remove('open');
+  if(p==='list')return goHome();
+  if(p==='devis')return openDevis();
+  cId=null;document.getElementById('hR').innerHTML='';showPg(p);
+  if(p==='fact')fcRender();
+  if(p==='grille')prixRender();
+  if(p==='reg'){entLoad();mdList();regAcc();}
+}
+function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dvRenderSaved();return;}if(curPg==='detail'||curPg==='list')return goHome();nav(curPg);}
+function dvTab(t){dvTabCur=t;document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
+  document.getElementById('st-new').classList.toggle('on',t==='new');document.getElementById('st-mes').classList.toggle('on',t==='mes');if(t==='mes')dvRenderSaved();window.scrollTo(0,0);}
+function dvTabLbl(){const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
+function mdList(){const L=mdUser(),el=document.getElementById('md-list');if(!el)return;
+  el.innerHTML=L.length?L.map(m=>`<div class="dq-sv"><div style="flex:1"><div style="font-weight:600">${esc(m.nom)}</div><div style="font-size:11px;color:var(--mut)">${esc((m.desc||'').slice(0,90))}${(m.desc||'').length>90?'…':''}</div></div><button class="dq-x" onclick="mdDel('${m.id}')">✕</button></div>`).join(''):'<div class="empty">Aucun modèle personnel. Dans un nouveau devis, cliquez sur « ⭐ Enregistrer cette description comme modèle ».</div>';}
+async function mdDel(id){const m=mdUser().find(x=>x.id===id);if(!m||!await uiConfirm('Supprimer le modèle « '+m.nom+' » ?'))return;db.modeles=mdUser().filter(x=>x.id!==id);sv();mdList();mdRender();notif('🗑️ Modèle supprimé');}
+function regAcc(){const el=document.getElementById('reg-acc');if(!el)return;
+  if(DEMO){el.innerHTML='<p class="reg-h">Mode démonstration : les données sont fictives et restent sur cet appareil.</p><button class="btn btn-s btn-sm" onclick="resetDemo()">🔄 Réinitialiser la démo</button>';return;}
+  el.innerHTML=`<div style="font-weight:600;word-break:break-all">${esc(SESS?SESS.user.email:'')}</div><div class="reg-h" style="margin:4px 0 12px">${localStorage.getItem(SKEY+'-dirty')?'⏳ Modifications en attente d\'envoi':'✅ Données synchronisées'}</div><button class="btn btn-s btn-sm" onclick="authOut()">Se déconnecter</button>`;}
 function goHome(){cId=null;document.getElementById('hR').innerHTML='';showPg('list');renderList();}
 function openC(id){cId=id;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;showPg('detail');swTab('mat');renderDetail();}
 
@@ -1479,11 +1544,11 @@ function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value
 
 function openDevis(){
   if(DEMO&&!entGet().nm){try{localStorage.setItem(entKey(),JSON.stringify({nm:'Rénov Express (démo)',siret:'000 000 000 00000',ad:'1 rue de l\'Exemple, 95000 Ville',tel:'06 00 00 00 00',mail:'contact@exemple.fr',tva:'10',val:30,ass:'Assureur Démo, contrat n° 000000'}));}catch(e){}}
-  cId=null;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;
-  showPg('devis');entLoad();dvRenderSaved();fcRender();mdRender();prixRender();
-  if(!entGet().nm){const b=document.getElementById('acc-ent');if(!b.classList.contains('open'))toggleAcc('acc-ent');}
+  cId=null;document.getElementById('hR').innerHTML='';
+  showPg('devis');entLoad();dvRenderSaved();mdRender();dvTab(dvTabCur);dvTabLbl();
+  document.getElementById('dq-ent-hint').style.display=entGet().nm?'none':'block';
 }
-function dvNew(){dq=null;dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';window.scrollTo(0,0);}
+function dvNew(){dvTab('new');dq=null;dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';dvTabLbl();window.scrollTo(0,0);}
 
 // Photos : réduites à 1280 px pour limiter le poids envoyé à l'IA
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.75).split(',')[1]);};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Image illisible'));};img.src=u;});}
@@ -1635,11 +1700,11 @@ function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.ch
 
 function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
 function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();dq.gammeChoisie=dqG;const i=db.devis.findIndex(d=>d.id===dq.id);const copy=JSON.parse(JSON.stringify(dq));if(i>=0)db.devis[i]=copy;else db.devis.unshift(copy);sv();dvRenderSaved();notif('💾 Devis enregistré');}
-function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-saved-card').style.display=L.length?'block':'none';
+function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-n').textContent=L.length?'('+L.length+')':'';if(!L.length){document.getElementById('dq-saved').innerHTML='<div class="empty">Aucun devis enregistré pour l\'instant.</div>';return;}
   document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
-function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
+function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
   document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
-  document.getElementById('dq-result').style.display='block';dvRender();document.getElementById('dq-result').scrollIntoView({behavior:'smooth'});}
+  document.getElementById('dq-result').style.display='block';dvRender();dvTabLbl();}
 async function dvRemove(id){if(!await uiConfirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
 
 function dvPrint(){
@@ -1706,7 +1771,7 @@ async function mdSave(){const desc=document.getElementById('dq-desc').value.trim
 
 // ═══ COPIER UN DEVIS ═══
 // Repartir d'un devis déjà chiffré : nouveau numéro, client vide, lignes et prix conservés (sans IA).
-function dvCopy(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;
+function dvCopy(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');
   dq=normDQ(JSON.parse(JSON.stringify(d)));dq.id=uid();dq.num=dvNextNum();delete dq.chantierId;dq.date=tod();dq.client='';dq.adresse='';dqG=d.gammeChoisie||'std';dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();
   document.getElementById('dq-cl').value='';document.getElementById('dq-ad').value='';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();notif('📄 Copie créée — ajustez les quantités et le client');document.getElementById('dq-cl').scrollIntoView({behavior:'smooth'});}
@@ -1765,7 +1830,7 @@ async function fcFromDevis(){
     ht:T.ht,t:T.t,tva:T.tva,ttc:T.ttc,acomptes:acs,deduit:ded,net:Math.round((T.ttc-ded)*100)/100,statut:'emise'};
   if(!await uiConfirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
   db.factures=db.factures||[];db.factures.unshift(f);sv();fcRender();notif('🧾 Facture '+f.num+' créée');fcPrint(f.id);}
-function fcRender(){const L=db.factures||[];const card=document.getElementById('fc-card');if(!card)return;card.style.display=L.length?'block':'none';
+function fcRender(){const L=db.factures||[];const card=document.getElementById('fc-card');if(!card)return;if(!L.length){document.getElementById('fc-list').innerHTML='<div class="empty">Aucune facture. Ouvrez un devis et cliquez sur « 🧾 Convertir en facture ».</div>';return;}
   document.getElementById('fc-list').innerHTML=L.map((f,i)=>`<div class="fc-row"><div style="flex:1;min-width:150px"><div style="font-weight:600">${esc(f.num)} · ${esc(f.client||'—')}</div><div style="font-size:11px;color:var(--mut)">${new Date(f.date).toLocaleDateString('fr-FR')} · devis ${esc(f.devisNum)} · échéance ${new Date(f.echeance).toLocaleDateString('fr-FR')}</div></div>
     <span class="mono" style="font-weight:600">${fmt(f.net)}</span>
     <span class="badge ${f.statut==='payee'?'b-ok':'b-neu'}">${f.statut==='payee'?'Payée':'À encaisser'}</span>
@@ -1863,7 +1928,7 @@ async function authEnter(fresh){
     syncState('ok');
   }catch(e){syncState('off');}}
 // Revenir sur l'appli (autre onglet, téléphone déverrouillé) : récupérer ce qui a été saisi sur un autre appareil
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||DEMO||!SESS)return;try{if(await cloudPull(false)){if(cId&&getC())renderDetail();else goHome();notif('🔄 Données mises à jour');}}catch(e){}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||DEMO||!SESS)return;try{if(await cloudPull(false)){refreshPg();notif('🔄 Données mises à jour');}}catch(e){}});
 window.addEventListener('online',()=>{if(SESS&&localStorage.getItem(SKEY+'-dirty'))cloudPush();});
 
 let authMode='login',resetTok=null;
@@ -2004,7 +2069,7 @@ function pxProdSet(id,k,v){const p=prixL().find(x=>x.id===id);if(!p)return;p.pro
   if((k==='prix'||k==='ttc')&&p.produit&&p.produit.prix>0){const c=prodCout(p.produit);p.fo={eco:c,std:c,prem:c};}
   sv();prixRender();}
 function prixRender(){const el=document.getElementById('px-body');if(!el)return;const L=prixL(),q=na(prixQ).toLowerCase();
-  document.getElementById('px-n').textContent=L.length+' prestations';
+  {const n=document.getElementById('px-n');if(n)n.textContent=L.length+' prestations';}
   const lots=[...new Set(L.map(p=>p.lot))];
   const num=(p,k,g)=>`<input type="number" step="0.01" value="${p[k][g]}" onchange="prixSet('${p.id}','${k}','${g}',this.value)">`;
   el.innerHTML=`<div class="px-top"><label>Coefficient région <select onchange="db.prixCoef=parseFloat(this.value);sv();prixRender()">${[[0.95,'× 0,95 — zone rurale'],[1,'× 1 — province'],[1.1,'× 1,10 — grande ville'],[1.2,'× 1,20 — Île-de-France']].map(([v,t])=>`<option value="${v}" ${prixCoef()===v?'selected':''}>${t}</option>`).join('')}</select></label>
