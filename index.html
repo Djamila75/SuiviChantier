@@ -1342,11 +1342,25 @@ async function dvAddPhotos(files){
 }
 function dvThumbs(){document.getElementById('dq-thumbs').innerHTML=dqPhotos.map((p,i)=>`<div style="position:relative"><img src="data:image/jpeg;base64,${p}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--bdr)"><button onclick="dqPhotos.splice(${i},1);dvThumbs()" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer">✕</button></div>`).join('');}
 
+
+// Appel IA en streaming (fonction Edge /api/stream) : lit la réponse morceau par morceau.
+async function streamAI(messages,maxTokens,onProgress){
+  const r=await fetch('/api/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTokens,messages})});
+  if(!r.ok||!r.body){let m='Erreur serveur ('+r.status+')';try{const j=await r.json();m=j.error?.message||m;}catch(e){}throw new Error(m);}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop();
+    for(const ln of lines){if(!ln.startsWith('data:'))continue;let ev;try{ev=JSON.parse(ln.slice(5).trim());}catch(e){continue;}
+      if(ev.type==='content_block_delta'&&ev.delta?.type==='text_delta'){out+=ev.delta.text;onProgress&&onProgress(out.length);}
+      else if(ev.type==='error')throw new Error(ev.error?.message||'Erreur IA');}}
+  if(!out)throw new Error('Réponse vide de l\'IA — réessayez');
+  return out;
+}
 async function dvGenerate(){
   const cl=document.getElementById('dq-cl').value.trim(),ad=document.getElementById('dq-ad').value.trim(),tr=document.getElementById('dq-tr').value.trim(),desc=document.getElementById('dq-desc').value.trim();
   if(!desc&&!dqPhotos.length){notif('⚠️ Ajoutez une description ou des photos');return;}
   const btn=document.getElementById('btn-dq');btn.disabled=true;
-  document.getElementById('aip-dq').style.display='block';document.getElementById('sp-dq').style.display='inline-block';document.getElementById('lbl-dq').textContent='Génération du devis… (environ 20 secondes)';document.getElementById('log-dq').textContent='';
+  document.getElementById('aip-dq').style.display='block';document.getElementById('sp-dq').style.display='inline-block';document.getElementById('lbl-dq').textContent='Envoi à l\'IA… (30 à 60 secondes)';document.getElementById('log-dq').textContent='';
   const prompt=`Tu es un métreur-économiste du bâtiment en France. Établis un devis de travaux à partir de la description${dqPhotos.length?' et des photos':''}.
 Type de travaux : ${tr||'non précisé'}
 Localisation : ${ad||'France'}
@@ -1360,10 +1374,8 @@ Réponds UNIQUEMENT avec ce JSON, sans phrase avant ou après, sans backticks. L
 {"titre":"","lignes":[{"lot":"","designation":"","unite":"m²","qte":0,"pu":{"eco":0,"std":0,"prem":0},"gamme":{"eco":"","std":"","prem":""}}],"hypotheses":[""],"a_verifier":[""]}`;
   const content=[...dqPhotos.map(p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}})),{type:'text',text:prompt}];
   try{
-    const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:3500,messages:[{role:'user',content}]})});
-    const raw=await r.text();let d;try{d=JSON.parse(raw);}catch(e){throw new Error(r.status===502||r.status===504?'Temps de réponse dépassé — réessayez avec une description plus courte ou moins de photos':'Réponse serveur invalide ('+r.status+')');}
-    if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');
-    const res=parseAIJSON(d.content.map(b=>b.text||'').join(''));
+    const text=await streamAI([{role:'user',content}],3500,n=>{document.getElementById('lbl-dq').textContent='Rédaction du devis… '+n+' caractères reçus';});
+    const res=parseAIJSON(text);
     if(!Array.isArray(res.lignes)||!res.lignes.length)throw new Error('Aucune ligne proposée — précisez la description');
     const prev=dq;
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
