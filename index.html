@@ -103,7 +103,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .dq-g{background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:8px 4px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--txt)}
 .dq-g span{font-size:11px;color:var(--mut);font-weight:600}.dq-g strong{font-family:'DM Mono',monospace;font-size:12px}
 .dq-g.on{background:var(--al);border-color:var(--acc)}.dq-g.on span{color:var(--acc)}
-.dq-lot{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);margin:12px 0 6px}
+.dq-lot{cursor:pointer;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);margin:12px 0 6px}
 .dq-l{border:1px solid var(--bdr);border-radius:8px;padding:8px;margin-bottom:6px;background:var(--bg)}
 .dq-l1{display:flex;gap:6px;align-items:center}
 .dq-des{flex:1;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--txt);padding:2px;outline:none;min-width:0}
@@ -127,6 +127,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .dq-l.off{opacity:.45}.dq-l.off .dq-des{text-decoration:line-through}
 .dq-l3{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .dq-fck{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer}.dq-fck input{width:16px;height:16px;accent-color:var(--acc)}
+.dq-add{background:none;border:1px dashed var(--bdr);border-radius:7px;width:100%;padding:7px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--acc);font-weight:600;cursor:pointer;margin-bottom:4px}
 .dq-mut{font-size:11px;color:var(--mut)}
 .dq-l2 label.dim input{opacity:.4;text-decoration:line-through}
 .dq-sv{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s2)}
@@ -336,7 +337,7 @@ input[type=file]{display:none}
       <div class="dq-warn">⚠️ Prix estimés par l'IA à partir de moyennes du marché. Vérifiez chaque ligne et ajustez à vos propres tarifs avant d'envoyer le devis.</div>
       <div class="dq-gammes" id="dq-gammes"></div>
       <div id="dq-lignes"></div>
-      <button class="btn btn-s btn-sm" onclick="dvAddLine()" style="margin:8px 0 12px">+ Ajouter une ligne</button>
+      <button class="btn btn-s btn-sm" onclick="dvAddLine()" style="margin:8px 0 12px">+ Ajouter un nouveau poste</button>
       <div id="dq-totaux"></div>
       <div id="dq-notes"></div>
       <div class="modal-actions" style="justify-content:flex-start">
@@ -1335,7 +1336,7 @@ window.delT=delT;window.togT=togT;window.exportCSV=exportCSV;
 // ═══ DEVIS IA ═══
 // Génère un devis à partir d'une description et de photos, en 3 gammes (éco / standard / premium).
 const G={eco:'Économique',std:'Standard',prem:'Premium'};
-let dq=null,dqG='std',dqPhotos=[],dqInsp=[];
+let dq=null,dqG='std',dqPhotos=[],dqInsp=[],dqFocus=null;
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function entKey(){return SKEY+'-ent';}
 function entGet(){try{return JSON.parse(localStorage.getItem(entKey()))||{};}catch(e){return {};}}
@@ -1426,11 +1427,12 @@ function dvRender(){
   document.getElementById('dq-gammes').innerHTML=Object.keys(G).map(g=>`<button class="dq-g ${g===dqG?'on':''}" onclick="dqG='${g}';dvRender()"><span>${G[g]}</span><strong>${fmt(dvTotals(g).ttc)}</strong></button>`).join('');
   const withF=dq.lignes.filter(l=>l.fo[dqG]>0),allF=withF.length&&withF.every(l=>l.fourni);
   let lot=null,h=`<div class="dq-mode"><button class="${allF?'on':''}" onclick="dvAllF(true)">🧰 Main d'œuvre + fournitures</button><button class="${withF.length&&!withF.some(l=>l.fourni)?'on':''}" onclick="dvAllF(false)">👷 Main d'œuvre seule</button></div>`;
+  const addB=(lt,i)=>`<button class="dq-add" onclick="dvAddLine(${i})">+ Ajouter une ligne dans « ${esc(lt)} »</button>`;
   dq.lignes.forEach((l,i)=>{
-    if(l.lot!==lot){lot=l.lot;h+=`<div class="dq-lot">${esc(lot)}</div>`;}
+    if(l.lot!==lot){if(lot!==null)h+=addB(lot,i-1);lot=l.lot;h+=`<div class="dq-lot" onclick="dvRenLot(${i})" title="Renommer ce poste">${esc(lot)} <span style="font-size:11px">✏️</span></div>`;}
     const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
     h+=`<div class="dq-l ${l.on?'':'off'}">
-      <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
+      <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
       ${l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
       <div class="dq-l2">
         <label>Qté<input type="number" step="0.01" value="${l.qte}" onchange="dvSet(${i},'qte',this.value)"></label>
@@ -1438,9 +1440,10 @@ function dvRender(){
         <label>M.O. /u<input type="number" step="0.01" value="${l.mo[dqG]}" onchange="dvSet(${i},'mo',this.value)"></label>
         <label class="${l.fourni?'':'dim'}">Fourn. /u<input type="number" step="0.01" value="${l.fo[dqG]}" onchange="dvSet(${i},'fo',this.value)"></label>
       </div>
-      <div class="dq-l3">${hasF?`<label class="dq-fck"><input type="checkbox" ${l.fourni?'checked':''} onchange="dvSet(${i},'fourni',this.checked)"> Fourniture incluse</label>`:'<span class="dq-mut">Main d\'œuvre uniquement</span>'}<div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
+      <div class="dq-l3"><label class="dq-fck"><input type="checkbox" ${l.fourni?'checked':''} onchange="dvSet(${i},'fourni',this.checked)"> Fourniture incluse${!hasF&&!(l.mo[dqG]>0)?' <span class="dq-mut">(saisir les prix)</span>':''}</label><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
     </div>`;
   });
+  if(lot!==null)h+=addB(lot,dq.lignes.length-1);
   document.getElementById('dq-lignes').innerHTML=h;
   const T=dvTotals(dqG),nOff=dq.lignes.filter(l=>!l.on).length,nCl=dq.lignes.filter(l=>l.on&&!l.fourni&&l.fo[dqG]>0).length;
   document.getElementById('dq-totaux').innerHTML=(nOff||nCl?`<div class="dq-mut" style="margin-bottom:6px">${nOff?nOff+' ligne(s) retirée(s)':''}${nOff&&nCl?' · ':''}${nCl?nCl+' fourniture(s) à la charge du client':''}</div>`:'')+`<div class="dq-tt"><span>Total HT</span><span class="mono">${fmt(T.ht)}</span></div>`+
@@ -1453,7 +1456,13 @@ function dvRender(){
 function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='mo'||k==='fo')l[k][dqG]=toNum(v);else l[k]=v;dvRender();}
 function dvAllF(on){dq.lignes.forEach(l=>l.fourni=on);dvRender();notif(on?'🧰 Fournitures incluses':'👷 Main d\'œuvre seule — fournitures à la charge du client');}
 function dvDel(i){if(!confirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
-function dvAddLine(){const lot=dq.lignes.length?dq.lignes[dq.lignes.length-1].lot:'Divers';dq.lignes.push(normL({lot,designation:'Nouvelle ligne',unite:'u',qte:1,mo:{},fo:{}}));dvRender();}
+function dvAddLine(i){
+  if(i===undefined){const lot=prompt('Nom du nouveau poste (ex. Électricité) :','Divers');if(!lot)return;dq.lignes.push(normL({lot:lot.trim(),designation:'',unite:'u',qte:1,mo:{},fo:{}}));dqFocus=dq.lignes.length-1;}
+  else{dq.lignes.splice(i+1,0,normL({lot:dq.lignes[i].lot,designation:'',unite:'u',qte:1,mo:{},fo:{}}));dqFocus=i+1;}
+  dvRender();
+  if(dqFocus!=null){const el=document.querySelectorAll('#dq-lignes .dq-des')[dqFocus];dqFocus=null;if(el){el.scrollIntoView({block:'center'});el.focus();}}
+}
+function dvRenLot(i){const old=dq.lignes[i].lot;const n=prompt('Nouveau nom du poste :',old);if(!n||!n.trim())return;dq.lignes.forEach(l=>{if(l.lot===old)l.lot=n.trim();});dvRender();}
 function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
 function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
