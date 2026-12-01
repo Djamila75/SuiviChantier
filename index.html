@@ -334,6 +334,7 @@ input[type=file]{display:none}
     <div class="pg-title">Mes chantiers</div>
     <button class="btn btn-p" onclick="openNC()">+ Nouveau chantier</button>
   </div>
+  <div id="rappels"></div>
   <div class="c-grid" id="listEl"></div>
 </div>
 
@@ -531,6 +532,34 @@ input[type=file]{display:none}
           <input type="text" id="pay-nt" placeholder="Note (facultatif)">
           <button class="btn btn-p btn-sm" onclick="payAdd()">+ Ajouter</button>
         </div>
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">📅 ACOMPTES PLANIFIÉS · rappel client 2 jours avant</div>
+        <div id="ech-list"></div>
+        <div class="pay-form">
+          <input type="date" id="ech-dt">
+          <input type="number" id="ech-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
+          <input type="text" id="ech-lb" placeholder="Libellé (ex. acompte 2 au carrelage)">
+          <button class="btn btn-p btn-sm" onclick="echAdd()">+ Planifier</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVANCEMENT ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-av')">
+        <div class="acc-hdr-l">📈 Avancement <span id="av-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span id="acc-av-chev">▾</span></div>
+      </div>
+      <div class="acc-body" id="acc-av">
+        <div id="av-bar"></div>
+        <div class="pay-form" style="flex-direction:column;align-items:stretch">
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="number" id="av-pct" min="0" max="100" step="1" placeholder="Avancement %" inputmode="numeric" style="max-width:150px"><input type="date" id="av-dt"></div>
+          <textarea id="av-tx" rows="3" placeholder="Note pour le client : ce qui a été fait, ce qui vient ensuite, une demande particulière…"></textarea>
+          <div class="dz" onclick="document.getElementById('av-ph').click()" style="padding:10px"><div class="dz-sub">📷 Ajouter des photos (4 maximum)</div></div>
+          <input type="file" id="av-ph" accept="image/*" multiple style="display:none">
+          <div id="av-th" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          <div><button class="btn btn-p btn-sm" onclick="avAdd()">+ Ajouter cette mise à jour</button></div>
+        </div>
+        <div id="av-list"></div>
       </div>
     </div>
 
@@ -667,10 +696,24 @@ input[type=file]{display:none}
     <button class="btn btn-p" onclick="pdfDl()">⬇️ Télécharger le PDF</button>
   </div>
 </div></div>
+<div class="mbg" id="m-msg"><div class="modal" style="max-width:560px">
+  <div class="modal-title" id="msg-t">Message au client</div>
+  <div class="fr"><div class="fg"><label>À</label><input type="email" id="msg-to" placeholder="e-mail du client"></div></div>
+  <div class="fr"><div class="fg"><label>Objet</label><input type="text" id="msg-sj"></div></div>
+  <div class="fr"><div class="fg"><label>Message</label><textarea id="msg-bd" rows="9"></textarea></div></div>
+  <div id="msg-ex" style="margin-bottom:8px"></div>
+  <div id="msg-st" class="dq-mut" style="min-height:16px"></div>
+  <div class="modal-actions" style="flex-wrap:wrap">
+    <button class="btn btn-s" onclick="cM('m-msg')">Fermer</button>
+    <button class="btn btn-s" onclick="msgCopy()">📋 Copier</button>
+    <button class="btn btn-p" onclick="msgOpen()">✉️ Ouvrir dans ma messagerie</button>
+  </div>
+</div></div>
 <div class="mbg" id="m-nc"><div class="modal">
   <div class="modal-title">Nouveau chantier</div>
   <div class="fr"><div class="fg"><label>Nom *</label><input type="text" id="nc-nm" placeholder="ex: Rénovation appartement"></div></div>
   <div class="fr"><div class="fg"><label>Client</label><input type="text" id="nc-cl" list="cl-list" placeholder="Nom du client"></div></div>
+  <div class="fr"><div class="fg"><label>E-mail du client</label><input type="email" id="nc-ml" placeholder="pour les rappels et comptes rendus"></div><div class="fg"><label>Téléphone</label><input type="tel" id="nc-tl"></div></div>
   <div class="fr"><div class="fg"><label>Adresse</label><input type="text" id="nc-ad" placeholder="ex: 29 Bis Rue des Pavillons, Puteaux"></div></div>
   <div class="fr"><div class="fg"><label>Date de démarrage</label><input type="date" id="nc-dt"></div></div>
   <div class="modal-actions">
@@ -690,6 +733,7 @@ input[type=file]{display:none}
   <div class="modal-title">Modifier le chantier</div>
   <div class="fr"><div class="fg"><label>Nom</label><input type="text" id="ec-nm"></div></div>
   <div class="fr"><div class="fg"><label>Client</label><input type="text" id="ec-cl" list="cl-list"></div></div>
+  <div class="fr"><div class="fg"><label>E-mail du client</label><input type="email" id="ec-ml"></div><div class="fg"><label>Téléphone</label><input type="tel" id="ec-tl"></div></div>
   <div class="fr"><div class="fg"><label>Adresse</label><input type="text" id="ec-ad"></div></div>
   <div class="fr"><div class="fg"><label>Date démarrage</label><input type="date" id="ec-dt"></div></div>
   <div class="modal-actions">
@@ -812,7 +856,7 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=null;
 // Mode démo : ouvrir l'appli avec ?demo dans l'adresse. Données fictives, stockées à part des vraies données.
 const DEMO=new URLSearchParams(location.search).has('demo');
 let SKEY=DEMO?'ct4-demo':'ct4';
-function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){}if(typeof cloudQueue==='function')cloudQueue();}
+function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){notif('⚠️ Stockage de l\'appareil plein : supprimez des photos');}if(typeof cloudQueue==='function')cloudQueue();}
 function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{c.paiements=c.paiements||[];c.ouvriers=c.ouvriers||[];});}
 function demoData(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
@@ -821,7 +865,7 @@ function demoData(){
   const M=(desc,montant,date,source,note='')=>({id:id(),desc,montant,date,type:'mano',source,note});
   const T=(date,desc,cat,time,done)=>({id:id(),date,desc,cat,time,note:'',done});
   return {chantiers:[
-   {id:id(),name:'Rénovation salle de bain + cuisine',client:'Mme Martin',addr:'12 rue des Lilas — Chantier de démonstration',startDate:d(-24),
+   {id:id(),name:'Rénovation salle de bain + cuisine',client:'Mme Martin',clientMail:'martin@example.fr',echeances:[{id:id(),date:d(2),montant:2000,label:'Acompte 3 — pose du carrelage',recu:false},{id:id(),date:d(20),montant:1500,label:'Solde à la réception',recu:false}],avanc:[{id:id(),date:d(-3),pct:60,txt:'Carrelage de la douche posé. Meuble vasque livré. Prochaine étape : joints et robinetterie.',ph:[]}],addr:'12 rue des Lilas — Chantier de démonstration',startDate:d(-24),
     dvPostes:[
      {id:id(),emoji:'🚿',name:'Plomberie sanitaire',montant:4200,type:'mixed'},
      {id:id(),emoji:'🧱',name:'Carrelage faience',montant:3600,type:'mixed'},
@@ -919,7 +963,7 @@ function openC(id){cId=id;document.getElementById('hR').innerHTML=`<button class
 
 // ═══ LIST ═══
 function renderList(){
-  const el=document.getElementById('listEl');
+  const el=document.getElementById('listEl');const rb=document.getElementById('rappels');if(rb)rb.innerHTML=rappelsHtml();
   if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`;return;}
   el.innerHTML=db.chantiers.map(c=>{
     const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
@@ -942,16 +986,16 @@ function renderList(){
 }
 
 // ═══ NEW CHANTIER ═══
-function openNC(){clList();document.getElementById('nc-nm').value='';document.getElementById('nc-cl').value='';document.getElementById('nc-ad').value='';document.getElementById('nc-dt').value='';oM('m-nc');}
+function openNC(){clList();document.getElementById('nc-nm').value='';document.getElementById('nc-cl').value='';document.getElementById('nc-ml').value='';document.getElementById('nc-tl').value='';document.getElementById('nc-ad').value='';document.getElementById('nc-dt').value='';oM('m-nc');}
 function createC(){
   const name=document.getElementById('nc-nm').value.trim();if(!name){notif('⚠️ Nom requis');return;}
-  db.chantiers.push({id:uid(),name,client:document.getElementById('nc-cl').value.trim(),addr:document.getElementById('nc-ad').value.trim(),startDate:document.getElementById('nc-dt').value||'',dvPostes:[],postes:[],mano:[],tasks:[],paiements:[]});
+  db.chantiers.push({id:uid(),name,client:document.getElementById('nc-cl').value.trim(),clientMail:document.getElementById('nc-ml').value.trim(),clientTel:document.getElementById('nc-tl').value.trim(),addr:document.getElementById('nc-ad').value.trim(),startDate:document.getElementById('nc-dt').value||'',dvPostes:[],postes:[],mano:[],tasks:[],paiements:[]});
   sv();cM('m-nc');renderList();notif('✅ Chantier créé');
 }
 
 // ═══ EDIT CHANTIER ═══
-function openEC(){const c=getC();if(!c)return;clList();document.getElementById('ec-nm').value=c.name;document.getElementById('ec-cl').value=c.client||'';document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
-function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.client=document.getElementById('ec-cl').value.trim();c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
+function openEC(){const c=getC();if(!c)return;clList();document.getElementById('ec-nm').value=c.name;document.getElementById('ec-cl').value=c.client||'';document.getElementById('ec-ml').value=c.clientMail||'';document.getElementById('ec-tl').value=c.clientTel||'';document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
+function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.client=document.getElementById('ec-cl').value.trim();c.clientMail=document.getElementById('ec-ml').value.trim();c.clientTel=document.getElementById('ec-tl').value.trim();c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
 function delC(id){id=id||cId;const c=db.chantiers.find(x=>x.id===id);if(!c)return;
   askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Cette action est définitive.','🗑️ Supprimer',()=>{
     db.chantiers=db.chantiers.filter(x=>x.id!==id);(db.devis||[]).forEach(d=>{if(d.chantierId===id)delete d.chantierId;});sv();cM('m-ec');goHome();notif('🗑️ Chantier supprimé');});}
@@ -989,7 +1033,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderDep();renderPay();renderTva();renderPostes();renderEq();renderMano();renderTotal();
+  renderDVView();renderDep();renderPay();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();renderTotal();
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1478,7 +1522,7 @@ function renderCal(){
   for(let i=0;i<dow;i++){const pv=new Date(calY,calM,1-dow+i);grid.innerHTML+=`<div class="cd om"><div class="cdn2">${pv.getDate()}</div></div>`;}
   for(let d=1;d<=dim;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const ht=c.tasks.some(t=>t.date===ds);
+    const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds);
     grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" onclick="selD('${ds}')"><div class="cdn2">${d}</div></div>`;
   }
   if(selDate)renderDayT();
@@ -1490,8 +1534,9 @@ function renderDayT(){
   const c=getC();if(!c||!selDate)return;
   const tasks=(c.tasks||[]).filter(t=>t.date===selDate);
   const el=document.getElementById('tsk-day');
-  if(!tasks.length){el.innerHTML=`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche ce jour</p>`;return;}
-  el.innerHTML=tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
+  const ecH=(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
+  if(!tasks.length){el.innerHTML=ecH||`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche ce jour</p>`;return;}
+  el.innerHTML=ecH+tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
     <input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')">
     <div class="tsk-txt">${t.time?`<span style="font-size:11px;font-weight:600;color:var(--mut)">${t.time} </span>`:''}${t.desc}${t.note?`<br><span style="font-size:11px;color:var(--mut)">${t.note}</span>`:''}</div>
     <span class="tsk-cat ${t.cat}">${CATS[t.cat]||t.cat}</span>
@@ -1776,8 +1821,8 @@ function pdfParse(){const root=document.getElementById('print-devis'),M=[];
     else if(n.classList.contains('p-m')){M.push({k:'m',t:tx(n)});}
     else if(n.classList.contains('p-sig')){M.push({k:'sig',t:[...n.querySelector('div').childNodes].map(c=>c.textContent.trim()).filter(Boolean)});}
   });return M;}
-function pdfBuild(){
-  const M=pdfParse(),PW=595.28,PH=841.89,MX=40,MT=44,MB=50,CW=PW-2*MX;let pages=[],cur=[],y=MT;
+function pdfBuild(M){
+  M=M||pdfParse();const IM=[];const PW=595.28,PH=841.89,MX=40,MT=44,MB=50,CW=PW-2*MX;let pages=[],cur=[],y=MT;
   const newPage=()=>{pages.push(cur.join('\n'));cur=[];y=MT;};
   const need=h=>{if(y+h>PH-MB)newPage();};
   // coordonnées : y mesuré depuis le haut, converti à l'écriture
@@ -1800,6 +1845,10 @@ function pdfBuild(){
         T(cx[1]+30,y+10,r.q,10,false,'r');T(cx[2],y+10,r.u,10,false);T(cx[3]+30,y+10,r.pu,10,false,'r');T(cx[4],y+10,r.t,10,false,'r');y+=h;LN(MX,y-3,MX+CW,0.4,0.8);});y+=8;}
     else if(m.k==='sum'){const x0=PW-MX-250;m.rows.forEach(r=>{need(20);if(r.b){LN(x0,y,PW-MX,1,0);y+=3;}T(x0+6,y+12,r.a,11,r.b);T(PW-MX-6,y+12,r.v,11,r.b,'r');y+=19;});y+=6;}
     else if(m.k==='m'){const ls=wrap(m.t,CW,9.5,false);need(13*ls.length);ls.forEach(s=>{T(MX,y+9.5,s,9.5,false);y+=13;});y+=4;}
+    else if(m.k==='bar'){need(40);T(MX,y+11,'Avancement du chantier : '+m.pct+' %',11,true);y+=18;cur.push(`0.6 w 0 G ${MX} ${(PH-y-10).toFixed(2)} ${CW} 10 re S`);cur.push(`0.25 g ${MX} ${(PH-y-10).toFixed(2)} ${(CW*Math.max(0,Math.min(100,m.pct))/100).toFixed(2)} 10 re f 0 g`);y+=26;}
+    else if(m.k==='p'){String(m.t).split('\n').forEach(par=>{wrap(par,CW,10.5,false).forEach(sx=>{need(15);T(MX,y+10.5,sx,10.5,false);y+=15;});if(!par)y+=6;});y+=8;}
+    else if(m.k==='imgs'){const gw=(CW-12)/2;for(let i=0;i<m.L.length;i+=2){const row=m.L.slice(i,i+2),hs=row.map(im=>Math.min(gw*im.h/im.w,260)),rh=Math.max(...hs);need(rh+10);
+        row.forEach((im,j)=>{const h=hs[j],w=h/(im.h/im.w);IM.push(im);const x=MX+j*(gw+12);cur.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(PH-y-h).toFixed(2)} cm /Im${IM.length} Do Q`);});y+=rh+12;}}
     else if(m.k==='sig'){need(100);y+=14;const w=CW*0.55,x=PW-MX-w;cur.push(`0.6 w 0 G ${x.toFixed(2)} ${(PH-y-85).toFixed(2)} ${w.toFixed(2)} 85 re S`);m.t.forEach((t,i)=>T(x+8,y+16+i*14,t,10,false));y+=95;}
   });
   pages.push(cur.join('\n'));
@@ -1807,8 +1856,10 @@ function pdfBuild(){
   const objs=[];const add=s=>{objs.push(s);return objs.length;};
   add('<< /Type /Catalog /Pages 2 0 R >>');add('PLACEHOLDER');
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const imgIds=IM.map(im=>{const bin=atob(im.d);return add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`);});
+  const xo=imgIds.length?' /XObject << '+imgIds.map((id,i)=>`/Im${i+1} ${id} 0 R`).join(' ')+' >>':'';
   const kids=[];pages.forEach((c,i)=>{const nb=pages.length,foot=`BT /F1 8 Tf ${(PW/2-20).toFixed(2)} 24 Td (Page ${i+1} / ${nb}) Tj ET`;const st=c+'\n'+foot;
-    const cid=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const pid=add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`);kids.push(pid+' 0 R');});
+    const cid=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const pid=add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R >>`);kids.push(pid+' 0 R');});
   objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
   let out='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`;});
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
@@ -1894,6 +1945,52 @@ setupDZ('dz-dq',f=>dvAddPhotos(f));
 const PTY={acompte:'Acompte',situation:'Situation',solde:'Solde'};
 function payStats(c){const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);const enc=(c.paiements||[]).reduce((s,p)=>s+p.montant,0);
   const dep=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0)+c.mano.reduce((s,l)=>s+l.montant,0);return{dv,enc,dep,reste:dv-enc,treso:enc-dep};}
+
+
+// ═══ ACOMPTES PLANIFIÉS + RAPPELS ═══
+const dJ=ds=>Math.round((new Date(ds)-new Date(tod()))/864e5);
+function echStat(e){if(e.recu)return{t:'Reçu',c:'b-ok'};const j=dJ(e.date);return j<0?{t:'En retard de '+(-j)+' j',c:'b-over'}:j===0?{t:'Aujourd\'hui',c:'b-over'}:j<=2?{t:'Dans '+j+' j · rappel à envoyer',c:'b-over'}:{t:'Dans '+j+' j',c:'b-neu'};}
+function echAdd(){const c=getC();if(!c)return;const dt=document.getElementById('ech-dt').value,mt=parseFloat(document.getElementById('ech-mt').value)||0;if(!dt||mt<=0){notif('⚠️ Date et montant requis');return;}
+  (c.echeances=c.echeances||[]).push({id:uid(),date:dt,montant:mt,label:document.getElementById('ech-lb').value.trim()||'Acompte',recu:false});['ech-dt','ech-mt','ech-lb'].forEach(i=>document.getElementById(i).value='');sv();renderEch();renderCal();notif('📅 Acompte planifié');}
+async function echDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet acompte planifié ?'))return;c.echeances=(c.echeances||[]).filter(e=>e.id!==id);sv();renderEch();renderCal();}
+function echRecu(id){const c=getC();const e=c&&(c.echeances||[]).find(x=>x.id===id);if(!e)return;e.recu=true;c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:tod(),montant:e.montant,type:'acompte',mode:'Virement',note:e.label});sv();renderDetail();notif('✅ Acompte enregistré dans les encaissements');}
+function renderEch(){const c=getC();if(!c)return;const L=[...(c.echeances||[])].sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('ech-list').innerHTML=L.length?L.map(e=>{const st=echStat(e);return`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(e.date)}</span><span style="flex:1">${esc(e.label)} · <b>${fmt(e.montant)}</b><div><span class="badge ${st.c}">${st.t}</span></div></span>${e.recu?'':`<button class="btn btn-s btn-sm" onclick="echRecu('${e.id}')">✅ Reçu</button><button class="btn btn-s btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Rappel</button>`}<button class="ib del" onclick="echDel('${e.id}')">✕</button></div>`;}).join(''):'<div class="dq-mut">Aucun acompte planifié.</div>';}
+function rappelsDus(){const R=[];db.chantiers.forEach(c=>(c.echeances||[]).forEach(e=>{if(!e.recu&&dJ(e.date)<=2)R.push({c,e});}));return R.sort((a,b)=>a.e.date.localeCompare(b.e.date));}
+function rappelsHtml(){const R=rappelsDus();if(!R.length)return'';return`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
+// ═══ MESSAGE PRÉPARÉ (aucun envoi automatique : l'artisan l'envoie depuis sa messagerie) ═══
+function msgShow(title,to,sj,bd,extraHtml){document.getElementById('msg-t').textContent=title;document.getElementById('msg-to').value=to||'';document.getElementById('msg-sj').value=sj;document.getElementById('msg-bd').value=bd;document.getElementById('msg-ex').innerHTML=extraHtml||'';document.getElementById('msg-st').textContent='';oM('m-msg');}
+function msgOpen(){const to=document.getElementById('msg-to').value.trim(),sj=document.getElementById('msg-sj').value,bd=document.getElementById('msg-bd').value;
+  const u='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(sj)+'&body='+encodeURIComponent(bd);const a=document.createElement('a');a.href=u;a.click();document.getElementById('msg-st').textContent='Votre messagerie s\'ouvre. Si rien ne s\'ouvre, utilisez « Copier ».';}
+async function msgCopy(){const t=document.getElementById('msg-sj').value+'\n\n'+document.getElementById('msg-bd').value;try{await navigator.clipboard.writeText(t);document.getElementById('msg-st').textContent='✅ Message copié';}catch(e){const b=document.getElementById('msg-bd');b.focus();b.select();document.getElementById('msg-st').textContent='Sélectionnez puis copiez le texte.';}}
+function echMsg(cid,eid){const c=db.chantiers.find(x=>x.id===cid),e=c&&(c.echeances||[]).find(x=>x.id===eid);if(!c||!e)return;const en=entGet(),nm=en.nm||'';
+  const bd=`Bonjour ${c.client||''},\n\nPetit rappel : un acompte de ${fmt(e.montant)} (${e.label}) est à régler pour le ${D8(e.date)} concernant le chantier « ${c.name} ».\n\nMerci de procéder au règlement par virement ou selon les modalités convenues. N'hésitez pas à me contacter pour toute question.\n\nCordialement,\n${nm}${en.tel?'\n'+en.tel:''}`;
+  msgShow('Rappel d\'acompte',c.clientMail,`Rappel : acompte de ${fmt(e.montant)} à régler le ${D8(e.date)}`,bd);}
+// ═══ AVANCEMENT ═══
+let avPh=[];
+function shrinkP(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({d:c.toDataURL('image/jpeg',q).split(',')[1],w:c.width,h:c.height});};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Image illisible'));};img.src=u;});}
+function avThumbs(){document.getElementById('av-th').innerHTML=avPh.map((p,i)=>`<div style="position:relative"><img src="data:image/jpeg;base64,${p.d}" style="width:64px;height:64px;object-fit:cover;border-radius:6px"><button onclick="avPh.splice(${i},1);avThumbs()" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer">✕</button></div>`).join('');}
+async function avAddPh(files){for(const f of files){if(avPh.length>=4){notif('⚠️ 4 photos maximum par mise à jour');break;}if(!/^image\//.test(f.type))continue;try{avPh.push(await shrinkP(f,900,0.6));}catch(e){notif('⚠️ '+e.message);}}avThumbs();}
+function avPct(c){const L=[...(c.avanc||[])].sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));return L.length?L[L.length-1].pct:0;}
+function avAdd(){const c=getC();if(!c)return;const pct=parseFloat(document.getElementById('av-pct').value),tx=document.getElementById('av-tx').value.trim();
+  if(isNaN(pct)||pct<0||pct>100){notif('⚠️ Indiquez un avancement entre 0 et 100');return;}if(!tx&&!avPh.length){notif('⚠️ Ajoutez une note ou une photo');return;}
+  (c.avanc=c.avanc||[]).push({id:uid(),date:document.getElementById('av-dt').value||tod(),pct:Math.round(pct),txt:tx,ph:avPh});avPh=[];avThumbs();['av-pct','av-tx'].forEach(i=>document.getElementById(i).value='');sv();renderAv();notif('📈 Mise à jour ajoutée');}
+async function avDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cette mise à jour et ses photos ?'))return;c.avanc=(c.avanc||[]).filter(a=>a.id!==id);sv();renderAv();}
+function renderAv(){const c=getC();if(!c)return;const p=avPct(c),L=[...(c.avanc||[])].sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+  const b=document.getElementById('av-badge');b.textContent=L.length?p+' %':'Aucune mise à jour';b.className='badge '+(p>=100?'b-ok':'b-neu');
+  document.getElementById('av-bar').innerHTML=`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)"><span>Avancement du chantier</span><b style="color:var(--txt)">${p} %</b></div><div class="pbar" style="margin-top:4px"><div class="pb" style="width:${p}%"></div></div></div>`;
+  if(!document.getElementById('av-dt').value)document.getElementById('av-dt').value=tod();
+  document.getElementById('av-list').innerHTML=L.map(a=>`<div style="border-top:1px solid var(--bdr);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${D8(a.date)} · ${a.pct} %</b><span style="display:flex;gap:5px"><button class="btn btn-s btn-sm" onclick="crOpen('${a.id}')">✉️ Compte rendu client</button><button class="ib del" onclick="avDel('${a.id}')">✕</button></span></div>${a.txt?`<div style="font-size:13px;margin:6px 0;white-space:pre-wrap">${esc(a.txt)}</div>`:''}${a.ph&&a.ph.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${a.ph.map(x=>`<img src="data:image/jpeg;base64,${x.d}" style="width:84px;height:84px;object-fit:cover;border-radius:6px">`).join('')}</div>`:''}</div>`).join('');}
+let crId=null;
+function crOpen(id){const c=getC(),a=c&&(c.avanc||[]).find(x=>x.id===id);if(!c||!a)return;crId=id;const en=entGet(),nm=en.nm||'';
+  const bd=`Bonjour ${c.client||''},\n\nVoici le point d'avancement de votre chantier « ${c.name} » au ${D8(a.date)} : ${a.pct} % réalisé.\n\n${a.txt||''}\n\n${a.ph&&a.ph.length?'Vous trouverez les photos dans le compte rendu en pièce jointe.\n\n':''}Je reste à votre disposition.\n\nCordialement,\n${nm}${en.tel?'\n'+en.tel:''}`;
+  msgShow('Compte rendu au client',c.clientMail,`Chantier ${c.name} : avancement ${a.pct} %`,bd,`<button class="btn btn-s btn-sm" onclick="crPdf()">⬇️ Télécharger le compte rendu en PDF${a.ph&&a.ph.length?' (avec photos)':''}</button><div class="dq-mut" style="margin-top:4px">Téléchargez le PDF, puis joignez-le au message : une messagerie ne peut pas joindre un fichier automatiquement.</div>`);}
+function crPdf(){const c=getC(),a=c&&(c.avanc||[]).find(x=>x.id===crId);if(!a)return;const en=entGet();
+  const M=[{k:'head',L:[{t:en.nm||'',b:true,sz:15},{t:en.ad||'',b:false,sz:10},{t:[en.tel,en.mail].filter(Boolean).join(' · '),b:false,sz:10}].filter(x=>x.t),R:[{t:'COMPTE RENDU',b:true,sz:13},{t:'Date : '+D8(a.date),b:false,sz:10}]},
+    {k:'cl',h:[{lab:'Chantier :',t:c.name},{lab:'Client :',t:c.client||'—'},{lab:'Adresse :',t:c.addr||'—'}]},{k:'bar',pct:a.pct}];
+  if(a.txt)M.push({k:'p',t:a.txt});if(a.ph&&a.ph.length)M.push({k:'imgs',L:a.ph});
+  try{const bl=pdfBuild(M),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='Compte-rendu-'+(c.name||'chantier').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-')+'-'+a.date+'.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);document.getElementById('msg-st').textContent='✅ PDF téléchargé';}catch(e){document.getElementById('msg-st').textContent='⚠️ '+e.message;}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='av-ph'){avAddPh(Array.from(e.target.files));e.target.value='';}});
 
 // ═══ TVA ═══
 // À reverser = TVA contenue dans les encaissements (TVA sur encaissement des prestations). À récupérer = TVA contenue dans les achats (montants saisis TTC).
