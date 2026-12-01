@@ -56,6 +56,14 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-hdr-l{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
 .acc-body{display:none;padding:14px 16px;border-top:1px solid var(--bdr)}
 .acc-body.open{display:block}
+.auth{position:fixed;inset:0;z-index:500;background:var(--bg);align-items:center;justify-content:center;padding:20px}
+.auth-box{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:26px 22px;width:100%;max-width:360px;text-align:center}
+.auth-box input{padding:11px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:15px;box-sizing:border-box}
+.au-links{font-size:12px;margin-top:8px}.au-links a{color:var(--acc);cursor:pointer;text-decoration:underline}
+.acc-btn{position:relative;background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer}
+.acc-btn::after{content:'';position:absolute;right:1px;bottom:1px;width:9px;height:9px;border-radius:50%;background:#3bb36b;border:2px solid var(--txt)}
+.acc-btn[data-s="…"]::after{background:#e0a030}.acc-btn[data-s="off"]::after{background:#c03030}
+.acc-menu{display:none;position:absolute;right:0;top:42px;background:var(--sur);color:var(--txt);border:1px solid var(--bdr);border-radius:10px;padding:12px;width:220px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:300}.acc-menu.open{display:block}
 .pay-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:10px}
 .pay-sum div{background:var(--s2);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--mut)}.pay-sum b{display:block;font-family:'DM Mono',monospace;font-size:14px;color:var(--txt);margin-top:2px}
 .pay-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px}
@@ -262,8 +270,22 @@ input[type=file]{display:none}
 <body>
 <header>
   <div class="logo">Chantier<span>Track</span></div>
-  <div id="hR"></div>
+  <div style="display:flex;align-items:center;gap:8px"><div id="hR"></div>
+    <div style="position:relative"><button id="hAcc" class="acc-btn" style="display:none" onclick="accToggle(event)">👤</button>
+      <div id="accMenu" class="acc-menu"><div id="accEm" style="font-weight:600;word-break:break-all"></div><div id="accSt" style="color:var(--mut);margin:4px 0 10px"></div><button class="btn btn-s btn-sm" style="width:100%" onclick="authOut()">Se déconnecter</button></div></div></div>
 </header>
+<div id="auth" class="auth" style="display:none"><div class="auth-box">
+  <div class="logo" style="color:var(--txt);font-size:26px;margin-bottom:4px">Chantier<span>Track</span></div>
+  <div id="au-ti" style="font-weight:600;margin-bottom:14px">Connexion</div>
+  <form onsubmit="event.preventDefault();authGo()">
+    <input type="email" id="au-em" placeholder="Email" autocomplete="email" style="width:100%;margin-bottom:8px">
+    <input type="password" id="au-pw" placeholder="Mot de passe" style="width:100%;margin-bottom:12px">
+    <button class="btn btn-p" id="au-go" style="width:100%;justify-content:center">Se connecter</button>
+  </form>
+  <div id="au-msg" style="font-size:12px;margin-top:10px;min-height:16px;line-height:1.5"></div>
+  <div id="au-links" class="au-links"></div>
+  <div style="font-size:11px;color:var(--mut);margin-top:16px"><a href="?demo" style="color:var(--mut)">Voir la démonstration sans compte →</a></div>
+</div></div>
 <main>
 
 <!-- LIST -->
@@ -659,8 +681,8 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=null;
 
 // Mode démo : ouvrir l'appli avec ?demo dans l'adresse. Données fictives, stockées à part des vraies données.
 const DEMO=new URLSearchParams(location.search).has('demo');
-const SKEY=DEMO?'ct4-demo':'ct4';
-function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){}}
+let SKEY=DEMO?'ct4-demo':'ct4';
+function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){}if(typeof cloudQueue==='function')cloudQueue();}
 function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{c.paiements=c.paiements||[];});}
 function demoData(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
@@ -708,7 +730,7 @@ function demoData(){
   ]};
 }
 function resetDemo(){if(!confirm('Remettre la démo à zéro ?'))return;localStorage.removeItem(SKEY);db={chantiers:[]};ld();goHome();notif('🔄 Démo réinitialisée');}
-ld();
+if(DEMO)ld();
 function demoBanner(){const b=document.createElement('div');b.style.cssText='background:#c8602a;color:#fff;font-size:12px;padding:8px 12px;text-align:center;line-height:1.5';b.innerHTML='Mode démonstration — données fictives. Modifiez librement. <button onclick="resetDemo()" style="margin-left:6px;background:#fff;color:#c8602a;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">Réinitialiser</button>';document.body.prepend(b);}
 if(DEMO){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBanner);else demoBanner();}
 
@@ -1378,7 +1400,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function entKey(){return SKEY+'-ent';}
 function entGet(){try{return JSON.parse(localStorage.getItem(entKey()))||{};}catch(e){return {};}}
 function entLoad(){const e=entGet();['nm','siret','ad','tel','mail','ass'].forEach(k=>document.getElementById('en-'+k).value=e[k]||'');document.getElementById('en-tva').value=e.tva||'ae';document.getElementById('en-val').value=e.val||30;}
-function entSave(){const e={};['nm','siret','ad','tel','mail','ass'].forEach(k=>e[k]=document.getElementById('en-'+k).value.trim());e.tva=document.getElementById('en-tva').value;e.val=parseInt(document.getElementById('en-val').value)||30;try{localStorage.setItem(entKey(),JSON.stringify(e));}catch(x){}notif('✅ Entreprise enregistrée');if(dq)dvRender();}
+function entSave(){const e={};['nm','siret','ad','tel','mail','ass'].forEach(k=>e[k]=document.getElementById('en-'+k).value.trim());e.tva=document.getElementById('en-tva').value;e.val=parseInt(document.getElementById('en-val').value)||30;try{localStorage.setItem(entKey(),JSON.stringify(e));}catch(x){}sv();notif('✅ Entreprise enregistrée');if(dq)dvRender();}
 function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value||'ae';return t==='ae'?0:parseFloat(t);}
 
 function openDevis(){
@@ -1685,7 +1707,99 @@ function fcExport(){const L=db.factures||[];if(!L.length)return;
 function fcExportLignes(){const L=db.factures||[];if(!L.length)return;const r=[['Numéro facture','Date','Client','Poste','Désignation','Quantité','Unité','PU HT','Total HT','Taux TVA']];
   [...L].reverse().forEach(f=>f.lignes.forEach(l=>r.push([f.num,f.date,f.client,l.lot,l.designation,String(l.qte).replace('.',','),l.unite,n2(l.pu),n2(l.total),f.t?String(f.t).replace('.',','):'0'])));csvDl(r,'factures-detail.csv');}
 
-renderList();
+// ═══ COMPTES ET SYNCHRONISATION (Supabase) ═══
+// Chaque artisan a son compte ; ses données sont stockées dans sa ligne user_data (protégée par RLS)
+// et gardées en copie locale pour fonctionner hors connexion.
+const SB_URL='https://fcalpkbcerzxcjleiuxy.supabase.co',SB_KEY='sb_publishable_k6DKWEfQyPfUjZ2VI1MgcQ_PpJQOKPB';
+let SESS=null,pushT=null;
+function sessGet(){try{return JSON.parse(localStorage.getItem('ct-sess'));}catch(e){return null;}}
+function sessSet(s){SESS=s;if(s)localStorage.setItem('ct-sess',JSON.stringify(s));else localStorage.removeItem('ct-sess');}
+async function sbAuth(path,body,token){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authMsg(j));return j;}
+function authMsg(j){const m=(j.msg||j.error_description||j.message||j.error||'')+'';
+  if(/invalid login/i.test(m))return 'Email ou mot de passe incorrect';
+  if(/not confirmed/i.test(m))return 'Email pas encore confirmé : cliquez sur le lien reçu par email';
+  if(/already registered|already exists/i.test(m))return 'Un compte existe déjà avec cet email';
+  if(/at least 6|password.*short|weak/i.test(m))return 'Mot de passe trop court (8 caractères minimum conseillés)';
+  if(/rate limit|too many/i.test(m))return 'Trop de tentatives, réessayez dans quelques minutes';
+  return m||'Erreur de connexion';}
+function sessFrom(j){return{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,user:{id:j.user.id,email:j.user.email}};}
+async function token(){if(!SESS)return null;if(Date.now()>SESS.expires_at-60000){try{sessSet(sessFrom(await sbAuth('token?grant_type=refresh_token',{refresh_token:SESS.refresh_token})));}catch(e){if(navigator.onLine){sessSet(null);location.reload();}return null;}}return SESS.access_token;}
+async function sbRest(method,q,body){const t=await token();if(!t)throw new Error('Session expirée');
+  const r=await fetch(SB_URL+'/rest/v1/user_data'+q,{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error('Synchronisation impossible ('+r.status+')');return method==='GET'?r.json():null;}
+
+// Sauvegarde dans le cloud 1,5 s après la dernière modification
+function cloudQueue(){if(DEMO||!SESS)return;localStorage.setItem(SKEY+'-dirty','1');syncState('…');clearTimeout(pushT);pushT=setTimeout(cloudPush,1500);}
+async function cloudPush(){if(!SESS)return;const at=new Date().toISOString();
+  try{await sbRest('POST','',{user_id:SESS.user.id,data:db,ent:entGet(),updated_at:at});localStorage.setItem(SKEY+'-at',at);localStorage.removeItem(SKEY+'-dirty');syncState('ok');}
+  catch(e){syncState('off');}}
+async function cloudPull(force){if(!SESS)return false;
+  const rows=await sbRest('GET','?select=data,ent,updated_at&user_id=eq.'+SESS.user.id);const row=rows[0];
+  if(!row)return null;
+  if(!force&&localStorage.getItem(SKEY+'-dirty'))return false; // modifications locales pas encore envoyées : elles gagnent
+  if(!force&&localStorage.getItem(SKEY+'-at')===row.updated_at)return false;
+  db=row.data&&row.data.chantiers?row.data:{chantiers:[]};db.chantiers.forEach(c=>{c.paiements=c.paiements||[];});
+  localStorage.setItem(SKEY,JSON.stringify(db));localStorage.setItem(entKey(),JSON.stringify(row.ent||{}));localStorage.setItem(SKEY+'-at',row.updated_at);return true;}
+function syncState(s){const b=document.getElementById('hAcc');if(!b)return;b.dataset.s=s;b.title=s==='off'?'Hors ligne — sera synchronisé plus tard':s==='…'?'Synchronisation…':'Synchronisé';}
+
+async function authBoot(){
+  // Retour d'un lien « mot de passe oublié »
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('type')==='recovery'&&h.get('access_token')){history.replaceState(null,'',location.pathname+location.search);authShow('reset',h.get('access_token'));return;}
+  if(h.get('access_token')){history.replaceState(null,'',location.pathname+location.search);}
+  SESS=sessGet();
+  if(!SESS){authShow('login');return;}
+  await authEnter(false);}
+async function authEnter(fresh){
+  SKEY='ct5-'+SESS.user.id;ld();
+  document.getElementById('auth').style.display='none';document.getElementById('hAcc').style.display='';
+  renderList();
+  try{
+    const r=await cloudPull(false);
+    if(r===null){ // compte neuf : rien dans le cloud
+      const old=(()=>{try{return JSON.parse(localStorage.getItem('ct4'));}catch(e){return null;}})();
+      if(fresh&&!db.chantiers.length&&old&&old.chantiers&&old.chantiers.length&&confirm('Des chantiers sont déjà enregistrés sur cet appareil ('+old.chantiers.length+').\nLes importer dans votre compte ?')){
+        db=old;db.chantiers.forEach(c=>{c.paiements=c.paiements||[];});const oe=localStorage.getItem('ct4-ent');if(oe)localStorage.setItem(entKey(),oe);sv();}
+      await cloudPush();
+    }else if(r){renderList();}
+    else if(localStorage.getItem(SKEY+'-dirty'))cloudPush();
+    syncState('ok');
+  }catch(e){syncState('off');}}
+// Revenir sur l'appli (autre onglet, téléphone déverrouillé) : récupérer ce qui a été saisi sur un autre appareil
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||DEMO||!SESS)return;try{if(await cloudPull(false)){if(cId&&getC())renderDetail();else goHome();notif('🔄 Données mises à jour');}}catch(e){}});
+window.addEventListener('online',()=>{if(SESS&&localStorage.getItem(SKEY+'-dirty'))cloudPush();});
+
+let authMode='login',resetTok=null;
+function authShow(m,tok){authMode=m;resetTok=tok||null;const A=document.getElementById('auth');A.style.display='flex';
+  document.getElementById('au-ti').textContent={login:'Connexion',signup:'Créer un compte',forgot:'Mot de passe oublié',reset:'Nouveau mot de passe'}[m];
+  document.getElementById('au-em').style.display=m==='reset'?'none':'';document.getElementById('au-pw').style.display=m==='forgot'?'none':'';
+  document.getElementById('au-pw').autocomplete=m==='login'?'current-password':'new-password';
+  document.getElementById('au-go').textContent={login:'Se connecter',signup:'Créer mon compte',forgot:'Recevoir le lien',reset:'Enregistrer'}[m];
+  document.getElementById('au-links').innerHTML=m==='login'?`<a onclick="authShow('signup')">Créer un compte</a> · <a onclick="authShow('forgot')">Mot de passe oublié ?</a>`:m==='reset'?'':`<a onclick="authShow('login')">← J'ai déjà un compte</a>`;
+  document.getElementById('au-msg').textContent='';}
+async function authGo(){const em=document.getElementById('au-em').value.trim(),pw=document.getElementById('au-pw').value,msg=document.getElementById('au-msg'),btn=document.getElementById('au-go');
+  if(authMode!=='reset'&&!/^\S+@\S+\.\S+$/.test(em)){msg.textContent='Email invalide';return;}
+  if(authMode!=='forgot'&&pw.length<8&&authMode!=='login'){msg.textContent='8 caractères minimum';return;}
+  btn.disabled=true;msg.textContent='…';
+  try{
+    if(authMode==='login'){sessSet(sessFrom(await sbAuth('token?grant_type=password',{email:em,password:pw})));await authEnter(true);}
+    else if(authMode==='signup'){const j=await sbAuth('signup',{email:em,password:pw});
+      if(j.access_token){sessSet(sessFrom(j));await authEnter(true);}else{authShow('login');document.getElementById('au-em').value=em;document.getElementById('au-msg').textContent='📧 Compte créé. Cliquez sur le lien reçu par email, puis connectez-vous.';}}
+    else if(authMode==='forgot'){await sbAuth('recover',{email:em});msg.textContent='📧 Si ce compte existe, un lien vient d\'être envoyé.';}
+    else{const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+resetTok,'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+      if(!r.ok)throw new Error(authMsg(await r.json().catch(()=>({}))));authShow('login');document.getElementById('au-msg').textContent='✅ Mot de passe changé, connectez-vous.';}
+  }catch(e){msg.textContent='❌ '+e.message;}
+  btn.disabled=false;}
+async function authOut(){if(!confirm('Se déconnecter ?\n\nVos données restent dans votre compte.'))return;
+  clearTimeout(pushT);if(localStorage.getItem(SKEY+'-dirty'))await cloudPush();
+  if(localStorage.getItem(SKEY+'-dirty')&&!confirm('⚠️ Les dernières modifications n\'ont pas pu être envoyées (pas de connexion).\nSe déconnecter quand même ?'))return;
+  try{await sbAuth('logout',{},SESS.access_token);}catch(e){}
+  [SKEY,SKEY+'-ent',SKEY+'-at',SKEY+'-dirty'].forEach(k=>localStorage.removeItem(k));sessSet(null);location.reload();}
+
+function accToggle(e){e.stopPropagation();document.getElementById('accEm').textContent=SESS?SESS.user.email:'';document.getElementById('accSt').textContent=localStorage.getItem(SKEY+'-dirty')?'⏳ Modifications en attente d\'envoi':'✅ Données synchronisées';document.getElementById('accMenu').classList.toggle('open');}
+document.addEventListener('click',e=>{const m=document.getElementById('accMenu');if(m&&!m.contains(e.target))m.classList.remove('open');});
+if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
 </body>
