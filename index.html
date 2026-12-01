@@ -56,6 +56,9 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-hdr-l{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
 .acc-body{display:none;padding:14px 16px;border-top:1px solid var(--bdr)}
 .acc-body.open{display:block}
+.eq-o{border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-top:8px}
+.eq-j,.eq-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.eq-j input,.eq-f input,.eq-f select{flex:1 1 100px;min-width:0;font-size:13px}
+.eq-f{background:var(--s2);border-radius:10px;padding:10px;margin-bottom:6px}
 .auth{position:fixed;inset:0;z-index:500;background:var(--bg);align-items:center;justify-content:center;padding:20px}
 .auth-box{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:26px 22px;width:100%;max-width:360px;text-align:center}
 .auth-box input{padding:11px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:15px;box-sizing:border-box}
@@ -490,6 +493,7 @@ input[type=file]{display:none}
 
   <!-- MANO -->
   <div class="tab-panel" id="tab-mano">
+    <div id="eq-card"></div>
     <div class="card">
       <div class="card-title">🤖 Analyser une facture</div>
       <p style="color:var(--mut);font-size:12px;margin-bottom:12px">Facture d'artisan ou d'entreprise (MESSAB, plombier…).</p>
@@ -683,7 +687,7 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=null;
 const DEMO=new URLSearchParams(location.search).has('demo');
 let SKEY=DEMO?'ct4-demo':'ct4';
 function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){}if(typeof cloudQueue==='function')cloudQueue();}
-function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{c.paiements=c.paiements||[];});}
+function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{c.paiements=c.paiements||[];c.ouvriers=c.ouvriers||[];});}
 function demoData(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
   const id=()=>Math.random().toString(36).slice(2,9);
@@ -716,13 +720,17 @@ function demoData(){
        L('Peinture murs et plafonds — 30 L',318,d(-4),'Leroy Merlin (démo)')]}],
     mano:[
      M('Dépose ancienne cuisine et évacuation',650,d(-22),'Rénov Express (démo)'),
-     M('Pose cuisine — acompte 50 %',1400,d(-6),'Rénov Express (démo)')],
+     M('Pose cuisine — acompte 50 %',1400,d(-6),'Rénov Express (démo)'),
+     ...[-5,-4,-3,-2].map(n=>({id:id(),desc:'Karim — Carreleur',montant:220,date:d(n),type:'mano',source:'Karim',note:'',ouvrierId:'o1'})),
+     ...[-5,-4,-2].map(n=>({id:id(),desc:'Lucas — Manœuvre',montant:140,date:d(n),type:'mano',source:'Lucas',note:'',ouvrierId:'o2'})),
+     {id:id(),desc:'Lucas — Manœuvre',montant:70,date:d(-3),type:'mano',source:'Lucas',note:'Demi-journée',ouvrierId:'o2'}],
     tasks:[
      T(d(-22),'Démolition et dépose','mano','08:00',true),
      T(d(-15),'Livraison carrelage','livraison','10:00',true),
      T(d(2),'Pose faïence salle de bain','mano','08:30',false),
      T(d(5),'Passage électricien — consuel','rdv','14:00',false),
      T(d(12),'Réception des travaux avec le client','rdv','17:00',false)],
+    ouvriers:[{id:'o1',nom:'Karim',role:'Carreleur',taux:220,budget:2200},{id:'o2',nom:'Lucas',role:'Manœuvre',taux:140,budget:1120}],
     paiements:[{id:id(),date:d(-25),montant:4500,type:'acompte',mode:'Virement',note:'Acompte 30 % à la signature'},{id:id(),date:d(-8),montant:4000,type:'situation',mode:'Chèque',note:'Situation n°1'}]},
    {id:id(),name:'Ravalement façade pavillon',addr:'8 allée des Tilleuls — Chantier de démonstration',startDate:d(7),
     dvPostes:[{id:id(),emoji:'🏠',name:'Echafaudage',montant:1800,type:'mixed'},{id:id(),emoji:'🎨',name:'Enduit et peinture facade',montant:6900,type:'mixed'}],
@@ -807,7 +815,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderPay();renderPostes();renderMano();renderTotal();
+  renderDVView();renderPay();renderPostes();renderEq();renderMano();renderTotal();
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1008,12 +1016,12 @@ function renderMano(){
   const dvMano=c.dvPostes.filter(p=>p.type==='mano'||p.type==='mixed').reduce((s,p)=>s+p.montant,0);
   el.innerHTML=`<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div class="card-title" style="margin:0">👷 Prestations facturées</div>
+      <div class="card-title" style="margin:0">👷 Toutes les dépenses de main d'œuvre</div>
       <div class="amt actual ${dvMano&&tot>dvMano?'over':tot>0?'ok':''}">${fmt(tot)}${dvMano?' / '+fmt(dvMano):''}</div>
     </div>
     ${dvMano?`<div class="pbar" style="margin-bottom:12px"><div class="pb ${tot>dvMano?'over':''}" style="width:${Math.min(tot/dvMano*100,100)}%"></div></div>`:''}
     <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th><th>Prestation</th><th>Entreprise</th><th class="r">Montant</th><th></th></tr></thead>
-    <tbody>${c.mano.map(l=>`<tr>
+    <tbody>${[...c.mano].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(l=>`<tr>
       <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
       <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
       <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
@@ -1799,6 +1807,61 @@ async function authOut(){if(!confirm('Se déconnecter ?\n\nVos données restent 
 
 function accToggle(e){e.stopPropagation();document.getElementById('accEm').textContent=SESS?SESS.user.email:'';document.getElementById('accSt').textContent=localStorage.getItem(SKEY+'-dirty')?'⏳ Modifications en attente d\'envoi':'✅ Données synchronisées';document.getElementById('accMenu').classList.toggle('open');}
 document.addEventListener('click',e=>{const m=document.getElementById('accMenu');if(m&&!m.contains(e.target))m.classList.remove('open');});
+// ═══ ÉQUIPE : ouvriers, budget alloué, journées pointées ═══
+// Chaque journée saisie est une dépense de main d'œuvre (c.mano avec ouvrierId) : elle entre dans le total
+// main d'œuvre et réduit le restant du devis, comme une facture de sous-traitant.
+const ROLES=['Chef de chantier','Maçon','Plombier','Électricien','Peintre','Carreleur','Plaquiste','Menuisier','Couvreur','Manœuvre','Apprenti','Autre'];
+let eqOpen=null,eqEdit=null;
+function eqDep(c,o){return c.mano.filter(l=>l.ouvrierId===o.id).reduce((s,l)=>s+l.montant,0);}
+function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];const el=document.getElementById('eq-card');
+  const O=c.ouvriers,alloue=O.reduce((s,o)=>s+(o.budget||0),0),dep=O.reduce((s,o)=>s+eqDep(c,o),0);
+  const dvMano=c.dvPostes.filter(p=>p.type==='mano'||p.type==='mixed').reduce((s,p)=>s+p.montant,0);
+  const today=tod();
+  el.innerHTML=`<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <div class="card-title" style="margin:0">👷 Équipe sur le chantier</div>
+      <button class="btn btn-s btn-sm" onclick="eqForm()">+ Ajouter un ouvrier</button></div>
+    ${O.length?`<div class="pay-sum"><div>Budget alloué<b>${fmt(alloue)}</b></div><div>Dépensé équipe<b>${fmt(dep)}</b></div><div>Restant équipe<b style="color:${alloue-dep<0?'var(--red)':'var(--grn)'}">${fmt(alloue-dep)}</b></div></div>
+      ${dvMano&&alloue>dvMano+0.005?`<p style="font-size:11px;color:var(--red);margin-bottom:8px">⚠️ Le budget alloué à l'équipe (${fmt(alloue)}) dépasse la main d'œuvre prévue au devis (${fmt(dvMano)}).</p>`:''}`:''}
+    <div id="eq-form"></div>
+    ${O.length?O.map(o=>{const d=eqDep(c,o),r=(o.budget||0)-d,pct=o.budget?Math.min(d/o.budget*100,100):0,L=c.mano.filter(l=>l.ouvrierId===o.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),nj=L.length;
+      return`<div class="eq-o">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="flex:1;min-width:140px;cursor:pointer" onclick="eqOpen=eqOpen==='${o.id}'?null:'${o.id}';renderEq()"><div style="font-weight:600">${esc(o.nom)} <span class="badge b-neu">${esc(o.role)}</span></div>
+          <div style="font-size:11px;color:var(--mut)">${o.taux?fmt(o.taux)+' / jour · ':''}${nj} journée${nj>1?'s':''} saisie${nj>1?'s':''} ${eqOpen===o.id?'▴':'▾'}</div></div>
+        <div class="mono" style="text-align:right;font-size:12px">${fmt(d)}${o.budget?` / ${fmt(o.budget)}<div style="font-size:11px;color:${r<0?'var(--red)':'var(--grn)'}">${r<0?'Dépassé de '+fmt(-r):'Reste '+fmt(r)}</div>`:''}</div></div>
+      ${o.budget?`<div class="pbar" style="margin:6px 0"><div class="pb ${d>o.budget?'over':''}" style="width:${pct}%"></div></div>`:''}
+      <div class="eq-j"><input type="date" id="eqd-${o.id}" value="${today}"><input type="number" id="eqm-${o.id}" value="${o.taux||''}" placeholder="Montant €" min="0" step="0.01" inputmode="decimal"><input type="text" id="eqn-${o.id}" placeholder="Note (demi-journée…)"><button class="btn btn-p btn-sm" onclick="eqJour('${o.id}')">+ Journée</button></div>
+      ${eqOpen===o.id?`<div style="margin-top:8px">${L.length?L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1;color:var(--mut)">${esc(l.note||'')}</span><span class="mono">${fmt(l.montant)}</span><button class="ib del" onclick="eqDelJ('${l.id}')">✕</button></div>`).join(''):'<p style="font-size:12px;color:var(--mut)">Aucune journée saisie.</p>'}
+        <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="eqForm('${o.id}')">✏️ Modifier le profil</button><button class="btn btn-s btn-sm" onclick="eqDel('${o.id}')">🗑️ Retirer</button></div></div>`:''}
+    </div>`;}).join(''):'<p style="color:var(--mut);font-size:12px">Ajoutez vos ouvriers avec leur rôle et le budget du devis qui leur est alloué, puis saisissez leurs journées au fur et à mesure.</p>'}
+  </div>`;
+  if(eqEdit!==null)eqForm(eqEdit||undefined,true);}
+function eqForm(id,keep){const c=getC();const o=id?c.ouvriers.find(x=>x.id===id):{nom:'',role:'Manœuvre',taux:'',budget:''};eqEdit=id||'';
+  document.getElementById('eq-form').innerHTML=`<div class="eq-f"><div style="font-weight:600;font-size:12px;margin-bottom:6px">${id?'Modifier le profil':'Nouvel ouvrier'}</div>
+    <input type="text" id="eqf-nom" placeholder="Nom de l'ouvrier" value="${esc(o.nom)}">
+    <select id="eqf-role">${ROLES.map(r=>`<option ${r===o.role?'selected':''}>${r}</option>`).join('')}</select>
+    <input type="number" id="eqf-taux" placeholder="Coût par jour €" value="${o.taux||''}" min="0" step="0.01" inputmode="decimal">
+    <input type="number" id="eqf-bud" placeholder="Budget alloué sur le devis €" value="${o.budget||''}" min="0" step="0.01" inputmode="decimal">
+    <div style="display:flex;gap:6px;width:100%"><button class="btn btn-s btn-sm" onclick="eqEdit=null;renderEq()">Annuler</button><button class="btn btn-p btn-sm" onclick="eqSave('${id||''}')">Enregistrer</button></div></div>`;
+  if(!keep)document.getElementById('eqf-nom').focus();}
+function eqSave(id){const c=getC();const nom=document.getElementById('eqf-nom').value.trim();if(!nom){notif('⚠️ Indiquez le nom');return;}
+  const num=k=>{const v=parseFloat(String(document.getElementById(k).value).replace(',','.'));return v>0?Math.round(v*100)/100:0;};
+  const v={nom,role:document.getElementById('eqf-role').value,taux:num('eqf-taux'),budget:num('eqf-bud')};
+  if(id){const o=c.ouvriers.find(x=>x.id===id);Object.assign(o,v);c.mano.filter(l=>l.ouvrierId===id).forEach(l=>{l.desc=o.nom+' — '+o.role;l.source=o.nom;});}
+  else c.ouvriers.push({id:uid(),...v});
+  eqEdit=null;sv();renderDetail();notif('👷 '+nom+' enregistré');}
+function eqJour(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);if(!o)return;
+  const m=parseFloat(String(document.getElementById('eqm-'+id).value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez le montant de la journée');return;}
+  const date=document.getElementById('eqd-'+id).value||tod();
+  if(c.mano.some(l=>l.ouvrierId===id&&l.date===date)&&!confirm(o.nom+' a déjà une journée le '+new Date(date).toLocaleDateString('fr-FR')+'. Ajouter quand même ?'))return;
+  c.mano.push({id:uid(),desc:o.nom+' — '+o.role,montant:Math.round(m*100)/100,date,type:'mano',source:o.nom,note:document.getElementById('eqn-'+id).value.trim(),ouvrierId:id});
+  sv();renderDetail();notif('✅ Journée de '+o.nom+' : '+fmt(m));}
+function eqDelJ(lid){const c=getC();if(!confirm('Supprimer cette journée ?'))return;c.mano=c.mano.filter(l=>l.id!==lid);sv();renderDetail();}
+function eqDel(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);const n=c.mano.filter(l=>l.ouvrierId===id).length;
+  if(!confirm('Retirer '+o.nom+' de l\'équipe ?'+(n?'\n\nSes '+n+' journée(s) déjà saisie(s) restent dans les dépenses de main d\'œuvre.':'')))return;
+  c.mano.filter(l=>l.ouvrierId===id).forEach(l=>delete l.ouvrierId);c.ouvriers=c.ouvriers.filter(x=>x.id!==id);eqOpen=null;sv();renderDetail();}
+
 if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
