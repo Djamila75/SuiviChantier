@@ -1555,7 +1555,7 @@ Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont 
 GRILLE DE PRIX DE L'ARTISAN (prix unitaires HT, format : poste | prestation | unité | mo éco/std/prem | fo éco/std/prem) :
 ${prixPrompt()}
 
-Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMENT ses prix mo et fo (même unité) et mets "grille": true. Sinon estime les prix toi-même, cohérents avec le niveau de la grille, et mets "grille": false.`;
+Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMENT son intitulé, ses prix mo et fo (même unité) et mets "grille": true. Sinon estime les prix toi-même, cohérents avec le niveau de la grille, et mets "grille": false.`;
   const img=p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}});
   const content=[...(dqPhotos.length?[{type:'text',text:'Photos de l\'existant :'}]:[]),...dqPhotos.map(img),...(dqInsp.length?[{type:'text',text:'Exemple(s) de rendu souhaité :'}]:[]),...dqInsp.map(img),{type:'text',text:prompt}];
   try{
@@ -1568,6 +1568,7 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
       lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme,src:l.grille===true?'grille':'ia'}))};
+    {const G=prixL();dq.lignes.forEach(l=>{const g=G.find(p=>p.produit&&na(p.designation).toLowerCase()===na(l.designation).toLowerCase());if(g){l.produit={...g.produit};l.src='grille';}});}
     dqG='std';document.getElementById('lbl-dq').textContent='✅ Devis généré — '+dq.lignes.length+' lignes';
     document.getElementById('dq-result').style.display='block';dvRender();
     setTimeout(()=>document.getElementById('dq-result').scrollIntoView({behavior:'smooth'}),100);
@@ -1996,7 +1997,11 @@ const PRIX_DEFAUT=[
  P('Main d\'œuvre','Heure d\'artisan','h',[35,45,60],[0,0,0])];
 function prixL(){if(!db.prix){db.prix=PRIX_DEFAUT.map(p=>({id:uid(),...JSON.parse(JSON.stringify(p))}));}return db.prix;}
 function prixCoef(){return db.prixCoef||1;}
-let prixOpenLot=null,prixQ='';
+let prixOpenLot=null,prixQ='',pxProd=new Set();
+function pxProdSet(id,k,v){const p=prixL().find(x=>x.id===id);if(!p)return;p.produit=p.produit||{};
+  if(k==='prix'){const n=toNum(v);p.produit.prix=n;if(n>0)p.fo.std=Math.round(n/prixCoef()*100)/100;}
+  else p.produit[k]=k==='url'&&v&&!/^https?:\/\//i.test(v)?'https://'+String(v).trim():String(v).trim();
+  if(!p.produit.nom&&!p.produit.ref&&!p.produit.url&&!p.produit.prix)delete p.produit;sv();prixRender();}
 function prixRender(){const el=document.getElementById('px-body');if(!el)return;const L=prixL(),q=na(prixQ).toLowerCase();
   document.getElementById('px-n').textContent=L.length+' prestations';
   const lots=[...new Set(L.map(p=>p.lot))];
@@ -2004,10 +2009,12 @@ function prixRender(){const el=document.getElementById('px-body');if(!el)return;
   el.innerHTML=`<div class="px-top"><label>Coefficient région <select onchange="db.prixCoef=parseFloat(this.value);sv();prixRender()">${[[0.95,'× 0,95 — zone rurale'],[1,'× 1 — province'],[1.1,'× 1,10 — grande ville'],[1.2,'× 1,20 — Île-de-France']].map(([v,t])=>`<option value="${v}" ${prixCoef()===v?'selected':''}>${t}</option>`).join('')}</select></label>
     <input type="search" placeholder="🔍 Rechercher (ex. carrelage)" value="${esc(prixQ)}" oninput="prixQ=this.value;prixRender();const s=document.querySelector('.px-top input[type=search]');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
     <p class="dq-mut" style="margin:6px 0 10px">Prix HT avant coefficient. L'IA reprend ces prix quand une ligne du devis correspond. Ajustez-les à vos tarifs.</p>
-    ${lots.map(lot=>{const R=L.filter(p=>p.lot===lot&&(!q||na(p.designation+' '+p.lot).toLowerCase().includes(q)));if(!R.length)return '';const open=q||prixOpenLot===lot;
+    ${lots.map(lot=>{const R=L.filter(p=>p.lot===lot&&(!q||na(p.designation+' '+p.lot+' '+(p.produit?[p.produit.nom,p.produit.ref,p.produit.fournisseur].join(' '):'')).toLowerCase().includes(q)));if(!R.length)return '';const open=q||prixOpenLot===lot;
       return`<div class="px-lot" data-l="${esc(lot)}" onclick="prixOpenLot=prixOpenLot===this.dataset.l?null:this.dataset.l;prixRender()">${esc(lot)} <span class="dq-mut">(${R.length}) ${open?'▴':'▾'}</span></div>
       ${open?R.map(p=>`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"><input class="px-u" value="${esc(p.unite)}" onchange="prixSet('${p.id}','unite',null,this.value)" title="Unité"><button class="dq-x" onclick="prixDel('${p.id}')">✕</button></div>
-        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div></div>`).join('')+`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`:''}`;}).join('')}
+        ${p.produit?`<div class="dq-gm" style="margin:4px 0 0">🛒 ${p.produit.url?`<a href="${esc(p.produit.url)}" target="_blank" rel="noopener">${esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}</a>`:esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}${p.produit.prix?` · ${fmt(p.produit.prix)} HT`:''}</div>`:''}
+        ${pxProd.has(p.id)?`<div class="dq-prod"><input placeholder="Produit" value="${esc(p.produit?.nom||'')}" onchange="pxProdSet('${p.id}','nom',this.value)"><input placeholder="Référence" value="${esc(p.produit?.ref||'')}" onchange="pxProdSet('${p.id}','ref',this.value)"><input type="url" placeholder="Lien du produit" value="${esc(p.produit?.url||'')}" onchange="pxProdSet('${p.id}','url',this.value)"><input type="number" step="0.01" placeholder="Prix HT €" value="${p.produit?.prix||''}" onchange="pxProdSet('${p.id}','prix',this.value)"></div>`:''}
+        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div><button class="dq-pb" style="margin-top:6px" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');prixRender()">🛒 ${p.produit?'Modifier le produit':'Associer un produit'}</button></div>`).join('')+`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`:''}`;}).join('')}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-s btn-sm" onclick="prixAdd()">+ Nouvelle catégorie</button><button class="btn btn-s btn-sm" onclick="prixReset()">🔄 Revenir aux prix de départ</button></div>`;}
 function prixSet(id,k,g,v){const p=prixL().find(x=>x.id===id);if(!p)return;if(g)p[k][g]=toNum(v);else p[k]=String(v).trim();sv();}
 async function prixDel(id){if(!await uiConfirm('Supprimer cette prestation de la grille ?'))return;db.prix=prixL().filter(p=>p.id!==id);sv();prixRender();}
@@ -2017,12 +2024,13 @@ async function prixAdd(lot){if(!lot){lot=await uiPrompt('Nom de la catégorie (e
 async function prixReset(){if(!await uiConfirm('Remplacer toute votre grille par les prix de départ ?\nVos modifications seront perdues.'))return;delete db.prix;prixL();sv();prixRender();}
 // Depuis une ligne de devis : enregistrer ses prix dans la grille (remplace la prestation du même nom)
 async function prixFromLine(i){const l=dq.lignes[i];if(!l.designation.trim()){notif('⚠️ Donnez d\'abord un nom à la ligne');return;}const k=1/prixCoef();
-  const v={lot:l.lot,designation:l.designation.trim(),unite:l.unite,mo:{},fo:{}};['eco','std','prem'].forEach(g=>{v.mo[g]=Math.round(l.mo[g]*k*100)/100;v.fo[g]=Math.round(l.fo[g]*k*100)/100;});
+  const v={lot:l.lot,designation:l.designation.trim(),unite:l.unite,mo:{},fo:{}};if(l.produit)v.produit={...l.produit};['eco','std','prem'].forEach(g=>{v.mo[g]=Math.round(l.mo[g]*k*100)/100;v.fo[g]=Math.round(l.fo[g]*k*100)/100;});
   const L=prixL(),ex=L.find(p=>na(p.designation).toLowerCase()===na(v.designation).toLowerCase());
-  if(ex){if(!await uiConfirm('« '+ex.designation+' » existe déjà dans votre grille. Remplacer ses prix ?'))return;Object.assign(ex,v);}else L.push({id:uid(),...v});
+  if(ex){if(!await uiConfirm('« '+ex.designation+' » existe déjà dans votre grille. Remplacer ses prix'+(v.produit?' et son produit':'')+' ?'))return;if(!v.produit)delete ex.produit;Object.assign(ex,v);}else L.push({id:uid(),...v});
+  prixOpenLot=v.lot;
   l.src='grille';sv();dvRender();prixRender();notif('📗 Ajouté à votre grille de prix');}
 function prixPrompt(){const k=prixCoef(),r=v=>Math.round(v*k*100)/100;
-  return prixL().filter(p=>p.designation).map(p=>`${p.lot} | ${p.designation} | ${p.unite} | mo ${r(p.mo.eco)}/${r(p.mo.std)}/${r(p.mo.prem)} | fo ${r(p.fo.eco)}/${r(p.fo.std)}/${r(p.fo.prem)}`).join('\n');}
+  return prixL().filter(p=>p.designation).map(p=>`${p.lot} | ${p.designation}${p.produit?.nom?' (produit : '+p.produit.nom+')':''} | ${p.unite} | mo ${r(p.mo.eco)}/${r(p.mo.std)}/${r(p.mo.prem)} | fo ${r(p.fo.eco)}/${r(p.fo.std)}/${r(p.fo.prem)}`).join('\n');}
 
 // ═══ PRODUIT CHOISI ═══
 let dqProd=new Set();
