@@ -56,6 +56,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-hdr-l{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
 .acc-body{display:none;padding:14px 16px;border-top:1px solid var(--bdr)}
 .acc-body.open{display:block}
+.c-del{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--bdr);background:var(--sur);color:var(--red);font-size:13px;cursor:pointer;z-index:2}.c-del:hover{background:var(--rl)}
 .px-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.px-top label{font-size:12px;display:flex;gap:6px;align-items:center}.px-top input[type=search]{flex:1 1 160px;min-width:0;padding:7px 10px;border:1px solid var(--bdr);border-radius:8px}
 .px-lot{font-weight:700;font-size:13px;padding:9px 4px;border-bottom:1px solid var(--bdr);cursor:pointer}
 .px-r{padding:8px 0;border-bottom:1px dashed var(--bdr)}.px-u{width:60px;flex:0 0 60px}
@@ -579,6 +580,12 @@ input[type=file]{display:none}
   </div>
 </div></div>
 
+<div class="mbg" id="m-cf" style="z-index:600"><div class="modal">
+  <div class="modal-title" id="cf-t"></div>
+  <p id="cf-m" style="color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.5"></p>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-cf')">Annuler</button><button class="btn btn-d" id="cf-ok" onclick="okGo()">Confirmer</button></div>
+</div></div>
+
 <div class="mbg" id="m-ec"><div class="modal">
   <div class="modal-title">Modifier le chantier</div>
   <div class="fr"><div class="fg"><label>Nom</label><input type="text" id="ec-nm"></div></div>
@@ -784,7 +791,7 @@ function renderList(){
     const mn=c.mano.reduce((s,l)=>s+l.montant,0);const tot=mt+mn;
     const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);
     const pct=dv?Math.min(tot/dv*100,100):0;
-    return`<div class="c-card" onclick="openC('${c.id}')">
+    return`<div class="c-card" onclick="openC('${c.id}')" style="position:relative"><button class="c-del" title="Supprimer ce chantier" onclick="event.stopPropagation();delC('${c.id}')">✕</button>
       <div class="c-ico">🏗️</div>
       <div class="c-inf">
         <div class="c-nm">${c.name}</div>
@@ -810,7 +817,13 @@ function createC(){
 // ═══ EDIT CHANTIER ═══
 function openEC(){const c=getC();if(!c)return;document.getElementById('ec-nm').value=c.name;document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
 function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
-function delC(){if(!confirm('Supprimer ce chantier ?'))return;db.chantiers=db.chantiers.filter(c=>c.id!==cId);sv();cM('m-ec');goHome();notif('🗑️ Supprimé');}
+function delC(id){id=id||cId;const c=db.chantiers.find(x=>x.id===id);if(!c)return;
+  askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Cette action est définitive.','🗑️ Supprimer',()=>{
+    db.chantiers=db.chantiers.filter(x=>x.id!==id);(db.devis||[]).forEach(d=>{if(d.chantierId===id)delete d.chantierId;});sv();cM('m-ec');goHome();notif('🗑️ Chantier supprimé');});}
+// Confirmation dans l'appli (certains navigateurs intégrés bloquent les fenêtres confirm() sans rien afficher)
+let okFn=null;
+function askOK(t,m,lbl,fn){okFn=fn;document.getElementById('cf-t').textContent=t;document.getElementById('cf-m').textContent=m||'';document.getElementById('cf-ok').textContent=lbl||'Confirmer';oM('m-cf');}
+function okGo(){cM('m-cf');const f=okFn;okFn=null;f&&f();}
 
 // ═══ DETAIL ═══
 function renderDetail(){
