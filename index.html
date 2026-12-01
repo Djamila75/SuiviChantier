@@ -159,23 +159,25 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .dq-l2 label.dim input{opacity:.4;text-decoration:line-through}
 .dq-sv{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s2)}
 #print-devis{display:none}
+.p-head{display:flex;justify-content:space-between;gap:20px;margin-bottom:18px;font-size:10pt;line-height:1.5}
+.p-ent{font-size:15pt;font-weight:700;margin-bottom:4px}
+.p-box{border:1px solid #000;padding:8px 12px;text-align:right}.p-ti{font-weight:700;font-size:13pt}
+.p-cl{margin-bottom:14px;line-height:1.6;font-size:10.5pt}
+.p-t{width:100%;border-collapse:collapse;font-size:10pt}
+.p-t th{border-bottom:1.5px solid #000;text-align:left;padding:5px 4px}.p-t td{border-bottom:1px solid #ccc;padding:5px 4px;vertical-align:top}
+.p-t .r,.p-sum .r{text-align:right;white-space:nowrap}
+.p-lot td{font-weight:700;background:#f0f0f0}.p-gm{font-size:9pt;color:#555}
+.p-sum{margin:12px 0 0 auto;border-collapse:collapse;min-width:45%;font-size:11pt}.p-sum td{padding:4px 6px}.p-sum .b td{font-weight:700;border-top:1.5px solid #000}
+.p-m{font-size:9.5pt;margin-top:8px}
+.p-ded td{color:#333;font-size:10pt}
+.p-sig{margin-top:30px;display:flex;justify-content:flex-end}.p-sig div{border:1px solid #000;width:55%;height:90px;padding:8px;font-size:10pt}
+#pdf-src{position:fixed;left:-10000px;top:0;width:186mm;background:#fff;color:#000;font-family:'DM Sans',Arial,sans-serif;font-size:11pt}
+.pdf-fr{width:100%;height:60vh;border:1px solid var(--bdr);border-radius:8px;background:#fff}
 @media print{
   body>*:not(#print-devis){display:none!important}
   #print-devis{display:block;font-family:'DM Sans',Arial,sans-serif;font-size:11pt;color:#000;padding:0}
   @page{margin:15mm}
   html,body{background:#fff!important}
-  .p-head{display:flex;justify-content:space-between;gap:20px;margin-bottom:18px;font-size:10pt;line-height:1.5}
-  .p-ent{font-size:15pt;font-weight:700;margin-bottom:4px}
-  .p-box{border:1px solid #000;padding:8px 12px;text-align:right}.p-ti{font-weight:700;font-size:13pt}
-  .p-cl{margin-bottom:14px;line-height:1.6;font-size:10.5pt}
-  .p-t{width:100%;border-collapse:collapse;font-size:10pt}
-  .p-t th{border-bottom:1.5px solid #000;text-align:left;padding:5px 4px}.p-t td{border-bottom:1px solid #ccc;padding:5px 4px;vertical-align:top}
-  .p-t .r,.p-sum .r{text-align:right;white-space:nowrap}
-  .p-lot td{font-weight:700;background:#f0f0f0}.p-gm{font-size:9pt;color:#555}
-  .p-sum{margin:12px 0 0 auto;border-collapse:collapse;min-width:45%;font-size:11pt}.p-sum td{padding:4px 6px}.p-sum .b td{font-weight:700;border-top:1.5px solid #000}
-  .p-m{font-size:9.5pt;margin-top:8px}
-  .p-ded td{color:#333;font-size:10pt}
-  .p-sig{margin-top:30px;display:flex;justify-content:flex-end}.p-sig div{border:1px solid #000;width:55%;height:90px;padding:8px;font-size:10pt}
 }
 .tbl-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .tbl .mono{white-space:nowrap}
@@ -396,7 +398,7 @@ input[type=file]{display:none}
       <div id="dq-notes"></div>
       <div class="modal-actions" style="justify-content:flex-start">
         <button class="btn btn-s" onclick="dvSave()">💾 Enregistrer</button>
-        <button class="btn btn-s" onclick="dvPrint()">🖨️ PDF / Imprimer</button>
+        <button class="btn btn-s" onclick="dvPrint()">📄 Voir / télécharger le PDF</button>
         <button class="btn btn-p" id="btn-dq-ch" onclick="dvToChantier()">🏗️ Créer le chantier</button>
         <button class="btn btn-s" onclick="fcFromDevis()">🧾 Convertir en facture</button>
       </div>
@@ -407,7 +409,9 @@ input[type=file]{display:none}
 
 <!-- FACTURES -->
 <div class="page" id="page-fact">
-  <div class="list-hdr"><div class="pg-title">Factures</div></div>
+  <div class="list-hdr"><div class="pg-title">Factures et TVA</div></div>
+  <div class="stabs"><button class="stab on" id="ft-f" onclick="fcTab('f')">🧾 Factures</button><button class="stab" id="ft-t" onclick="fcTab('t')">🧮 TVA</button></div>
+  <div id="tvg" style="display:none"></div>
   <div class="card" id="fc-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" class="card-title">🧾 Mes factures
       <span style="display:flex;gap:5px"><button class="btn btn-g btn-sm" onclick="fcExport()">📊 Export CSV</button><button class="btn btn-g btn-sm" onclick="fcExportLignes()">📄 Export détaillé</button></span></div>
@@ -529,6 +533,21 @@ input[type=file]{display:none}
         </div>
       </div>
     </div>
+
+    <!-- TVA ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-tva')">
+        <div class="acc-hdr-l">🧮 TVA <span id="tva-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="tva-total-hdr">—</span>
+          <span id="acc-tva-chev">▾</span>
+        </div>
+      </div>
+      <div class="acc-body" id="acc-tva">
+        <div id="tva-sum" class="pay-sum"></div>
+        <div id="tva-det"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Summary -->
@@ -638,6 +657,17 @@ input[type=file]{display:none}
 </main>
 
 <!-- MODALS -->
+<div class="mbg" id="m-pdf"><div class="modal" style="max-width:760px">
+  <div class="modal-title" id="pdf-t">Document PDF</div>
+  <div id="pdf-st" class="dq-mut" style="margin-bottom:8px">Préparation du PDF…</div>
+  <iframe id="pdf-fr" class="pdf-fr" style="display:none"></iframe>
+  <div class="modal-actions" style="flex-wrap:wrap">
+    <button class="btn btn-s" onclick="cM('m-pdf')">Fermer</button>
+    <button class="btn btn-s" id="pdf-pr" onclick="window.print()">🖨️ Imprimer</button>
+    <button class="btn btn-s" id="pdf-vw" onclick="pdfView()">👁️ Ouvrir</button>
+    <button class="btn btn-p" id="pdf-dl" onclick="pdfDl()">⬇️ Télécharger le PDF</button>
+  </div>
+</div></div>
 <div class="mbg" id="m-nc"><div class="modal">
   <div class="modal-title">Nouveau chantier</div>
   <div class="fr"><div class="fg"><label>Nom *</label><input type="text" id="nc-nm" placeholder="ex: Rénovation appartement"></div></div>
@@ -863,6 +893,7 @@ function nav(p){document.getElementById('accMenu')?.classList.remove('open');
   if(p==='reg'){entLoad();mdList();regAcc();}
 }
 function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dvRenderSaved();return;}if(curPg==='detail'||curPg==='list')return goHome();nav(curPg);}
+function fcTab(t){document.getElementById('fc-card').style.display=t==='f'?'':'none';document.getElementById('tvg').style.display=t==='t'?'':'none';document.getElementById('ft-f').classList.toggle('on',t==='f');document.getElementById('ft-t').classList.toggle('on',t==='t');if(t==='t')tvaGlobal();}
 function dvTab(t){dvTabCur=t;document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
   document.getElementById('st-new').classList.toggle('on',t==='new');document.getElementById('st-mes').classList.toggle('on',t==='mes');if(t==='mes')dvRenderSaved();window.scrollTo(0,0);}
 function dvTabLbl(){const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
@@ -876,7 +907,7 @@ function chName(id){const c=id&&db.chantiers.find(x=>x.id===id);return c?c.name:
 function dDocs(c){const el=document.getElementById('d-docs');if(!el)return;
   const D=(db.devis||[]).filter(d=>d.chantierId===c.id),F=(db.factures||[]).filter(f=>f.chantierId===c.id);
   if(!D.length&&!F.length){el.innerHTML='<div class="dq-mut" style="margin:8px 0">Aucun devis ni facture lié à ce chantier. Dans « Devis », choisissez ce chantier avant de générer.</div>';return;}
-  el.innerHTML='<div style="margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mut)">DOCUMENTS DU CHANTIER</div>'+D.map(d=>`<div class="fc-row"><div style="flex:1">📝 Devis ${esc(d.num)}<div style="font-size:11px;color:var(--mut)">${esc(d.titre||'')}</div></div><button class="btn btn-s btn-sm" onclick="openDevisDetail('${d.id}')">Ouvrir</button></div>`).join('')+F.map(f=>`<div class="fc-row"><div style="flex:1">🧾 Facture ${esc(f.num)}<div style="font-size:11px;color:var(--mut)">${fmt(f.net)} · ${f.statut==='payee'?'Payée':'À encaisser'}</div></div><button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">🖨️ PDF</button></div>`).join('');}
+  el.innerHTML='<div style="margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mut)">DOCUMENTS DU CHANTIER</div>'+D.map(d=>`<div class="fc-row"><div style="flex:1">📝 Devis ${esc(d.num)}<div style="font-size:11px;color:var(--mut)">${esc(d.titre||'')}</div></div><button class="btn btn-s btn-sm" onclick="openDevisDetail('${d.id}')">Ouvrir</button></div>`).join('')+F.map(f=>`<div class="fc-row"><div style="flex:1">🧾 Facture ${esc(f.num)}<div style="font-size:11px;color:var(--mut)">${fmt(f.net)} · ${f.statut==='payee'?'Payée':'À encaisser'}</div></div><button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">📄 PDF</button></div>`).join('');}
 function mdList(){const L=mdUser(),el=document.getElementById('md-list');if(!el)return;
   el.innerHTML=L.length?L.map(m=>`<div class="dq-sv"><div style="flex:1"><div style="font-weight:600">${esc(m.nom)}</div><div style="font-size:11px;color:var(--mut)">${esc((m.desc||'').slice(0,90))}${(m.desc||'').length>90?'…':''}</div></div><button class="dq-x" onclick="mdDel('${m.id}')">✕</button></div>`).join(''):'<div class="empty">Aucun modèle personnel. Dans un nouveau devis, cliquez sur « ⭐ Enregistrer cette description comme modèle ».</div>';}
 async function mdDel(id){const m=mdUser().find(x=>x.id===id);if(!m||!await uiConfirm('Supprimer le modèle « '+m.nom+' » ?'))return;db.modeles=mdUser().filter(x=>x.id!==id);sv();mdList();mdRender();notif('🗑️ Modèle supprimé');}
@@ -958,7 +989,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderDep();renderPay();renderPostes();renderEq();renderMano();renderTotal();
+  renderDVView();renderDep();renderPay();renderTva();renderPostes();renderEq();renderMano();renderTotal();
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1723,6 +1754,25 @@ function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab
   document.getElementById('dq-result').style.display='block';dvRender();dvTabLbl();}
 async function dvRemove(id){if(!await uiConfirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
 
+
+// PDF réel (téléchargeable et visualisable) généré dans le navigateur
+let pdfBlob=null,pdfName='document.pdf',pdfUrl=null;
+function loadPdfLib(){return new Promise((res,rej)=>{if(window.html2pdf)return res();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('lib'));document.head.appendChild(sc);});}
+async function pdfShow(title,name){
+  pdfBlob=null;if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}pdfName=name+'.pdf';
+  document.getElementById('pdf-t').textContent=title;const st=document.getElementById('pdf-st'),fr=document.getElementById('pdf-fr');
+  st.textContent='Préparation du PDF…';st.style.display='';fr.style.display='none';['pdf-dl','pdf-vw'].forEach(i=>document.getElementById(i).style.display='none');oM('m-pdf');
+  try{
+    await loadPdfLib();
+    const w=document.createElement('div');w.id='pdf-src';w.innerHTML=document.getElementById('print-devis').innerHTML;document.body.appendChild(w);
+    try{pdfBlob=await html2pdf().set({margin:[12,12,12,12],image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:['tr','.p-sig','.p-sum']}}).from(w).outputPdf('blob');}finally{w.remove();}
+    pdfUrl=URL.createObjectURL(pdfBlob);st.textContent='✅ PDF prêt : '+pdfName;
+    ['pdf-dl','pdf-vw'].forEach(i=>document.getElementById(i).style.display='');
+    if(window.innerWidth>700){fr.src=pdfUrl;fr.style.display='';}
+  }catch(e){st.textContent='⚠️ Le PDF n\'a pas pu être créé ici (connexion ?). Utilisez « Imprimer », puis « Enregistrer au format PDF ».';}
+}
+function pdfDl(){if(!pdfUrl)return;const a=document.createElement('a');a.href=pdfUrl;a.download=pdfName;document.body.appendChild(a);a.click();a.remove();}
+function pdfView(){if(!pdfUrl)return;const w=window.open(pdfUrl,'_blank');if(!w){location.href=pdfUrl;}}
 function dvPrint(){
   if(!dq)return;const e=entGet(),T=dvTotals(dqG);dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();
   if(!e.nm||!e.siret)notif('⚠️ Pensez à remplir « Mon entreprise » (nom, SIRET)');
@@ -1741,7 +1791,7 @@ function dvPrint(){
   ${e.ass?`<p class="p-m">Assurance décennale : ${esc(e.ass)}.</p>`:''}
   <p class="p-m">Devis gratuit. Conditions de paiement : à préciser.</p>
   <div class="p-sig"><div>Bon pour accord<br>Date et signature du client :</div></div>`;
-  setTimeout(()=>window.print(),100);
+  pdfShow('Devis '+dq.num,'Devis-'+dq.num);
 }
 
 async function dvToChantier(){
@@ -1799,7 +1849,58 @@ setupDZ('dz-dq',f=>dvAddPhotos(f));
 const PTY={acompte:'Acompte',situation:'Situation',solde:'Solde'};
 function payStats(c){const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);const enc=(c.paiements||[]).reduce((s,p)=>s+p.montant,0);
   const dep=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0)+c.mano.reduce((s,l)=>s+l.montant,0);return{dv,enc,dep,reste:dv-enc,treso:enc-dep};}
-function renderPay(){const c=getC();if(!c)return;c.paiements=c.paiements||[];const S=payStats(c);
+
+// ═══ TVA ═══
+// À reverser = TVA contenue dans les encaissements (TVA sur encaissement des prestations). À récupérer = TVA contenue dans les achats (montants saisis TTC).
+// Taux par défaut : encaissement = taux de « Mon entreprise » ; matériaux = 20 % ; sous-traitant = 0 % (autoliquidation, cas courant en bâtiment) — modifiables ligne par ligne.
+const TVA_TX=[0,5.5,10,20];
+const tvaIn=(ttc,t)=>t>0?Math.round(ttc*t/(100+t)*100)/100:0;
+const tvaTx=r=>String(r).replace('.',',')+' %';
+function tvaData(c){const t=tvaRate();
+  const enc=(c.paiements||[]).map(p=>{const tx=p.tva??t;return{...p,tx,tvaM:tvaIn(p.montant,tx),cn:c.name,cid:c.id,k:'pay'};});
+  const ach=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,k:'mat',pid:p.id,cat:'🧱 '+p.name,def:20}))),...c.mano.filter(l=>!l.ouvrierId).map(l=>({...l,k:'mano',pid:'',cat:'👷 Prestataire',def:0}))]
+    .map(l=>{const tx=l.tva??l.def;return{...l,tx,tvaM:tvaIn(l.montant,tx),cn:c.name,cid:c.id};});
+  return{enc,ach};}
+function tvaSet(k,pid,id,v){const c=getC();if(!c)return;let l;
+  if(k==='pay')l=(c.paiements||[]).find(x=>x.id===id);else l=k==='mat'?c.postes.find(p=>p.id===pid)?.lignes.find(x=>x.id===id):c.mano.find(x=>x.id===id);
+  if(!l)return;l.tva=parseFloat(v);sv();renderTva();if(document.getElementById('page-fact').classList.contains('active'))tvaGlobal();}
+const D8=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+const txSel=(x,fn)=>`<select onchange="${fn}" style="width:78px">${TVA_TX.map(r=>`<option value="${r}" ${r===x.tx?'selected':''}>${tvaTx(r)}</option>`).join('')}</select>`;
+function renderTva(){const c=getC();if(!c)return;const t=tvaRate(),el=document.getElementById('tva-sum'),det=document.getElementById('tva-det'),b=document.getElementById('tva-badge'),h=document.getElementById('tva-total-hdr');
+  if(!t){b.textContent='Non applicable';b.className='badge b-neu';h.textContent='—';el.innerHTML='';det.innerHTML='<div class="dq-mut">Votre entreprise est en « TVA non applicable » (auto-entrepreneur) : vous ne facturez pas de TVA et ne récupérez pas celle de vos achats. Si ce n\'est pas le cas, changez-le dans Réglages → Mon entreprise.</div>';return;}
+  const{enc,ach}=tvaData(c);enc.sort((a,b)=>(a.date||'').localeCompare(b.date||''));ach.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const col=enc.reduce((s,x)=>s+x.tvaM,0),ded=ach.reduce((s,x)=>s+x.tvaM,0),net=col-ded;
+  b.textContent=net>=0?'À verser':'Crédit de TVA';b.className='badge '+(net>0.005?'b-neu':'b-ok');h.textContent=fmt(Math.abs(net));
+  el.innerHTML=`<div>TVA à reverser (collectée)<b>${fmt(col)}</b></div><div>TVA à récupérer (déductible)<b style="color:var(--grn)">${fmt(ded)}</b></div><div>${net>=0?'TVA nette à verser':'Crédit de TVA'}<b style="color:${net>0.005?'var(--red)':'var(--grn)'}">${fmt(Math.abs(net))}</b></div>`;
+  det.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--mut);margin:6px 0 2px">TVA À REVERSER · sur chaque encaissement (taux par défaut : ${tvaTx(t)})</div>`
+   +(enc.length?enc.map(x=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(x.date)}</span><span style="flex:1">${PTY[x.type]||esc(x.type)}${x.note?' · '+esc(x.note):''}<div style="font-size:11px;color:var(--mut)">Encaissé TTC ${fmt(x.montant)}</div></span>${txSel(x,`tvaSet('pay','','${x.id}',this.value)`)}<b class="mono" style="min-width:64px;text-align:right">${fmt(x.tvaM)}</b></div>`).join(''):'<div class="dq-mut">Aucun encaissement pour l\'instant.</div>')
+   +`<div style="font-size:11px;font-weight:700;color:var(--mut);margin:14px 0 2px">TVA À RÉCUPÉRER · sur chaque achat (montants saisis TTC)</div>`
+   +(ach.length?ach.map(x=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(x.date)}</span><span style="flex:1">${esc(x.desc)}<div style="font-size:11px;color:var(--mut)">${x.cat} · payé TTC ${fmt(x.montant)}</div></span>${txSel(x,`tvaSet('${x.k}','${x.pid}','${x.id}',this.value)`)}<b class="mono" style="min-width:64px;text-align:right">${fmt(x.tvaM)}</b></div>`).join(''):'<div class="dq-mut">Aucun achat pour l\'instant.</div>')
+   +'<p class="dq-mut" style="margin-top:10px">Repère de gestion, pas une déclaration. Taux par défaut : matériaux 20 %, sous-traitant 0 % (autoliquidation, cas courant en bâtiment). Changez le taux ligne par ligne si besoin. La TVA d\'un achat n\'est récupérable que si la facture est à votre nom. Les journées de votre équipe ne portent pas de TVA.</p>';}
+// Vue globale (tous chantiers) pour la déclaration
+let tvaMois='';
+function tvaGlobal(){const el=document.getElementById('tvg');if(!el)return;const t=tvaRate();
+  if(!t){el.innerHTML='<div class="empty">Votre entreprise est en « TVA non applicable » : aucune TVA à déclarer. Pour changer : Réglages → Mon entreprise.</div>';return;}
+  const all=db.chantiers.map(tvaData),E=all.flatMap(x=>x.enc),A=all.flatMap(x=>x.ach);
+  const mois=[...new Set([...E,...A].map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  if(tvaMois&&!mois.includes(tvaMois))tvaMois='';
+  const f=x=>!tvaMois||(x.date||'').slice(0,7)===tvaMois,e=E.filter(f).sort((a,b)=>(a.date||'').localeCompare(b.date||'')),a=A.filter(f).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const col=e.reduce((s,x)=>s+x.tvaM,0),ded=a.reduce((s,x)=>s+x.tvaM,0),net=col-ded;
+  const ML=m=>{const[y,mo]=m.split('-');return new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});};
+  el.innerHTML=`<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between" class="card-title">🧮 TVA — tous chantiers
+    <span style="display:flex;gap:6px;align-items:center"><select onchange="tvaMois=this.value;tvaGlobal()"><option value="">Toute la période</option>${mois.map(m=>`<option value="${m}" ${m===tvaMois?'selected':''}>${ML(m)}</option>`).join('')}</select><button class="btn btn-g btn-sm" onclick="tvaExport()">📊 Export CSV</button></span></div>
+    <div class="pay-sum"><div>TVA à reverser (collectée)<b>${fmt(col)}</b></div><div>TVA à récupérer (déductible)<b style="color:var(--grn)">${fmt(ded)}</b></div><div>${net>=0?'TVA nette à verser':'Crédit de TVA'}<b style="color:${net>0.005?'var(--red)':'var(--grn)'}">${fmt(Math.abs(net))}</b></div></div>
+    <div style="font-size:11px;font-weight:700;color:var(--mut);margin:6px 0 2px">À REVERSER · par encaissement</div>
+    ${e.length?e.map(x=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(x.date)}</span><span style="flex:1">${PTY[x.type]||esc(x.type)} · <span style="color:var(--mut)">🏗️ ${esc(x.cn)}</span><div style="font-size:11px;color:var(--mut)">Encaissé TTC ${fmt(x.montant)} · TVA ${tvaTx(x.tx)}</div></span><b class="mono">${fmt(x.tvaM)}</b></div>`).join(''):'<div class="dq-mut">Aucun encaissement sur cette période.</div>'}
+    <div style="font-size:11px;font-weight:700;color:var(--mut);margin:14px 0 2px">À RÉCUPÉRER · par achat</div>
+    ${a.length?a.map(x=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(x.date)}</span><span style="flex:1">${esc(x.desc)} · <span style="color:var(--mut)">🏗️ ${esc(x.cn)}</span><div style="font-size:11px;color:var(--mut)">Payé TTC ${fmt(x.montant)} · TVA ${tvaTx(x.tx)}</div></span><b class="mono">${fmt(x.tvaM)}</b></div>`).join(''):'<div class="dq-mut">Aucun achat sur cette période.</div>'}
+    <p class="dq-mut" style="margin-top:10px">Repère de gestion, pas une déclaration : à faire valider par votre comptable. Les taux se modifient ligne par ligne dans la fiche de chaque chantier.</p></div>`;}
+function tvaExport(){const all=db.chantiers.map(tvaData),f=x=>!tvaMois||(x.date||'').slice(0,7)===tvaMois;
+  const r=[['Sens','Date','Chantier','Libellé','Montant TTC','Taux TVA %','TVA']];
+  all.flatMap(x=>x.enc).filter(f).forEach(x=>r.push(['À reverser',x.date,x.cn,(PTY[x.type]||x.type)+(x.note?' - '+x.note:''),n2(x.montant),String(x.tx).replace('.',','),n2(x.tvaM)]));
+  all.flatMap(x=>x.ach).filter(f).forEach(x=>r.push(['À récupérer',x.date,x.cn,x.desc,n2(x.montant),String(x.tx).replace('.',','),n2(x.tvaM)]));
+  csvDl(r,'tva'+(tvaMois?'-'+tvaMois:'')+'.csv');}
+function renderPay(){const c=getC();if(!c)return;renderTva();c.paiements=c.paiements||[];const S=payStats(c);
   document.getElementById('pay-total-hdr').textContent=fmt(S.enc);
   const b=document.getElementById('pay-badge');
   if(!S.enc){b.textContent='Rien encaissé';b.className='badge b-neu';}else if(S.dv&&S.reste<=0.005){b.textContent='Soldé';b.className='badge b-ok';}else{b.textContent=S.dv?fmt(S.reste)+' à encaisser':'—';b.className='badge b-neu';}
@@ -1809,11 +1910,11 @@ function renderPay(){const c=getC();if(!c)return;c.paiements=c.paiements||[];con
   if(!document.getElementById('pay-dt').value)document.getElementById('pay-dt').value=tod();}
 function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document.getElementById('pay-mt').value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez un montant');return;}
   c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:document.getElementById('pay-dt').value||tod(),montant:Math.round(m*100)/100,type:document.getElementById('pay-ty').value,mode:document.getElementById('pay-mo').value,note:document.getElementById('pay-nt').value.trim()});
-  document.getElementById('pay-mt').value='';document.getElementById('pay-nt').value='';sv();renderPay();notif('💶 Encaissement enregistré');}
+  document.getElementById('pay-mt').value='';document.getElementById('pay-nt').value='';sv();renderPay();renderTva();notif('💶 Encaissement enregistré');}
 async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet encaissement ?'))return;c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();}
 
 // ═══ DÉPENSES (vue d'ensemble) ═══
-function renderDep(){const c=getC();if(!c)return;
+function renderDep(){const c=getC();if(!c)return;renderTva();
   const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
   const tot=mat+eq+st,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
   document.getElementById('dep-total-hdr').textContent=fmt(tot);
@@ -1850,7 +1951,7 @@ function fcRender(){const L=db.factures||[];const card=document.getElementById('
   document.getElementById('fc-list').innerHTML=L.map((f,i)=>`<div class="fc-row"><div style="flex:1;min-width:150px"><div style="font-weight:600">${esc(f.num)} · ${esc(f.client||'—')}</div><div style="font-size:11px;color:var(--mut)">${chName(f.chantierId)?'🏗️ '+esc(chName(f.chantierId))+' · ':''}${new Date(f.date).toLocaleDateString('fr-FR')} · devis ${esc(f.devisNum)} · échéance ${new Date(f.echeance).toLocaleDateString('fr-FR')}</div></div>
     <span class="mono" style="font-weight:600">${fmt(f.net)}</span>
     <span class="badge ${f.statut==='payee'?'b-ok':'b-neu'}">${f.statut==='payee'?'Payée':'À encaisser'}</span>
-    <button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">🖨️ PDF</button>
+    <button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">📄 PDF</button>
     ${f.statut==='payee'?'':`<button class="btn btn-s btn-sm" onclick="fcPaid('${f.id}')">✅ Payée</button>`}
     ${i===0?`<button class="dq-x" title="Seule la dernière facture peut être supprimée" onclick="fcDel('${f.id}')">✕</button>`:''}</div>`).join('');}
 async function fcPaid(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;
@@ -1874,7 +1975,7 @@ function fcPrint(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;c
   ${e.ass?`<p class="p-m">Assurance décennale : ${esc(e.ass)}.</p>`:''}
   <p class="p-m">Paiement au plus tard le ${D(f.echeance)}. Pas d'escompte pour paiement anticipé.</p>
   <p class="p-m">En cas de retard de paiement, pénalités au taux de trois fois le taux d'intérêt légal.${f.pro?' Indemnité forfaitaire pour frais de recouvrement : 40 € (art. L441-10 du Code de commerce).':''}</p>`;
-  setTimeout(()=>window.print(),100);}
+  pdfShow('Facture '+f.num,'Facture-'+f.num);}
 function csvDl(rows,name){const csv='﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 const n2=v=>(v||0).toFixed(2).replace('.',',');
