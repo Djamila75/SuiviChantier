@@ -1362,18 +1362,41 @@ function dvThumbs(){document.getElementById('dq-thumbs').innerHTML=dqPhotos.map(
 
 
 // Appel IA en streaming (fonction Edge /api/stream) : lit la réponse morceau par morceau.
-async function streamAI(messages,maxTokens,onProgress){
-  const r=await fetch('/api/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTokens,messages})});
+async function streamAI(messages,maxTokens,onProgress,tool){
+  const payload={model:'claude-sonnet-4-6',max_tokens:maxTokens,messages};
+  if(tool){payload.tools=[tool];payload.tool_choice={type:'tool',name:tool.name};}
+  const r=await fetch('/api/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   if(!r.ok||!r.body){let m='Erreur serveur ('+r.status+')';try{const j=await r.json();m=j.error?.message||m;}catch(e){}throw new Error(m);}
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='',stop='';
   while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
     const lines=buf.split('\n');buf=lines.pop();
     for(const ln of lines){if(!ln.startsWith('data:'))continue;let ev;try{ev=JSON.parse(ln.slice(5).trim());}catch(e){continue;}
-      if(ev.type==='content_block_delta'&&ev.delta?.type==='text_delta'){out+=ev.delta.text;onProgress&&onProgress(out.length);}
+      if(ev.type==='content_block_delta'&&(ev.delta?.type==='text_delta'||ev.delta?.type==='input_json_delta')){out+=ev.delta.text??ev.delta.partial_json;onProgress&&onProgress(out.length);}
+      else if(ev.type==='message_delta'&&ev.delta?.stop_reason)stop=ev.delta.stop_reason;
       else if(ev.type==='error')throw new Error(ev.error?.message||'Erreur IA');}}
   if(!out)throw new Error('Réponse vide de l\'IA — réessayez');
+  if(stop==='max_tokens')throw new Error('Devis trop long, réponse coupée — simplifiez la description ou découpez le chantier');
   return out;
 }
+// Répare les défauts courants d'un JSON produit par l'IA (guillemets non échappés, virgules en trop).
+function repairJSON(t){
+  t=String(t).replace(/```json|```/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)t=t.slice(a,b+1);
+  t=t.replace(/[\u201C\u201D]/g,'\\"').replace(/,\s*([}\]])/g,'$1');
+  let o='',inS=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inS){if(c==='\\'){o+=c+(t[i+1]||'');i++;continue;}
+      if(c==='"'){let j=i+1;while(j<t.length&&/\s/.test(t[j]))j++;const n=t[j];if(n===','||n===':'||n==='}'||n===']'||j>=t.length){inS=false;o+=c;}else o+='\\"';continue;}
+      if(c==='\n'){o+='\\n';continue;}o+=c;}
+    else{if(c==='"')inS=true;o+=c;}}
+  return JSON.parse(o);
+}
+function parseLoose(t){try{return parseAIJSON(t);}catch(e){return repairJSON(t);}}
+const G3N={"type":"object","properties":{"eco":{"type":"number"},"std":{"type":"number"},"prem":{"type":"number"}},"required":["eco","std","prem"]};
+const DEVIS_TOOL={name:'devis',description:'Enregistre le devis de travaux détaillé.',input_schema:{type:'object',properties:{
+  titre:{type:'string'},
+  lignes:{type:'array',items:{type:'object',properties:{lot:{type:'string'},designation:{type:'string'},unite:{type:'string'},qte:{type:'number'},mo:G3N,fo:G3N,
+    gamme:{type:'object',properties:{eco:{type:'string'},std:{type:'string'},prem:{type:'string'}}}},required:['lot','designation','unite','qte','mo','fo']}},
+  hypotheses:{type:'array',items:{type:'string'}},a_verifier:{type:'array',items:{type:'string'}}},required:['titre','lignes']}};
 async function dvGenerate(){
   const cl=document.getElementById('dq-cl').value.trim(),ad=document.getElementById('dq-ad').value.trim(),tr=document.getElementById('dq-tr').value.trim(),desc=document.getElementById('dq-desc').value.trim();
   if(!desc&&!dqPhotos.length&&!dqInsp.length){notif('⚠️ Ajoutez une description ou des photos');return;}
@@ -1394,13 +1417,14 @@ Prix réalistes du marché français actuel, adaptés à la localisation.
 Pour chaque gamme, précise en 2 à 6 mots le produit ou le matériau retenu (vide si sans objet).
 Estime les quantités à partir de la description et des photos ; si une dimension manque, fais une hypothèse raisonnable et note-la.
 Maximum 25 lignes, regroupées par lot (ex. Préparation, Démolition, Plomberie, Électricité, Carrelage, Peinture, Menuiserie, Accessoires).
-Réponds UNIQUEMENT avec ce JSON, sans phrase avant ou après, sans backticks. Les nombres sont des nombres, jamais du texte :
-{"titre":"","lignes":[{"lot":"","designation":"","unite":"m²","qte":0,"mo":{"eco":0,"std":0,"prem":0},"fo":{"eco":0,"std":0,"prem":0},"gamme":{"eco":"","std":"","prem":""}}],"hypotheses":[""],"a_verifier":[""]}`;
+Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont des nombres.`;
   const img=p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}});
   const content=[...(dqPhotos.length?[{type:'text',text:'Photos de l\'existant :'}]:[]),...dqPhotos.map(img),...(dqInsp.length?[{type:'text',text:'Exemple(s) de rendu souhaité :'}]:[]),...dqInsp.map(img),{type:'text',text:prompt}];
   try{
-    const text=await streamAI([{role:'user',content}],7000,n=>{document.getElementById('lbl-dq').textContent='Rédaction du devis… '+n+' caractères reçus';});
-    const res=parseAIJSON(text);
+    const prog=n=>{document.getElementById('lbl-dq').textContent='Rédaction du devis… '+n+' caractères reçus';};
+    let res;
+    try{res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));}
+    catch(e1){if(/coupée|Erreur serveur|clé|key|auth/i.test(e1.message))throw e1;document.getElementById('log-dq').textContent='⚠️ Réponse illisible, nouvel essai…';res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));document.getElementById('log-dq').textContent='';}
     if(!Array.isArray(res.lignes)||!res.lignes.length)throw new Error('Aucune ligne proposée — précisez la description');
     const prev=dq;
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',

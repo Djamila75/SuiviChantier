@@ -14,6 +14,8 @@ export default async (req) => {
       model: body.model || 'claude-sonnet-4-6',
       max_tokens: Math.min(body.max_tokens || 3500, 8000),
       messages: body.messages,
+      ...(body.tools ? { tools: body.tools } : {}),
+      ...(body.tool_choice ? { tool_choice: body.tool_choice } : {}),
       stream: true
     })
   });
