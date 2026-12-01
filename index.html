@@ -362,6 +362,7 @@ input[type=file]{display:none}
     <div class="fr"><div class="fg"><label>Chantier</label><select id="dq-ch" onchange="dvPickCh(this.value)"></select></div></div>
     <div class="fr"><div class="fg"><label>Client</label><input id="dq-cl" list="cl-list" placeholder="Nom du client"></div><div class="fg"><label>Adresse du chantier</label><input id="dq-ad" placeholder="Ville ou adresse"></div></div>
     <div class="fr"><div class="fg"><label>Partir d'un modèle</label><select id="dq-mod" onchange="mdApply(this.value)"></select></div></div>
+    <div id="dq-addhint" class="dq-warn" style="display:none"></div>
     <div class="fr"><div class="fg"><label>Type de travaux</label><input id="dq-tr" placeholder="Ex. rénovation salle de bain"></div></div>
     <div class="fr"><div class="fg"><label>Description</label><textarea id="dq-desc" rows="4" placeholder="Ex. Salle de bain de 6 m², remplacer la baignoire par une douche à l'italienne, refaire carrelage sol et murs, nouveau meuble vasque, WC suspendu."></textarea></div></div>
     <div class="dz" id="dz-dq" onclick="document.getElementById('fi-dq').click()">
@@ -894,7 +895,8 @@ function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dv
 function fcTab(t){document.getElementById('fc-card').style.display=t==='f'?'':'none';document.getElementById('tvg').style.display=t==='t'?'':'none';document.getElementById('ft-f').classList.toggle('on',t==='f');document.getElementById('ft-t').classList.toggle('on',t==='t');if(t==='t')tvaGlobal();}
 function dvTab(t){dvTabCur=t;document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
   document.getElementById('st-new').classList.toggle('on',t==='new');document.getElementById('st-mes').classList.toggle('on',t==='mes');if(t==='mes')dvRenderSaved();window.scrollTo(0,0);}
-function dvTabLbl(){const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
+function dvTabLbl(){const n=dq&&dq.lignes?dq.lignes.length:0,b=document.getElementById('btn-dq'),h=document.getElementById('dq-addhint');if(b)b.textContent=n?'➕ Ajouter ces travaux au devis':'🤖 Générer le devis';if(h){h.style.display=n?'block':'none';h.textContent=n?'Ce devis contient déjà '+n+(n>1?' lignes':' ligne')+'. Décrivez les travaux à AJOUTER : ils s\'ajoutent à la suite, rien n\'est écrasé. Pour repartir de zéro, utilisez « + Nouveau devis » dans Mes devis.':'';}
+  const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
 function clList(){const set=new Set();db.chantiers.forEach(c=>c.client&&set.add(c.client));(db.devis||[]).forEach(d=>d.client&&set.add(d.client));
   const el=document.getElementById('cl-list');if(el)el.innerHTML=[...set].map(x=>`<option value="${esc(x)}">`).join('');}
 function dvChOpts(sel){const el=document.getElementById('dq-ch');if(!el)return;
@@ -1674,13 +1676,17 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
     try{res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));}
     catch(e1){if(/coupée|Erreur serveur|clé|key|auth/i.test(e1.message))throw e1;document.getElementById('log-dq').textContent='⚠️ Réponse illisible, nouvel essai…';res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));document.getElementById('log-dq').textContent='';}
     if(!Array.isArray(res.lignes)||!res.lignes.length)throw new Error('Aucune ligne proposée — précisez la description');
-    const prev=dq;
+    const prev=dq,add=!!(prev&&prev.lignes&&prev.lignes.length);
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),chantierId:document.getElementById('dq-ch').value||undefined,date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
       lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme,src:l.grille===true?'grille':'ia'}))};
-    {const G=prixL();dq.lignes.forEach(l=>{const g=G.find(p=>p.produit&&na(p.designation).toLowerCase()===na(l.designation).toLowerCase());if(g){l.produit={...g.produit};l.src='grille';}});}
-    dqG='std';document.getElementById('lbl-dq').textContent='✅ Devis généré — '+dq.lignes.length+' lignes';
-    document.getElementById('dq-result').style.display='block';dvRender();
+    if(add){const nw=dq;dq={...prev,client:cl||prev.client,adresse:ad||prev.adresse,travaux:[prev.travaux,tr].filter(Boolean).join(' + '),description:[prev.description,desc].filter(Boolean).join('\n\n'),
+      hypotheses:[...new Set([...(prev.hypotheses||[]),...nw.hypotheses])],a_verifier:[...new Set([...(prev.a_verifier||[]),...nw.a_verifier])],lignes:[...prev.lignes,...nw.lignes]};
+      const ord=[...new Set(dq.lignes.map(l=>l.lot))];dq.lignes=ord.flatMap(o=>dq.lignes.filter(l=>l.lot===o));}
+    {const G=prixL();dq.lignes.forEach(l=>{if(l.produit||l.src==='fournisseur')return;const g=G.find(p=>p.produit&&na(p.designation).toLowerCase()===na(l.designation).toLowerCase());if(g){l.produit={...g.produit};l.src='grille';}});}
+    if(!add)dqG='std';document.getElementById('lbl-dq').textContent=add?'✅ '+res.lignes.length+' lignes ajoutées au devis (total : '+dq.lignes.length+')':'✅ Devis généré — '+dq.lignes.length+' lignes';
+    if(add){['tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dqPhotos=[];dqInsp=[];dvThumbs();dvInspThumbs();}
+    document.getElementById('dq-result').style.display='block';dvRender();dvTabLbl();
     setTimeout(()=>document.getElementById('dq-result').scrollIntoView({behavior:'smooth'}),100);
   }catch(e){document.getElementById('lbl-dq').textContent='Erreur';document.getElementById('log-dq').textContent='❌ '+e.message;}
   document.getElementById('sp-dq').style.display='none';btn.disabled=false;
@@ -1748,7 +1754,7 @@ function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElem
 function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-n').textContent=L.length?'('+L.length+')':'';if(!L.length){document.getElementById('dq-saved').innerHTML='<div class="empty">Aucun devis enregistré pour l\'instant.</div>';return;}
   document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div><div style="font-size:11px;margin-top:2px">${chName(d.chantierId)?'🏗️ '+esc(chName(d.chantierId)):'<span style="color:var(--mut)">Pas encore de chantier</span>'}</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
 function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();dvChOpts(d.chantierId||'');
-  document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
+  document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value='';document.getElementById('dq-desc').value='';
   document.getElementById('dq-result').style.display='block';dvRender();dvTabLbl();}
 async function dvRemove(id){if(!await uiConfirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
 
