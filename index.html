@@ -56,6 +56,11 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-hdr-l{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
 .acc-body{display:none;padding:14px 16px;border-top:1px solid var(--bdr)}
 .acc-body.open{display:block}
+.pay-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:10px}
+.pay-sum div{background:var(--s2);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--mut)}.pay-sum b{display:block;font-family:'DM Mono',monospace;font-size:14px;color:var(--txt);margin-top:2px}
+.pay-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.pay-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pay-form input,.pay-form select{flex:1 1 110px;min-width:0;font-size:13px}
+.fc-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:12px;flex-wrap:wrap}
 
 /* DEVIS TABLE */
 .dv-poste-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s2)}
@@ -147,6 +152,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
   .p-lot td{font-weight:700;background:#f0f0f0}.p-gm{font-size:9pt;color:#555}
   .p-sum{margin:12px 0 0 auto;border-collapse:collapse;min-width:45%;font-size:11pt}.p-sum td{padding:4px 6px}.p-sum .b td{font-weight:700;border-top:1.5px solid #000}
   .p-m{font-size:9.5pt;margin-top:8px}
+  .p-ded td{color:#333;font-size:10pt}
   .p-sig{margin-top:30px;display:flex;justify-content:flex-end}.p-sig div{border:1px solid #000;width:55%;height:90px;padding:8px;font-size:10pt}
 }
 .tbl-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
@@ -276,6 +282,12 @@ input[type=file]{display:none}
     <button class="btn btn-s btn-sm" onclick="dvNew()">+ Nouveau devis</button>
   </div>
 
+  <div class="card" id="fc-card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" class="card-title">🧾 Mes factures
+      <span style="display:flex;gap:5px"><button class="btn btn-g btn-sm" onclick="fcExport()">📊 Export CSV</button><button class="btn btn-g btn-sm" onclick="fcExportLignes()">📄 Export détaillé</button></span></div>
+    <div id="fc-list"></div>
+  </div>
+
   <div class="card" id="dq-saved-card" style="display:none">
     <div class="card-title">📁 Mes devis</div>
     <div id="dq-saved"></div>
@@ -344,6 +356,7 @@ input[type=file]{display:none}
         <button class="btn btn-s" onclick="dvSave()">💾 Enregistrer</button>
         <button class="btn btn-s" onclick="dvPrint()">🖨️ PDF / Imprimer</button>
         <button class="btn btn-p" id="btn-dq-ch" onclick="dvToChantier()">🏗️ Créer le chantier</button>
+        <button class="btn btn-s" onclick="fcFromDevis()">🧾 Convertir en facture</button>
       </div>
     </div>
   </div>
@@ -378,6 +391,29 @@ input[type=file]{display:none}
         <div style="display:flex;gap:7px;flex-wrap:wrap">
           <button class="btn btn-sm btn-s" onclick="openDevisEdit()">✏️ Modifier le devis</button>
           <button class="btn btn-sm btn-s" onclick="openDevisUpload()">🤖 Charger un PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENCAISSEMENTS ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-pay')">
+        <div class="acc-hdr-l">💶 Encaissements <span id="pay-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="pay-total-hdr">—</span>
+          <span id="acc-pay-chev">▾</span>
+        </div>
+      </div>
+      <div class="acc-body" id="acc-pay">
+        <div id="pay-sum" class="pay-sum"></div>
+        <div id="pay-list"></div>
+        <div class="pay-form">
+          <input type="date" id="pay-dt">
+          <input type="number" id="pay-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
+          <select id="pay-ty"><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select>
+          <select id="pay-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select>
+          <input type="text" id="pay-nt" placeholder="Note (facultatif)">
+          <button class="btn btn-p btn-sm" onclick="payAdd()">+ Ajouter</button>
         </div>
       </div>
     </div>
@@ -625,7 +661,7 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=null;
 const DEMO=new URLSearchParams(location.search).has('demo');
 const SKEY=DEMO?'ct4-demo':'ct4';
 function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){}}
-function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}}
+function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{c.paiements=c.paiements||[];});}
 function demoData(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
   const id=()=>Math.random().toString(36).slice(2,9);
@@ -664,7 +700,8 @@ function demoData(){
      T(d(-15),'Livraison carrelage','livraison','10:00',true),
      T(d(2),'Pose faïence salle de bain','mano','08:30',false),
      T(d(5),'Passage électricien — consuel','rdv','14:00',false),
-     T(d(12),'Réception des travaux avec le client','rdv','17:00',false)]},
+     T(d(12),'Réception des travaux avec le client','rdv','17:00',false)],
+    paiements:[{id:id(),date:d(-25),montant:4500,type:'acompte',mode:'Virement',note:'Acompte 30 % à la signature'},{id:id(),date:d(-8),montant:4000,type:'situation',mode:'Chèque',note:'Situation n°1'}]},
    {id:id(),name:'Ravalement façade pavillon',addr:'8 allée des Tilleuls — Chantier de démonstration',startDate:d(7),
     dvPostes:[{id:id(),emoji:'🏠',name:'Echafaudage',montant:1800,type:'mixed'},{id:id(),emoji:'🎨',name:'Enduit et peinture facade',montant:6900,type:'mixed'}],
     postes:[],mano:[],tasks:[T(d(7),'Montage échafaudage','mano','08:00',false)]}
@@ -719,7 +756,7 @@ function renderList(){
 function openNC(){document.getElementById('nc-nm').value='';document.getElementById('nc-ad').value='';document.getElementById('nc-dt').value='';oM('m-nc');}
 function createC(){
   const name=document.getElementById('nc-nm').value.trim();if(!name){notif('⚠️ Nom requis');return;}
-  db.chantiers.push({id:uid(),name,addr:document.getElementById('nc-ad').value.trim(),startDate:document.getElementById('nc-dt').value||'',dvPostes:[],postes:[],mano:[],tasks:[]});
+  db.chantiers.push({id:uid(),name,addr:document.getElementById('nc-ad').value.trim(),startDate:document.getElementById('nc-dt').value||'',dvPostes:[],postes:[],mano:[],tasks:[],paiements:[]});
   sv();cM('m-nc');renderList();notif('✅ Chantier créé');
 }
 
@@ -748,7 +785,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderPostes();renderMano();renderTotal();
+  renderDVView();renderPay();renderPostes();renderMano();renderTotal();
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1347,7 +1384,7 @@ function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value
 function openDevis(){
   if(DEMO&&!entGet().nm){try{localStorage.setItem(entKey(),JSON.stringify({nm:'Rénov Express (démo)',siret:'000 000 000 00000',ad:'1 rue de l\'Exemple, 95000 Ville',tel:'06 00 00 00 00',mail:'contact@exemple.fr',tva:'10',val:30,ass:'Assureur Démo, contrat n° 000000'}));}catch(e){}}
   cId=null;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;
-  showPg('devis');entLoad();dvRenderSaved();mdRender();
+  showPg('devis');entLoad();dvRenderSaved();fcRender();mdRender();
   if(!entGet().nm){const b=document.getElementById('acc-ent');if(!b.classList.contains('open'))toggleAcc('acc-ent');}
 }
 function dvNew(){dq=null;dqPhotos=[];dqInsp=[];dvInspThumbs();document.getElementById('dq-mod').value='';['cl','ad','tr','desc'].forEach(k=>document.getElementById('dq-'+k).value='');dvThumbs();document.getElementById('dq-result').style.display='none';document.getElementById('aip-dq').style.display='none';window.scrollTo(0,0);}
@@ -1527,7 +1564,7 @@ function dvToChantier(){
   const postes=Object.entries(lots).map(([n,m])=>({id:uid(),emoji:em(n),name:n,montant:Math.round(m*100)/100,type:onlyMO[n]?'mano':'mixed'}));
   let c=dvLinkedC();
   if(c){if(!confirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;}
-  else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
+  else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[],paiements:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
   dq.gammeChoisie=dqG;dvSave();sv();notif(dvLinkedC()&&c.postes.length+c.mano.length?'🔄 Budget du chantier mis à jour':'🏗️ Chantier prêt pour le suivi des dépenses');openC(c.id);
   const a=document.getElementById('acc-devis');if(a&&!a.classList.contains('open'))toggleAcc('acc-devis');
 }
@@ -1569,6 +1606,84 @@ function dvCopy(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;
 
 document.getElementById('fi-dq').addEventListener('change',e=>{dvAddPhotos(Array.from(e.target.files));e.target.value='';});
 setupDZ('dz-dq',f=>dvAddPhotos(f));
+
+// ═══ ENCAISSEMENTS CLIENT (acomptes, situations, solde) ═══
+const PTY={acompte:'Acompte',situation:'Situation',solde:'Solde'};
+function payStats(c){const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);const enc=(c.paiements||[]).reduce((s,p)=>s+p.montant,0);
+  const dep=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0)+c.mano.reduce((s,l)=>s+l.montant,0);return{dv,enc,dep,reste:dv-enc,treso:enc-dep};}
+function renderPay(){const c=getC();if(!c)return;c.paiements=c.paiements||[];const S=payStats(c);
+  document.getElementById('pay-total-hdr').textContent=fmt(S.enc);
+  const b=document.getElementById('pay-badge');
+  if(!S.enc){b.textContent='Rien encaissé';b.className='badge b-neu';}else if(S.dv&&S.reste<=0.005){b.textContent='Soldé';b.className='badge b-ok';}else{b.textContent=S.dv?fmt(S.reste)+' à encaisser':'—';b.className='badge b-neu';}
+  document.getElementById('pay-sum').innerHTML=`<div>Devis TTC<b>${S.dv?fmt(S.dv):'—'}</b></div><div>Encaissé<b style="color:var(--grn)">${fmt(S.enc)}</b></div><div>Reste à encaisser<b>${S.dv?fmt(S.reste):'—'}</b></div><div>Dépensé<b>${fmt(S.dep)}</b></div><div>Trésorerie du chantier<b style="color:${S.treso<0?'var(--red)':'var(--grn)'}">${fmt(S.treso)}</b></div>`;
+  const L=[...c.paiements].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  document.getElementById('pay-list').innerHTML=L.length?L.map(p=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1"><b>${PTY[p.type]||esc(p.type)}</b> · ${esc(p.mode)}${p.note?` · <span style="color:var(--mut)">${esc(p.note)}</span>`:''}</span><span class="mono" style="font-weight:600">${fmt(p.montant)}</span><button class="ib del" onclick="payDel('${p.id}')">✕</button></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucun encaissement. Saisissez ici les acomptes reçus du client.</p>`;
+  if(!document.getElementById('pay-dt').value)document.getElementById('pay-dt').value=tod();}
+function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document.getElementById('pay-mt').value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez un montant');return;}
+  c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:document.getElementById('pay-dt').value||tod(),montant:Math.round(m*100)/100,type:document.getElementById('pay-ty').value,mode:document.getElementById('pay-mo').value,note:document.getElementById('pay-nt').value.trim()});
+  document.getElementById('pay-mt').value='';document.getElementById('pay-nt').value='';sv();renderPay();notif('💶 Encaissement enregistré');}
+function payDel(id){const c=getC();if(!c||!confirm('Supprimer cet encaissement ?'))return;c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();}
+
+// ═══ FACTURES ═══
+// Une facture est une photo figée du devis au moment de la conversion : on ne la modifie plus (obligation légale).
+function fcNextNum(){const y=new Date().getFullYear();const n=(db.factures||[]).filter(f=>(f.num||'').startsWith('F'+y)).length+1;return 'F'+y+'-'+String(n).padStart(3,'0');}
+function fcFromDevis(){
+  if(!dq)return;dvSave();const e=entGet();
+  if(!e.nm||!e.siret){notif('⚠️ Remplissez d\'abord « Mon entreprise » (nom, SIRET)');return;}
+  if(!document.getElementById('dq-cl').value.trim()){notif('⚠️ Indiquez le nom du client');return;}
+  const deja=(db.factures||[]).find(f=>f.devisId===dq.id);
+  if(deja&&!confirm('Le devis '+dq.num+' a déjà été facturé ('+deja.num+'). Créer une nouvelle facture quand même ?'))return;
+  const T=dvTotals(dqG),c=dvLinkedC();
+  const acs=c?(c.paiements||[]).filter(p=>p.type!=='solde').map(p=>({date:p.date,montant:p.montant,type:p.type})):[];
+  let ded=acs.reduce((s,p)=>s+p.montant,0);
+  if(ded>T.ttc+0.005&&!confirm(`Attention : les encaissements du chantier (${fmt(ded)}) dépassent le total de ce devis (${fmt(T.ttc)}).\n\nOK = les déduire quand même · Annuler = ne rien déduire`)){acs.length=0;ded=0;}
+  const jours=parseInt(prompt('Délai de paiement (en jours) :','30'),10);if(isNaN(jours))return;
+  const pro=confirm('Le client est-il un professionnel (entreprise) ?\n\nOK = professionnel · Annuler = particulier');
+  const ech=new Date();ech.setDate(ech.getDate()+jours);
+  const f={id:uid(),num:fcNextNum(),date:tod(),echeance:ech.toISOString().slice(0,10),devisId:dq.id,devisNum:dq.num,chantierId:c?c.id:null,
+    client:dq.client,adresse:dq.adresse,titre:dq.titre,pro,ent:e,
+    lignes:dq.lignes.filter(l=>l.on).map(l=>({lot:l.lot,designation:l.designation,unite:l.unite,qte:l.qte,pu:lpu(l,dqG),total:lt(l,dqG),
+      sub:[l.fourni&&l.gamme[dqG]?l.gamme[dqG]:'',(l.fo[dqG]>0)?(l.fourni?'Fourniture et pose':'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ')})),
+    ht:T.ht,t:T.t,tva:T.tva,ttc:T.ttc,acomptes:acs,deduit:ded,net:Math.round((T.ttc-ded)*100)/100,statut:'emise'};
+  if(!confirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
+  db.factures=db.factures||[];db.factures.unshift(f);sv();fcRender();notif('🧾 Facture '+f.num+' créée');fcPrint(f.id);}
+function fcRender(){const L=db.factures||[];const card=document.getElementById('fc-card');if(!card)return;card.style.display=L.length?'block':'none';
+  document.getElementById('fc-list').innerHTML=L.map((f,i)=>`<div class="fc-row"><div style="flex:1;min-width:150px"><div style="font-weight:600">${esc(f.num)} · ${esc(f.client||'—')}</div><div style="font-size:11px;color:var(--mut)">${new Date(f.date).toLocaleDateString('fr-FR')} · devis ${esc(f.devisNum)} · échéance ${new Date(f.echeance).toLocaleDateString('fr-FR')}</div></div>
+    <span class="mono" style="font-weight:600">${fmt(f.net)}</span>
+    <span class="badge ${f.statut==='payee'?'b-ok':'b-neu'}">${f.statut==='payee'?'Payée':'À encaisser'}</span>
+    <button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">🖨️ PDF</button>
+    ${f.statut==='payee'?'':`<button class="btn btn-s btn-sm" onclick="fcPaid('${f.id}')">✅ Payée</button>`}
+    ${i===0?`<button class="dq-x" title="Seule la dernière facture peut être supprimée" onclick="fcDel('${f.id}')">✕</button>`:''}</div>`).join('');}
+function fcPaid(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;
+  const c=f.chantierId&&db.chantiers.find(x=>x.id===f.chantierId);
+  if(c&&f.net>0&&confirm(`Enregistrer le solde de ${fmt(f.net)} dans les encaissements du chantier « ${c.name} » ?`)){c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:tod(),montant:f.net,type:'solde',mode:prompt('Mode de paiement (Virement, Chèque, Espèces, Carte) :','Virement')||'Virement',note:'Facture '+f.num});}
+  f.statut='payee';f.payeeLe=tod();sv();fcRender();notif('✅ Facture '+f.num+' marquée payée');}
+function fcDel(id){const L=db.factures||[];if(L[0]?.id!==id)return;if(!confirm('Supprimer la facture '+L[0].num+' ?\n\nÀ ne faire que si elle n\'a pas été envoyée au client : la numérotation des factures doit rester continue.'))return;L.shift();sv();fcRender();}
+function fcPrint(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;const e=f.ent||{};let lot=null,rows='';
+  f.lignes.forEach(l=>{if(l.lot!==lot){lot=l.lot;rows+=`<tr class="p-lot"><td colspan="5">${esc(lot)}</td></tr>`;}
+    rows+=`<tr><td>${esc(l.designation)}${l.sub?`<div class="p-gm">${esc(l.sub)}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(l.pu)}</td><td class="r">${fmt(l.total)}</td></tr>`;});
+  const D=d=>new Date(d).toLocaleDateString('fr-FR');
+  document.getElementById('print-devis').innerHTML=`
+  <div class="p-head"><div><div class="p-ent">${esc(e.nm||'')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div></div>
+    <div class="p-box"><div class="p-ti">FACTURE N° ${esc(f.num)}</div><div>Date : ${D(f.date)}</div><div>Échéance : ${D(f.echeance)}</div><div style="font-size:9pt">Réf. devis ${esc(f.devisNum)}</div></div></div>
+  <div class="p-cl"><strong>Client :</strong> ${esc(f.client||'—')}<br><strong>Adresse du chantier :</strong> ${esc(f.adresse||'—')}<br><strong>Objet :</strong> ${esc(f.titre)}</div>
+  <table class="p-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th>Unité</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="p-sum"><tr><td>Total HT</td><td class="r">${fmt(f.ht)}</td></tr>${f.t?`<tr><td>TVA ${String(f.t).replace('.',',')} %</td><td class="r">${fmt(f.tva)}</td></tr>`:''}<tr class="b"><td>Total TTC</td><td class="r">${fmt(f.ttc)}</td></tr>
+    ${f.acomptes.map(a=>`<tr class="p-ded"><td>${a.type==='situation'?'Situation reçue':'Acompte reçu'} le ${D(a.date)}</td><td class="r">− ${fmt(a.montant)}</td></tr>`).join('')}
+    ${f.deduit?`<tr class="b"><td>Net à payer</td><td class="r">${fmt(f.net)}</td></tr>`:''}</table>
+  ${f.t?'':'<p class="p-m">TVA non applicable, art. 293 B du CGI.</p>'}
+  ${e.ass?`<p class="p-m">Assurance décennale : ${esc(e.ass)}.</p>`:''}
+  <p class="p-m">Paiement au plus tard le ${D(f.echeance)}. Pas d'escompte pour paiement anticipé.</p>
+  <p class="p-m">En cas de retard de paiement, pénalités au taux de trois fois le taux d'intérêt légal.${f.pro?' Indemnité forfaitaire pour frais de recouvrement : 40 € (art. L441-10 du Code de commerce).':''}</p>`;
+  setTimeout(()=>window.print(),100);}
+function csvDl(rows,name){const csv='﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const n2=v=>(v||0).toFixed(2).replace('.',',');
+function fcExport(){const L=db.factures||[];if(!L.length)return;
+  csvDl([['Numéro','Date','Échéance','Client','Adresse','Objet','Devis','Total HT','Taux TVA','TVA','Total TTC','Acomptes déduits','Net à payer','Statut','Payée le'],
+    ...[...L].reverse().map(f=>[f.num,f.date,f.echeance,f.client,f.adresse,f.titre,f.devisNum,n2(f.ht),f.t?String(f.t).replace('.',','):'0',n2(f.tva),n2(f.ttc),n2(f.deduit),n2(f.net),f.statut==='payee'?'Payée':'À encaisser',f.payeeLe||''])],'factures.csv');}
+function fcExportLignes(){const L=db.factures||[];if(!L.length)return;const r=[['Numéro facture','Date','Client','Poste','Désignation','Quantité','Unité','PU HT','Total HT','Taux TVA']];
+  [...L].reverse().forEach(f=>f.lignes.forEach(l=>r.push([f.num,f.date,f.client,l.lot,l.designation,String(l.qte).replace('.',','),l.unite,n2(l.pu),n2(l.total),f.t?String(f.t).replace('.',','):'0'])));csvDl(r,'factures-detail.csv');}
 
 renderList();
 </script>
