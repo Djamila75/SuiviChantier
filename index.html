@@ -438,6 +438,25 @@ input[type=file]{display:none}
       </div>
     </div>
 
+    <!-- DÉPENSES ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-dep')">
+        <div class="acc-hdr-l">💸 Dépenses <span id="dep-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="dep-total-hdr">—</span>
+          <span id="acc-dep-chev">▾</span>
+        </div>
+      </div>
+      <div class="acc-body" id="acc-dep">
+        <div id="dep-sum" class="pay-sum"></div>
+        <div id="dep-last"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btn-p btn-sm" onclick="depGo('mat')">🧱 + Matériaux</button>
+          <button class="btn btn-p btn-sm" onclick="depGo('mano')">👷 + Main d'œuvre</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ENCAISSEMENTS ACCORDION -->
     <div class="acc">
       <div class="acc-hdr" onclick="toggleAcc('acc-pay')">
@@ -855,7 +874,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderPay();renderPostes();renderEq();renderMano();renderTotal();
+  renderDVView();renderDep();renderPay();renderPostes();renderEq();renderMano();renderTotal();
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1693,7 +1712,7 @@ function renderPay(){const c=getC();if(!c)return;c.paiements=c.paiements||[];con
   document.getElementById('pay-total-hdr').textContent=fmt(S.enc);
   const b=document.getElementById('pay-badge');
   if(!S.enc){b.textContent='Rien encaissé';b.className='badge b-neu';}else if(S.dv&&S.reste<=0.005){b.textContent='Soldé';b.className='badge b-ok';}else{b.textContent=S.dv?fmt(S.reste)+' à encaisser':'—';b.className='badge b-neu';}
-  document.getElementById('pay-sum').innerHTML=`<div>Devis TTC<b>${S.dv?fmt(S.dv):'—'}</b></div><div>Encaissé<b style="color:var(--grn)">${fmt(S.enc)}</b></div><div>Reste à encaisser<b>${S.dv?fmt(S.reste):'—'}</b></div><div>Dépensé<b>${fmt(S.dep)}</b></div><div>Trésorerie du chantier<b style="color:${S.treso<0?'var(--red)':'var(--grn)'}">${fmt(S.treso)}</b></div>`;
+  document.getElementById('pay-sum').innerHTML=`<div>Devis TTC<b>${S.dv?fmt(S.dv):'—'}</b></div><div>Encaissé<b style="color:var(--grn)">${fmt(S.enc)}</b></div><div>Reste à encaisser<b>${S.dv?fmt(S.reste):'—'}</b></div><div>Trésorerie du chantier<b style="color:${S.treso<0?'var(--red)':'var(--grn)'}">${fmt(S.treso)}</b></div>`;
   const L=[...c.paiements].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   document.getElementById('pay-list').innerHTML=L.length?L.map(p=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1"><b>${PTY[p.type]||esc(p.type)}</b> · ${esc(p.mode)}${p.note?` · <span style="color:var(--mut)">${esc(p.note)}</span>`:''}</span><span class="mono" style="font-weight:600">${fmt(p.montant)}</span><button class="ib del" onclick="payDel('${p.id}')">✕</button></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucun encaissement. Saisissez ici les acomptes reçus du client.</p>`;
   if(!document.getElementById('pay-dt').value)document.getElementById('pay-dt').value=tod();}
@@ -1701,6 +1720,17 @@ function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document
   c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:document.getElementById('pay-dt').value||tod(),montant:Math.round(m*100)/100,type:document.getElementById('pay-ty').value,mode:document.getElementById('pay-mo').value,note:document.getElementById('pay-nt').value.trim()});
   document.getElementById('pay-mt').value='';document.getElementById('pay-nt').value='';sv();renderPay();notif('💶 Encaissement enregistré');}
 async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet encaissement ?'))return;c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();}
+
+// ═══ DÉPENSES (vue d'ensemble) ═══
+function renderDep(){const c=getC();if(!c)return;
+  const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
+  const tot=mat+eq+st,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
+  document.getElementById('dep-total-hdr').textContent=fmt(tot);
+  const b=document.getElementById('dep-badge');if(!dv){b.textContent=tot?'Pas de devis':'Aucune dépense';b.className='badge b-neu';}else{const pc=Math.round(tot/dv*100);b.textContent=pc+' % du devis';b.className='badge '+(tot>dv?'b-over':'b-ok');}
+  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Équipe (journées)<b>${fmt(eq)}</b></div><div>Prestataires<b>${fmt(st)}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;
+  const L=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,cat:'🧱 '+p.name}))),...c.mano.map(l=>({...l,cat:l.ouvrierId?'👷 Équipe':'👷 Main d\'œuvre'}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  document.getElementById('dep-last').innerHTML=L.length?`<div style="font-size:11px;color:var(--mut);margin-bottom:2px">Dernières dépenses</div>`+L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1">${esc(l.desc)} <span style="color:var(--mut)">· ${esc(l.cat)}</span></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucune dépense. Ajoutez vos tickets de matériaux et la main d'œuvre.</p>`;}
+function depGo(t){swTab(t);const el=document.querySelector('.tabs');if(el)el.scrollIntoView({behavior:'smooth'});}
 
 // ═══ FACTURES ═══
 // Une facture est une photo figée du devis au moment de la conversion : on ne la modifie plus (obligation légale).
