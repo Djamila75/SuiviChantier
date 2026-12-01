@@ -581,9 +581,10 @@ input[type=file]{display:none}
 </div></div>
 
 <div class="mbg" id="m-cf" style="z-index:600"><div class="modal">
-  <div class="modal-title" id="cf-t"></div>
+  <div class="modal-title" id="cf-t" style="white-space:pre-line;font-size:17px;line-height:1.4"></div>
   <p id="cf-m" style="color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.5"></p>
-  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-cf')">Annuler</button><button class="btn btn-d" id="cf-ok" onclick="okGo()">Confirmer</button></div>
+  <form onsubmit="event.preventDefault();cfEnd(true)"><input id="cf-in" type="text" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bdr);border-radius:8px;font-size:15px;margin-bottom:14px">
+  <div class="modal-actions"><button type="button" class="btn btn-s" id="cf-no" onclick="cfEnd(false)">Annuler</button><button type="submit" class="btn btn-d" id="cf-ok">Confirmer</button></div></form>
 </div></div>
 
 <div class="mbg" id="m-ec"><div class="modal">
@@ -761,7 +762,7 @@ function demoData(){
     postes:[],mano:[],tasks:[T(d(7),'Montage échafaudage','mano','08:00',false)]}
   ]};
 }
-function resetDemo(){if(!confirm('Remettre la démo à zéro ?'))return;localStorage.removeItem(SKEY);db={chantiers:[]};ld();goHome();notif('🔄 Démo réinitialisée');}
+async function resetDemo(){if(!await uiConfirm('Remettre la démo à zéro ?'))return;localStorage.removeItem(SKEY);db={chantiers:[]};ld();goHome();notif('🔄 Démo réinitialisée');}
 if(DEMO)ld();
 function demoBanner(){const b=document.createElement('div');b.style.cssText='background:#c8602a;color:#fff;font-size:12px;padding:8px 12px;text-align:center;line-height:1.5';b.innerHTML='Mode démonstration — données fictives. Modifiez librement. <button onclick="resetDemo()" style="margin-left:6px;background:#fff;color:#c8602a;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">Réinitialiser</button>';document.body.prepend(b);}
 if(DEMO){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBanner);else demoBanner();}
@@ -820,10 +821,19 @@ function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec
 function delC(id){id=id||cId;const c=db.chantiers.find(x=>x.id===id);if(!c)return;
   askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Cette action est définitive.','🗑️ Supprimer',()=>{
     db.chantiers=db.chantiers.filter(x=>x.id!==id);(db.devis||[]).forEach(d=>{if(d.chantierId===id)delete d.chantierId;});sv();cM('m-ec');goHome();notif('🗑️ Chantier supprimé');});}
-// Confirmation dans l'appli (certains navigateurs intégrés bloquent les fenêtres confirm() sans rien afficher)
-let okFn=null;
-function askOK(t,m,lbl,fn){okFn=fn;document.getElementById('cf-t').textContent=t;document.getElementById('cf-m').textContent=m||'';document.getElementById('cf-ok').textContent=lbl||'Confirmer';oM('m-cf');}
-function okGo(){cM('m-cf');const f=okFn;okFn=null;f&&f();}
+// Fenêtres de confirmation et de saisie intégrées à l'appli : certains navigateurs (ex. navigateur intégré d'une appli) bloquent celles du navigateur sans rien afficher
+let cfRes=null;
+function uiDialog(t,m,o){return new Promise(res=>{if(cfRes)cfRes(o.input?null:false);cfRes=res;
+  document.getElementById('cf-t').textContent=t;document.getElementById('cf-m').textContent=m||'';document.getElementById('cf-m').style.display=m?'':'none';
+  document.getElementById('cf-ok').textContent=o.ok||'OK';document.getElementById('cf-no').textContent=o.cancel||'Annuler';
+  document.getElementById('cf-ok').className='btn '+(o.danger?'btn-d':'btn-p');
+  const inp=document.getElementById('cf-in');inp.style.display=o.input?'':'none';inp.value=o.def??'';
+  oM('m-cf');setTimeout(()=>(o.input?inp:document.getElementById('cf-ok')).focus(),50);});}
+function cfEnd(ok){cM('m-cf');const r=cfRes;cfRes=null;if(!r)return;const inp=document.getElementById('cf-in');r(inp.style.display==='none'?ok:(ok?inp.value:null));}
+// Remplacent confirm() et prompt() : renvoient une promesse (à utiliser avec await)
+function uiConfirm(t,o={}){const del=/supprim|retirer|remplacer|déconnecter/i.test(t);return uiDialog(t,'',{ok:o.ok||(del?'Oui':'Confirmer'),cancel:o.cancel,danger:del&&!o.ok});}
+function uiPrompt(t,def){return uiDialog(t,'',{input:true,def,ok:'Valider'});}
+function askOK(t,m,lbl,fn){uiDialog(t,m,{ok:lbl||'Confirmer',danger:true}).then(ok=>{if(ok)fn();});}
 
 // ═══ DETAIL ═══
 function renderDetail(){
@@ -1035,7 +1045,7 @@ function saveAP(){
   sv();cM('m-ap');renderPostes();renderTotal();notif('✅ Poste créé');
 }
 
-function delP(pid){if(!confirm('Supprimer ce poste ?'))return;const c=getC();c.postes=c.postes.filter(p=>p.id!==pid);sv();renderDetail();notif('🗑️ Poste supprimé');}
+async function delP(pid){if(!await uiConfirm('Supprimer ce poste ?'))return;const c=getC();c.postes=c.postes.filter(p=>p.id!==pid);sv();renderDetail();notif('🗑️ Poste supprimé');}
 
 // ═══ MANO ═══
 function renderMano(){
@@ -1083,8 +1093,8 @@ function saveEL(){
   l.note=document.getElementById('el-note').value.trim();
   sv();cM('m-el');renderDetail();notif('✅ Modifié');
 }
-function delL(type,pid,lid){
-  if(!confirm('Supprimer ?'))return;const c=getC();
+async function delL(type,pid,lid){
+  if(!await uiConfirm('Supprimer ?'))return;const c=getC();
   if(type==='mat'){const p=c.postes.find(x=>x.id===pid);if(p)p.lignes=p.lignes.filter(l=>l.id!==lid);}
   else c.mano=c.mano.filter(l=>l.id!==lid);
   sv();renderDetail();notif('🗑️ Supprimé');
@@ -1383,7 +1393,7 @@ function saveET(){
   t.time=document.getElementById('et-hr').value;t.cat=document.getElementById('et-cat').value;t.note=document.getElementById('et-note').value.trim();
   sv();cM('m-et');renderCal();renderAllTasks();notif('✅ Tâche modifiée');
 }
-function delT(tid){if(!confirm('Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
+async function delT(tid){if(!await uiConfirm('Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
 function togT(tid){const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;sv();renderCal();renderAllTasks();}
 
 // ═══ EXPORT CSV ═══
@@ -1584,14 +1594,14 @@ function dvRender(){
 }
 function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='mo'||k==='fo'){l[k][dqG]=toNum(v);if(l.src==='ia')l.src='';}else l[k]=v;dvRender();}
 function dvAllF(on){dq.lignes.forEach(l=>l.fourni=on);dvRender();notif(on?'🧰 Fournitures incluses':'👷 Main d\'œuvre seule — fournitures à la charge du client');}
-function dvDel(i){if(!confirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
-function dvAddLine(i){
-  if(i===undefined){const lot=prompt('Nom du nouveau poste (ex. Électricité) :','Divers');if(!lot)return;dq.lignes.push(normL({lot:lot.trim(),designation:'',unite:'u',qte:1,mo:{},fo:{}}));dqFocus=dq.lignes.length-1;}
+async function dvDel(i){if(!await uiConfirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
+async function dvAddLine(i){
+  if(i===undefined){const lot=await uiPrompt('Nom du nouveau poste (ex. Électricité) :','Divers');if(!lot)return;dq.lignes.push(normL({lot:lot.trim(),designation:'',unite:'u',qte:1,mo:{},fo:{}}));dqFocus=dq.lignes.length-1;}
   else{dq.lignes.splice(i+1,0,normL({lot:dq.lignes[i].lot,designation:'',unite:'u',qte:1,mo:{},fo:{}}));dqFocus=i+1;}
   dvRender();
   if(dqFocus!=null){const el=document.querySelectorAll('#dq-lignes .dq-des')[dqFocus];dqFocus=null;if(el){el.scrollIntoView({block:'center'});el.focus();}}
 }
-function dvRenLot(i){const old=dq.lignes[i].lot;const n=prompt('Nouveau nom du poste :',old);if(!n||!n.trim())return;dq.lignes.forEach(l=>{if(l.lot===old)l.lot=n.trim();});dvRender();}
+async function dvRenLot(i){const old=dq.lignes[i].lot;const n=await uiPrompt('Nouveau nom du poste :',old);if(!n||!n.trim())return;dq.lignes.forEach(l=>{if(l.lot===old)l.lot=n.trim();});dvRender();}
 function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
 function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
@@ -1601,7 +1611,7 @@ function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-saved-
 function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();
   document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value=d.travaux||'';document.getElementById('dq-desc').value=d.description||'';
   document.getElementById('dq-result').style.display='block';dvRender();document.getElementById('dq-result').scrollIntoView({behavior:'smooth'});}
-function dvRemove(id){if(!confirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
+async function dvRemove(id){if(!await uiConfirm('Supprimer ce devis ?'))return;db.devis=(db.devis||[]).filter(d=>d.id!==id);sv();dvRenderSaved();}
 
 function dvPrint(){
   if(!dq)return;const e=entGet(),T=dvTotals(dqG);dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();
@@ -1624,14 +1634,14 @@ function dvPrint(){
   setTimeout(()=>window.print(),100);
 }
 
-function dvToChantier(){
+async function dvToChantier(){
   if(!dq)return;dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();
   const t=tvaRate(),lots={},onlyMO={};
   dq.lignes.filter(l=>l.on).forEach(l=>{lots[l.lot]=(lots[l.lot]||0)+lt(l,dqG)*(1+t/100);if(!(l.fourni&&l.fo[dqG]>0))onlyMO[l.lot]=onlyMO[l.lot]!==false;else onlyMO[l.lot]=false;});
   const em=n=>{n=na(n).toLowerCase();return /plomb|sanit/.test(n)?'🚿':/elec/.test(n)?'⚡':/carrel|faience|sol/.test(n)?'🧱':/peint/.test(n)?'🎨':/menuis|porte|fenetre/.test(n)?'🚪':/demol|depose/.test(n)?'🔨':/isol|platr|cloison/.test(n)?'🏠':/prepa|protect|nettoy/.test(n)?'🧹':/access/.test(n)?'🪞':'🔧';};
   const postes=Object.entries(lots).map(([n,m])=>({id:uid(),emoji:em(n),name:n,montant:Math.round(m*100)/100,type:onlyMO[n]?'mano':'mixed'}));
   let c=dvLinkedC();
-  if(c){if(!confirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;}
+  if(c){if(!await uiConfirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;}
   else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[],paiements:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
   dq.gammeChoisie=dqG;dvSave();sv();notif(dvLinkedC()&&c.postes.length+c.mano.length?'🔄 Budget du chantier mis à jour':'🏗️ Chantier prêt pour le suivi des dépenses');openC(c.id);
   const a=document.getElementById('acc-devis');if(a&&!a.classList.contains('open'))toggleAcc('acc-devis');
@@ -1654,15 +1664,15 @@ const MODELES=[
  {id:'m-fraich',nom:'Rafraîchissement appartement',tr:'Rafraîchissement avant location',desc:'Appartement de [45] m², [2] pièces. Peinture de toutes les pièces (murs et plafonds), remplacement des prises et interrupteurs, joints silicone salle de bain et cuisine, nettoyage de fin de chantier.'}];
 function mdUser(){return db.modeles||[];}
 function mdRender(){const sel=document.getElementById('dq-mod');sel.innerHTML='<option value="">— Choisir un modèle —</option><optgroup label="Modèles fournis">'+MODELES.map(m=>`<option value="${m.id}">${esc(m.nom)}</option>`).join('')+'</optgroup>'+(mdUser().length?'<optgroup label="Mes modèles">'+mdUser().map(m=>`<option value="${m.id}">⭐ ${esc(m.nom)}</option>`).join('')+'</optgroup>':'')+(mdUser().length?'<option value="__del">🗑️ Supprimer un de mes modèles…</option>':'');}
-function mdApply(id){
-  if(id==='__del'){const L=mdUser();const n=prompt('Numéro du modèle à supprimer :\n'+L.map((m,i)=>(i+1)+'. '+m.nom).join('\n'));const i=parseInt(n)-1;if(L[i]&&confirm('Supprimer « '+L[i].nom+' » ?')){L.splice(i,1);db.modeles=L;sv();notif('🗑️ Modèle supprimé');}mdRender();return;}
+async function mdApply(id){
+  if(id==='__del'){const L=mdUser();const n=await uiPrompt('Numéro du modèle à supprimer :\n'+L.map((m,i)=>(i+1)+'. '+m.nom).join('\n'));const i=parseInt(n)-1;if(L[i]&&await uiConfirm('Supprimer « '+L[i].nom+' » ?')){L.splice(i,1);db.modeles=L;sv();notif('🗑️ Modèle supprimé');}mdRender();return;}
   const m=[...MODELES,...mdUser()].find(x=>x.id===id);if(!m)return;
-  const d=document.getElementById('dq-desc');if(d.value.trim()&&!confirm('Remplacer la description actuelle par ce modèle ?')){document.getElementById('dq-mod').value='';return;}
+  const d=document.getElementById('dq-desc');if(d.value.trim()&&!await uiConfirm('Remplacer la description actuelle par ce modèle ?')){document.getElementById('dq-mod').value='';return;}
   document.getElementById('dq-tr').value=m.tr||'';d.value=m.desc||'';d.focus();
   if(/\[/.test(m.desc))notif('✏️ Remplacez les valeurs entre [crochets]');
 }
-function mdSave(){const desc=document.getElementById('dq-desc').value.trim();if(!desc){notif('⚠️ Écrivez d\'abord une description');return;}
-  const nom=prompt('Nom du modèle :',document.getElementById('dq-tr').value.trim()||'Mon modèle');if(!nom)return;
+async function mdSave(){const desc=document.getElementById('dq-desc').value.trim();if(!desc){notif('⚠️ Écrivez d\'abord une description');return;}
+  const nom=await uiPrompt('Nom du modèle :',document.getElementById('dq-tr').value.trim()||'Mon modèle');if(!nom)return;
   db.modeles=mdUser();db.modeles.push({id:'u-'+uid(),nom:nom.trim(),tr:document.getElementById('dq-tr').value.trim(),desc});sv();mdRender();notif('⭐ Modèle enregistré');}
 
 // ═══ COPIER UN DEVIS ═══
@@ -1690,30 +1700,30 @@ function renderPay(){const c=getC();if(!c)return;c.paiements=c.paiements||[];con
 function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document.getElementById('pay-mt').value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez un montant');return;}
   c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:document.getElementById('pay-dt').value||tod(),montant:Math.round(m*100)/100,type:document.getElementById('pay-ty').value,mode:document.getElementById('pay-mo').value,note:document.getElementById('pay-nt').value.trim()});
   document.getElementById('pay-mt').value='';document.getElementById('pay-nt').value='';sv();renderPay();notif('💶 Encaissement enregistré');}
-function payDel(id){const c=getC();if(!c||!confirm('Supprimer cet encaissement ?'))return;c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();}
+async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet encaissement ?'))return;c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();}
 
 // ═══ FACTURES ═══
 // Une facture est une photo figée du devis au moment de la conversion : on ne la modifie plus (obligation légale).
 function fcNextNum(){const y=new Date().getFullYear();const n=(db.factures||[]).filter(f=>(f.num||'').startsWith('F'+y)).length+1;return 'F'+y+'-'+String(n).padStart(3,'0');}
-function fcFromDevis(){
+async function fcFromDevis(){
   if(!dq)return;dvSave();const e=entGet();
   if(!e.nm||!e.siret){notif('⚠️ Remplissez d\'abord « Mon entreprise » (nom, SIRET)');return;}
   if(!document.getElementById('dq-cl').value.trim()){notif('⚠️ Indiquez le nom du client');return;}
   const deja=(db.factures||[]).find(f=>f.devisId===dq.id);
-  if(deja&&!confirm('Le devis '+dq.num+' a déjà été facturé ('+deja.num+'). Créer une nouvelle facture quand même ?'))return;
+  if(deja&&!await uiConfirm('Le devis '+dq.num+' a déjà été facturé ('+deja.num+'). Créer une nouvelle facture quand même ?'))return;
   const T=dvTotals(dqG),c=dvLinkedC();
   const acs=c?(c.paiements||[]).filter(p=>p.type!=='solde').map(p=>({date:p.date,montant:p.montant,type:p.type})):[];
   let ded=acs.reduce((s,p)=>s+p.montant,0);
-  if(ded>T.ttc+0.005&&!confirm(`Attention : les encaissements du chantier (${fmt(ded)}) dépassent le total de ce devis (${fmt(T.ttc)}).\n\nOK = les déduire quand même · Annuler = ne rien déduire`)){acs.length=0;ded=0;}
-  const jours=parseInt(prompt('Délai de paiement (en jours) :','30'),10);if(isNaN(jours))return;
-  const pro=confirm('Le client est-il un professionnel (entreprise) ?\n\nOK = professionnel · Annuler = particulier');
+  if(ded>T.ttc+0.005&&!(await uiConfirm(`Attention : les encaissements du chantier (${fmt(ded)}) dépassent le total de ce devis (${fmt(T.ttc)}).`,{ok:'Les déduire quand même',cancel:'Ne rien déduire'}))){acs.length=0;ded=0;}
+  const jours=parseInt(await uiPrompt('Délai de paiement (en jours) :','30'),10);if(isNaN(jours))return;
+  const pro=await uiConfirm('Le client est-il un professionnel (entreprise) ?',{ok:'Professionnel',cancel:'Particulier'});
   const ech=new Date();ech.setDate(ech.getDate()+jours);
   const f={id:uid(),num:fcNextNum(),date:tod(),echeance:ech.toISOString().slice(0,10),devisId:dq.id,devisNum:dq.num,chantierId:c?c.id:null,
     client:dq.client,adresse:dq.adresse,titre:dq.titre,pro,ent:e,
     lignes:dq.lignes.filter(l=>l.on).map(l=>({lot:l.lot,designation:l.designation,unite:l.unite,qte:l.qte,pu:lpu(l,dqG),total:lt(l,dqG),
       sub:[l.fourni&&l.produit?prodTxt(l):l.fourni&&l.gamme[dqG]?l.gamme[dqG]:'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ')})),
     ht:T.ht,t:T.t,tva:T.tva,ttc:T.ttc,acomptes:acs,deduit:ded,net:Math.round((T.ttc-ded)*100)/100,statut:'emise'};
-  if(!confirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
+  if(!await uiConfirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
   db.factures=db.factures||[];db.factures.unshift(f);sv();fcRender();notif('🧾 Facture '+f.num+' créée');fcPrint(f.id);}
 function fcRender(){const L=db.factures||[];const card=document.getElementById('fc-card');if(!card)return;card.style.display=L.length?'block':'none';
   document.getElementById('fc-list').innerHTML=L.map((f,i)=>`<div class="fc-row"><div style="flex:1;min-width:150px"><div style="font-weight:600">${esc(f.num)} · ${esc(f.client||'—')}</div><div style="font-size:11px;color:var(--mut)">${new Date(f.date).toLocaleDateString('fr-FR')} · devis ${esc(f.devisNum)} · échéance ${new Date(f.echeance).toLocaleDateString('fr-FR')}</div></div>
@@ -1722,11 +1732,11 @@ function fcRender(){const L=db.factures||[];const card=document.getElementById('
     <button class="btn btn-s btn-sm" onclick="fcPrint('${f.id}')">🖨️ PDF</button>
     ${f.statut==='payee'?'':`<button class="btn btn-s btn-sm" onclick="fcPaid('${f.id}')">✅ Payée</button>`}
     ${i===0?`<button class="dq-x" title="Seule la dernière facture peut être supprimée" onclick="fcDel('${f.id}')">✕</button>`:''}</div>`).join('');}
-function fcPaid(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;
+async function fcPaid(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;
   const c=f.chantierId&&db.chantiers.find(x=>x.id===f.chantierId);
-  if(c&&f.net>0&&confirm(`Enregistrer le solde de ${fmt(f.net)} dans les encaissements du chantier « ${c.name} » ?`)){c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:tod(),montant:f.net,type:'solde',mode:prompt('Mode de paiement (Virement, Chèque, Espèces, Carte) :','Virement')||'Virement',note:'Facture '+f.num});}
+  if(c&&f.net>0&&await uiConfirm(`Enregistrer le solde de ${fmt(f.net)} dans les encaissements du chantier « ${c.name} » ?`)){c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:tod(),montant:f.net,type:'solde',mode:await uiPrompt('Mode de paiement (Virement, Chèque, Espèces, Carte) :','Virement')||'Virement',note:'Facture '+f.num});}
   f.statut='payee';f.payeeLe=tod();sv();fcRender();notif('✅ Facture '+f.num+' marquée payée');}
-function fcDel(id){const L=db.factures||[];if(L[0]?.id!==id)return;if(!confirm('Supprimer la facture '+L[0].num+' ?\n\nÀ ne faire que si elle n\'a pas été envoyée au client : la numérotation des factures doit rester continue.'))return;L.shift();sv();fcRender();}
+async function fcDel(id){const L=db.factures||[];if(L[0]?.id!==id)return;if(!await uiConfirm('Supprimer la facture '+L[0].num+' ?\n\nÀ ne faire que si elle n\'a pas été envoyée au client : la numérotation des factures doit rester continue.'))return;L.shift();sv();fcRender();}
 function fcPrint(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;const e=f.ent||{};let lot=null,rows='';
   f.lignes.forEach(l=>{if(l.lot!==lot){lot=l.lot;rows+=`<tr class="p-lot"><td colspan="5">${esc(lot)}</td></tr>`;}
     rows+=`<tr><td>${esc(l.designation)}${l.sub?`<div class="p-gm">${esc(l.sub)}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(l.pu)}</td><td class="r">${fmt(l.total)}</td></tr>`;});
@@ -1805,7 +1815,7 @@ async function authEnter(fresh){
     const r=await cloudPull(false);
     if(r===null){ // compte neuf : rien dans le cloud
       const old=(()=>{try{return JSON.parse(localStorage.getItem('ct4'));}catch(e){return null;}})();
-      if(fresh&&!db.chantiers.length&&old&&old.chantiers&&old.chantiers.length&&confirm('Des chantiers sont déjà enregistrés sur cet appareil ('+old.chantiers.length+').\nLes importer dans votre compte ?')){
+      if(fresh&&!db.chantiers.length&&old&&old.chantiers&&old.chantiers.length&&await uiConfirm('Des chantiers sont déjà enregistrés sur cet appareil ('+old.chantiers.length+').\nLes importer dans votre compte ?')){
         db=old;db.chantiers.forEach(c=>{c.paiements=c.paiements||[];});const oe=localStorage.getItem('ct4-ent');if(oe)localStorage.setItem(entKey(),oe);sv();}
       await cloudPush();
     }else if(r){renderList();}
@@ -1837,9 +1847,9 @@ async function authGo(){const em=document.getElementById('au-em').value.trim(),p
       if(!r.ok)throw new Error(authMsg(await r.json().catch(()=>({}))));authShow('login');document.getElementById('au-msg').textContent='✅ Mot de passe changé, connectez-vous.';}
   }catch(e){msg.textContent='❌ '+e.message;}
   btn.disabled=false;}
-async function authOut(){if(!confirm('Se déconnecter ?\n\nVos données restent dans votre compte.'))return;
+async function authOut(){if(!await uiConfirm('Se déconnecter ?\n\nVos données restent dans votre compte.'))return;
   clearTimeout(pushT);if(localStorage.getItem(SKEY+'-dirty'))await cloudPush();
-  if(localStorage.getItem(SKEY+'-dirty')&&!confirm('⚠️ Les dernières modifications n\'ont pas pu être envoyées (pas de connexion).\nSe déconnecter quand même ?'))return;
+  if(localStorage.getItem(SKEY+'-dirty')&&!await uiConfirm('⚠️ Les dernières modifications n\'ont pas pu être envoyées (pas de connexion).\nSe déconnecter quand même ?'))return;
   try{await sbAuth('logout',{},SESS.access_token);}catch(e){}
   [SKEY,SKEY+'-ent',SKEY+'-at',SKEY+'-dirty'].forEach(k=>localStorage.removeItem(k));sessSet(null);location.reload();}
 
@@ -1889,15 +1899,15 @@ function eqSave(id){const c=getC();const nom=document.getElementById('eqf-nom').
   if(id){const o=c.ouvriers.find(x=>x.id===id);Object.assign(o,v);c.mano.filter(l=>l.ouvrierId===id).forEach(l=>{l.desc=o.nom+' — '+o.role;l.source=o.nom;});}
   else c.ouvriers.push({id:uid(),...v});
   eqEdit=null;sv();renderDetail();notif('👷 '+nom+' enregistré');}
-function eqJour(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);if(!o)return;
+async function eqJour(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);if(!o)return;
   const m=parseFloat(String(document.getElementById('eqm-'+id).value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez le montant de la journée');return;}
   const date=document.getElementById('eqd-'+id).value||tod();
-  if(c.mano.some(l=>l.ouvrierId===id&&l.date===date)&&!confirm(o.nom+' a déjà une journée le '+new Date(date).toLocaleDateString('fr-FR')+'. Ajouter quand même ?'))return;
+  if(c.mano.some(l=>l.ouvrierId===id&&l.date===date)&&!await uiConfirm(o.nom+' a déjà une journée le '+new Date(date).toLocaleDateString('fr-FR')+'. Ajouter quand même ?'))return;
   c.mano.push({id:uid(),desc:o.nom+' — '+o.role,montant:Math.round(m*100)/100,date,type:'mano',source:o.nom,note:document.getElementById('eqn-'+id).value.trim(),ouvrierId:id});
   sv();renderDetail();notif('✅ Journée de '+o.nom+' : '+fmt(m));}
-function eqDelJ(lid){const c=getC();if(!confirm('Supprimer cette journée ?'))return;c.mano=c.mano.filter(l=>l.id!==lid);sv();renderDetail();}
-function eqDel(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);const n=c.mano.filter(l=>l.ouvrierId===id).length;
-  if(!confirm('Retirer '+o.nom+' de l\'équipe ?'+(n?'\n\nSes '+n+' journée(s) déjà saisie(s) restent dans les dépenses de main d\'œuvre.':'')))return;
+async function eqDelJ(lid){const c=getC();if(!await uiConfirm('Supprimer cette journée ?'))return;c.mano=c.mano.filter(l=>l.id!==lid);sv();renderDetail();}
+async function eqDel(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);const n=c.mano.filter(l=>l.ouvrierId===id).length;
+  if(!await uiConfirm('Retirer '+o.nom+' de l\'équipe ?'+(n?'\n\nSes '+n+' journée(s) déjà saisie(s) restent dans les dépenses de main d\'œuvre.':'')))return;
   c.mano.filter(l=>l.ouvrierId===id).forEach(l=>delete l.ouvrierId);c.ouvriers=c.ouvriers.filter(x=>x.id!==id);eqOpen=null;sv();renderDetail();}
 
 // ═══ GRILLE DE PRIX ═══
@@ -1963,16 +1973,16 @@ function prixRender(){const el=document.getElementById('px-body');if(!el)return;
         <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div></div>`).join('')+`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`:''}`;}).join('')}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-s btn-sm" onclick="prixAdd()">+ Nouvelle catégorie</button><button class="btn btn-s btn-sm" onclick="prixReset()">🔄 Revenir aux prix de départ</button></div>`;}
 function prixSet(id,k,g,v){const p=prixL().find(x=>x.id===id);if(!p)return;if(g)p[k][g]=toNum(v);else p[k]=String(v).trim();sv();}
-function prixDel(id){if(!confirm('Supprimer cette prestation de la grille ?'))return;db.prix=prixL().filter(p=>p.id!==id);sv();prixRender();}
-function prixAdd(lot){if(!lot){lot=prompt('Nom de la catégorie (ex. Couverture) :');if(!lot)return;lot=lot.trim();}
-  const d=prompt('Nom de la prestation :');if(!d)return;const u=prompt('Unité (m², ml, u, forfait, jour…) :','u')||'u';
+async function prixDel(id){if(!await uiConfirm('Supprimer cette prestation de la grille ?'))return;db.prix=prixL().filter(p=>p.id!==id);sv();prixRender();}
+async function prixAdd(lot){if(!lot){lot=await uiPrompt('Nom de la catégorie (ex. Couverture) :');if(!lot)return;lot=lot.trim();}
+  const d=await uiPrompt('Nom de la prestation :');if(!d)return;const u=await uiPrompt('Unité (m², ml, u, forfait, jour…) :','u')||'u';
   prixL().push({id:uid(),...P(lot,d.trim(),u.trim(),[0,0,0],[0,0,0])});prixOpenLot=lot;prixQ='';sv();prixRender();notif('✏️ Saisissez maintenant les prix');}
-function prixReset(){if(!confirm('Remplacer toute votre grille par les prix de départ ?\nVos modifications seront perdues.'))return;delete db.prix;prixL();sv();prixRender();}
+async function prixReset(){if(!await uiConfirm('Remplacer toute votre grille par les prix de départ ?\nVos modifications seront perdues.'))return;delete db.prix;prixL();sv();prixRender();}
 // Depuis une ligne de devis : enregistrer ses prix dans la grille (remplace la prestation du même nom)
-function prixFromLine(i){const l=dq.lignes[i];if(!l.designation.trim()){notif('⚠️ Donnez d\'abord un nom à la ligne');return;}const k=1/prixCoef();
+async function prixFromLine(i){const l=dq.lignes[i];if(!l.designation.trim()){notif('⚠️ Donnez d\'abord un nom à la ligne');return;}const k=1/prixCoef();
   const v={lot:l.lot,designation:l.designation.trim(),unite:l.unite,mo:{},fo:{}};['eco','std','prem'].forEach(g=>{v.mo[g]=Math.round(l.mo[g]*k*100)/100;v.fo[g]=Math.round(l.fo[g]*k*100)/100;});
   const L=prixL(),ex=L.find(p=>na(p.designation).toLowerCase()===na(v.designation).toLowerCase());
-  if(ex){if(!confirm('« '+ex.designation+' » existe déjà dans votre grille. Remplacer ses prix ?'))return;Object.assign(ex,v);}else L.push({id:uid(),...v});
+  if(ex){if(!await uiConfirm('« '+ex.designation+' » existe déjà dans votre grille. Remplacer ses prix ?'))return;Object.assign(ex,v);}else L.push({id:uid(),...v});
   l.src='grille';sv();dvRender();prixRender();notif('📗 Ajouté à votre grille de prix');}
 function prixPrompt(){const k=prixCoef(),r=v=>Math.round(v*k*100)/100;
   return prixL().filter(p=>p.designation).map(p=>`${p.lot} | ${p.designation} | ${p.unite} | mo ${r(p.mo.eco)}/${r(p.mo.std)}/${r(p.mo.prem)} | fo ${r(p.fo.eco)}/${r(p.fo.std)}/${r(p.fo.prem)}`).join('\n');}
