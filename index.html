@@ -338,9 +338,12 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .grue svg{position:absolute;left:calc(50% - 86px);top:91px;width:172px;height:18px}
 .grue .base{left:4px;bottom:0;width:54px;height:10px;background:#1A1714;border-radius:3px 3px 0 0}
 #page-list:has(.empty) .grue .mat,#page-list:has(.empty) .grue .base{bottom:-112px}
-#page-list .empty{padding:56px 0 24px}
+#page-list .empty{padding:56px 0 24px 26px}
 .grue .base{left:9px!important;width:44px!important}
-#page-list.active:has(.empty){display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 260px);min-height:calc(100dvh - 260px)}
+#page-list:has(.empty){--d:clamp(40px,calc(100vh - 540px),110px);--d:clamp(40px,calc(100dvh - 540px),110px)}
+#page-list:has(.empty) .list-hdr{height:calc(196px + var(--d))}
+#page-list:has(.empty) .grue{top:var(--d)}
+#page-list:has(.empty) .list-hdr .btn-p{top:calc(108px + var(--d))}
 #page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
 </style>
 </head>
