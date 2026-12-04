@@ -326,7 +326,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .bras,.br,.fis{animation:none!important}.fis{opacity:0}
 #page-list .list-hdr{display:block;position:relative;height:196px;margin-bottom:12px}
 #page-list .list-hdr .pg-title{text-align:center;font-size:28px}
-#page-list .list-hdr .btn-p{position:absolute;left:50%;top:108px;transform:translateX(-50%);width:184px;justify-content:center;font-size:12px;padding:7px 4px;white-space:nowrap;z-index:2}
+#page-list .list-hdr .btn-p{position:absolute;left:50%;top:108px;transform:translateX(-50%);width:204px;justify-content:center;font-size:15px;padding:7px 4px;white-space:nowrap;z-index:2}
 .grue{position:absolute;inset:0;pointer-events:none}.grue i{position:absolute;display:block}
 .grue .mat{left:20px;top:50px;bottom:0;width:22px;border:solid #E6B800;border-width:0 4px;background:repeating-linear-gradient(45deg,transparent 0 8px,#E6B800 8px 11px,transparent 11px 16px),repeating-linear-gradient(-45deg,transparent 0 8px,#E6B800 8px 11px,transparent 11px 16px)}
 .grue .fle{left:0;width:calc(50% + 26px);top:50px;height:16px;border:solid #E6B800;border-width:3px 0;background:repeating-linear-gradient(60deg,transparent 0 7px,#E6B800 7px 9px,transparent 9px 14px),repeating-linear-gradient(-60deg,transparent 0 7px,#E6B800 7px 9px,transparent 9px 14px)}
@@ -335,7 +335,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .grue .chariot{left:calc(50% - 9px);top:64px;width:18px;height:7px;background:#1A1714;border-radius:2px}
 .grue .fil{left:calc(50% - 1px);top:70px;width:2px;height:16px;background:#1A1714}
 .grue .croc{left:calc(50% - 5px);top:82px;width:10px;height:10px;border:2px solid #1A1714;border-radius:50%}
-.grue svg{position:absolute;left:calc(50% - 86px);top:91px;width:172px;height:18px}
+.grue svg{position:absolute;left:calc(50% - 96px);top:91px;width:192px;height:18px}
 .grue .base{left:4px;bottom:0;width:54px;height:10px;background:#1A1714;border-radius:3px 3px 0 0}
 #page-list:has(.empty) .grue .mat,#page-list:has(.empty) .grue .base{bottom:-112px}
 #page-list .empty{padding:56px 0 24px 26px}
@@ -343,6 +343,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 #page-list:has(.empty){--d:clamp(40px,calc(100vh - 540px),110px);--d:clamp(40px,calc(100dvh - 540px),110px)}
 #page-list:has(.empty) .list-hdr{height:calc(196px + var(--d))}
 #page-list:has(.empty) .grue{top:var(--d)}
+#page-list:has(.empty) .list-hdr .pg-title{padding-top:20px}
 #page-list:has(.empty) .list-hdr .btn-p{top:calc(108px + var(--d))}
 #page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
 </style>
