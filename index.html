@@ -481,11 +481,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="card-title">🏢 Mon entreprise</div>
     <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Ces informations apparaissent sur tous vos devis. À remplir une seule fois.</p>
       <div class="fr"><div class="fg"><label>Nom / raison sociale</label><input id="en-nm"></div><div class="fg"><label>SIRET</label><input id="en-siret" inputmode="numeric"></div></div>
+      <div class="fr"><div class="fg"><label>Forme juridique</label><select id="en-fj"><option value="">— Choisir —</option><option>Micro-entreprise (EI)</option><option>EI</option><option>EURL</option><option>SARL</option><option>SASU</option><option>SAS</option></select></div><div class="fg"><label>Capital social (€, sociétés)</label><input id="en-cap" inputmode="numeric" placeholder="ex. 5000"></div></div>
+      <div class="fr"><div class="fg"><label>RCS (+ ville) ou immatriculation artisan</label><input id="en-rcs" placeholder="ex. RCS Pontoise 000 000 000"></div><div class="fg"><label>N° TVA intracommunautaire</label><input id="en-tvai" placeholder="si assujetti à la TVA"></div></div>
       <div class="fr"><div class="fg"><label>Adresse</label><input id="en-ad"></div></div>
       <div class="fr"><div class="fg"><label>Téléphone</label><input id="en-tel" inputmode="tel"></div><div class="fg"><label>E-mail</label><input id="en-mail" inputmode="email"></div></div>
       <div class="fr">
         <div class="fg"><label>TVA</label><select id="en-tva">
-          <option value="ae">Auto-entrepreneur — TVA non applicable</option>
+          <option value="ae">TVA non applicable (franchise en base, ex. micro-entreprise)</option>
           <option value="10">TVA 10 % (rénovation logement de plus de 2 ans)</option>
           <option value="5.5">TVA 5,5 % (rénovation énergétique)</option>
           <option value="20">TVA 20 %</option>
@@ -1678,8 +1680,11 @@ let dq=null,dqG='std',dqPhotos=[],dqInsp=[],dqFocus=null;
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function entKey(){return SKEY+'-ent';}
 function entGet(){try{return JSON.parse(localStorage.getItem(entKey()))||{};}catch(e){return {};}}
-function entLoad(){const e=entGet();['nm','siret','ad','tel','mail','ass'].forEach(k=>document.getElementById('en-'+k).value=e[k]||'');document.getElementById('en-tva').value=e.tva||'ae';document.getElementById('en-val').value=e.val||30;}
-function entSave(){const e={};['nm','siret','ad','tel','mail','ass'].forEach(k=>e[k]=document.getElementById('en-'+k).value.trim());e.tva=document.getElementById('en-tva').value;e.val=parseInt(document.getElementById('en-val').value)||30;try{localStorage.setItem(entKey(),JSON.stringify(e));}catch(x){}sv();notif('✅ Entreprise enregistrée');if(dq)dvRender();}
+function entLoad(){const e=entGet();['nm','siret','ad','tel','mail','ass','fj','cap','rcs','tvai'].forEach(k=>document.getElementById('en-'+k).value=e[k]||'');document.getElementById('en-tva').value=e.tva||'ae';document.getElementById('en-val').value=e.val||30;}
+function entSave(){const e={};['nm','siret','ad','tel','mail','ass','fj','cap','rcs','tvai'].forEach(k=>e[k]=document.getElementById('en-'+k).value.trim());e.tva=document.getElementById('en-tva').value;e.val=parseInt(document.getElementById('en-val').value)||30;try{localStorage.setItem(entKey(),JSON.stringify(e));}catch(x){}sv();notif('✅ Entreprise enregistrée');if(dq)dvRender();}
+function entLeg(e){const soc=/^(EURL|SARL|SASU|SAS)$/.test(e.fj||''),L=[];
+  if(e.fj)L.push(soc?e.fj+(e.cap?' au capital de '+String(e.cap).replace(/\s*€/,'')+' €':''):'Entrepreneur individuel (EI)');
+  if(e.rcs)L.push(e.rcs);if(e.tvai)L.push('TVA : '+e.tvai);return L.map(x=>'<div>'+esc(x)+'</div>').join('');}
 function tvaRate(){const t=entGet().tva||document.getElementById('en-tva').value||'ae';return t==='ae'?0:parseFloat(t);}
 
 function openDevis(){
@@ -1760,6 +1765,7 @@ Pour CHAQUE ligne, donne séparément deux prix unitaires HT, chacun selon trois
 Prix réalistes du marché français actuel, adaptés à la localisation.
 Pour chaque gamme, précise en 2 à 6 mots le produit ou le matériau retenu (vide si sans objet).
 Estime les quantités à partir de la description et des photos ; si une dimension manque, fais une hypothèse raisonnable et note-la.
+Dans « hypotheses », écris le calcul détaillé de chaque surface et longueur (ex. « Faïence douche : (1,50 + 1,00 + 1,00) × 2,50 = 8,75 m² »). La quantité de chaque ligne doit correspondre à son calcul ; indique la marge de chutes si tu en ajoutes une.
 Maximum 25 lignes, regroupées par lot (ex. Préparation, Démolition, Plomberie, Électricité, Carrelage, Peinture, Menuiserie, Accessoires).
 Remplis l'outil « devis » avec ton résultat. Les quantités et les prix sont des nombres.
 
@@ -1779,7 +1785,7 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
     if(!res.lignes.length)throw new Error('Aucune ligne proposée (reçu : '+(Object.keys(res).join(', ')||'rien')+') — réessayez');
     const prev=dq,add=!!(prev&&prev.lignes&&prev.lignes.length);
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),chantierId:document.getElementById('dq-ch').value||undefined,date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
-      hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
+      hypotheses:['Quantités estimées, à confirmer après métré.',...(res.hypotheses||[]).filter(x=>x&&!/à confirmer après métré/i.test(x))],a_verifier:(res.a_verifier||[]).filter(Boolean),
       lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme,src:l.grille===true?'grille':'ia'}))};
     if(add){const nw=dq;dq={...prev,client:cl||prev.client,adresse:ad||prev.adresse,travaux:[prev.travaux,tr].filter(Boolean).join(' + '),description:[prev.description,desc].filter(Boolean).join('\n\n'),
       hypotheses:[...new Set([...(prev.hypotheses||[]),...nw.hypotheses])],a_verifier:[...new Set([...(prev.a_verifier||[]),...nw.a_verifier])],lignes:[...prev.lignes,...nw.lignes]};
@@ -1934,13 +1940,14 @@ function dvPrint(){
     const sub=[l.fourni&&l.produit?esc(prodTxt(l)):l.fourni&&l.gamme[dqG]?esc(l.gamme[dqG]):'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ');
     rows+=`<tr><td>${esc(l.designation)}${sub?`<div class="p-gm">${sub}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(lpu(l,dqG))}</td><td class="r">${fmt(lt(l,dqG))}</td></tr>`;});
   document.getElementById('print-devis').innerHTML=`
-  <div class="p-head"><div><div class="p-ent">${esc(e.nm||'Nom de l\'entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div></div>
+  <div class="p-head"><div><div class="p-ent">${esc(e.nm||'Nom de l\'entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div>${entLeg(e)}</div>
     <div class="p-box"><div class="p-ti">DEVIS N° ${esc(dq.num)}</div><div>Date : ${new Date(dq.date).toLocaleDateString('fr-FR')}</div><div>Valable jusqu'au ${fin.toLocaleDateString('fr-FR')}</div></div></div>
   <div class="p-cl"><strong>Client :</strong> ${esc(dq.client||'—')}<br><strong>Adresse du chantier :</strong> ${esc(dq.adresse||'—')}<br><strong>Objet :</strong> ${esc(dq.titre)}</div>
   <table class="p-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th>Unité</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody></table>
   <table class="p-sum"><tr><td>Total HT</td><td class="r">${fmt(T.ht)}</td></tr>${T.t?`<tr><td>TVA ${String(T.t).replace('.',',')} %</td><td class="r">${fmt(T.tva)}</td></tr>`:''}<tr class="b"><td>Total TTC</td><td class="r">${fmt(T.ttc)}</td></tr></table>
   ${T.t?'':'<p class="p-m">TVA non applicable, art. 293 B du CGI.</p>'}
   ${e.ass?`<p class="p-m">Assurance décennale : ${esc(e.ass)}.</p>`:''}
+  <p class="p-m">Quantités estimées, à confirmer après métré.</p>
   <p class="p-m">Devis gratuit. Conditions de paiement : à préciser.</p>
   <div class="p-sig"><div>Bon pour accord<br>Date et signature du client :</div></div>`;
   pdfShow('Devis '+dq.num,'Devis-'+dq.num);
@@ -2162,7 +2169,7 @@ function fcPrint(id){const f=(db.factures||[]).find(x=>x.id===id);if(!f)return;c
     rows+=`<tr><td>${esc(l.designation)}${l.sub?`<div class="p-gm">${esc(l.sub)}</div>`:''}</td><td class="r">${String(l.qte).replace('.',',')}</td><td>${esc(l.unite)}</td><td class="r">${fmt(l.pu)}</td><td class="r">${fmt(l.total)}</td></tr>`;});
   const D=d=>new Date(d).toLocaleDateString('fr-FR');
   document.getElementById('print-devis').innerHTML=`
-  <div class="p-head"><div><div class="p-ent">${esc(e.nm||'')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div></div>
+  <div class="p-head"><div><div class="p-ent">${esc(e.nm||'')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div>${entLeg(e)}</div>
     <div class="p-box"><div class="p-ti">FACTURE N° ${esc(f.num)}</div><div>Date : ${D(f.date)}</div><div>Échéance : ${D(f.echeance)}</div><div style="font-size:9pt">Réf. devis ${esc(f.devisNum)}</div></div></div>
   <div class="p-cl"><strong>Client :</strong> ${esc(f.client||'—')}<br><strong>Adresse du chantier :</strong> ${esc(f.adresse||'—')}<br><strong>Objet :</strong> ${esc(f.titre)}</div>
   <table class="p-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th>Unité</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody></table>
