@@ -323,28 +323,28 @@ body:has(#page-list.active) #ouvriers{display:block}
 
 header{min-height:76px}header .logo{font-size:24px;padding:7px 12px;border-radius:10px}
 header .back-btn,header .back-btn:hover{background:#1A1714}
+.bras,.br,.fis{animation:none!important}.fis{opacity:0}
+#page-list .list-hdr{display:block;position:relative;height:196px;margin-bottom:12px}
+#page-list .list-hdr .pg-title{text-align:center;font-size:28px}
+#page-list .list-hdr .btn-p{position:absolute;left:50%;top:108px;transform:translateX(-50%);width:184px;justify-content:center;font-size:12px;padding:7px 4px;white-space:nowrap;z-index:2}
+.grue{position:absolute;inset:0;pointer-events:none}.grue i{position:absolute;display:block}
+.grue .mat{left:20px;top:50px;bottom:0;width:22px;border:solid #E6B800;border-width:0 4px;background:repeating-linear-gradient(45deg,transparent 0 8px,#E6B800 8px 11px,transparent 11px 16px),repeating-linear-gradient(-45deg,transparent 0 8px,#E6B800 8px 11px,transparent 11px 16px)}
+.grue .fle{left:0;width:calc(50% + 26px);top:50px;height:16px;border:solid #E6B800;border-width:3px 0;background:repeating-linear-gradient(60deg,transparent 0 7px,#E6B800 7px 9px,transparent 9px 14px),repeating-linear-gradient(-60deg,transparent 0 7px,#E6B800 7px 9px,transparent 9px 14px)}
+.grue .poids{left:0;top:66px;width:20px;height:18px;background:#1A1714;border-radius:2px}
+.grue .cab{left:42px;top:66px;width:22px;height:22px;background:#1A1714;border-radius:3px;border:3px solid #E6B800}
+.grue .chariot{left:calc(50% - 9px);top:64px;width:18px;height:7px;background:#1A1714;border-radius:2px}
+.grue .fil{left:calc(50% - 1px);top:70px;width:2px;height:16px;background:#1A1714}
+.grue .croc{left:calc(50% - 5px);top:82px;width:10px;height:10px;border:2px solid #1A1714;border-radius:50%}
+.grue svg{position:absolute;left:calc(50% - 86px);top:91px;width:172px;height:18px}
+.grue .base{left:4px;bottom:0;width:54px;height:10px;background:#1A1714;border-radius:3px 3px 0 0}
+#page-list:has(.empty) .grue .mat,#page-list:has(.empty) .grue .base{bottom:-112px}
+#page-list .empty{padding:56px 0 24px}
+.grue .base{left:9px!important;width:44px!important}
+#page-list.active:has(.empty){display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 260px);min-height:calc(100dvh - 260px)}
+#page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
 </style>
 </head>
 <body>
-<div id="ouvriers" aria-hidden="true"><svg viewBox="578 190 160 230">
-<g fill="#FFEC9E"><rect x="584" y="287" width="7" height="11" rx="1"/><rect class="br b0" x="593" y="287" width="16" height="11" rx="1"/><rect class="br b0" x="611" y="287" width="16" height="11" rx="1"/><rect x="584" y="300" width="16" height="11" rx="1"/><rect class="br b1" x="602" y="300" width="16" height="11" rx="1"/><rect class="br b1" x="620" y="300" width="8" height="11" rx="1"/><rect x="584" y="313" width="7" height="11" rx="1"/><rect class="br b2" x="593" y="313" width="16" height="11" rx="1"/><rect class="br b2" x="611" y="313" width="16" height="11" rx="1"/><rect x="584" y="326" width="16" height="11" rx="1"/><rect x="602" y="326" width="16" height="11" rx="1"/><rect x="620" y="326" width="8" height="11" rx="1"/><rect x="584" y="339" width="7" height="11" rx="1"/><rect x="593" y="339" width="16" height="11" rx="1"/><rect x="611" y="339" width="16" height="11" rx="1"/><rect x="584" y="352" width="16" height="11" rx="1"/><rect x="602" y="352" width="16" height="11" rx="1"/><rect x="620" y="352" width="8" height="11" rx="1"/><rect x="584" y="365" width="7" height="11" rx="1"/><rect x="593" y="365" width="16" height="11" rx="1"/><rect x="611" y="365" width="16" height="11" rx="1"/><rect x="584" y="378" width="16" height="11" rx="1"/><rect x="602" y="378" width="16" height="11" rx="1"/><rect x="620" y="378" width="8" height="11" rx="1"/><rect x="584" y="391" width="7" height="11" rx="1"/><rect x="593" y="391" width="16" height="11" rx="1"/><rect x="611" y="391" width="16" height="11" rx="1"/><rect x="584" y="404" width="16" height="11" rx="1"/><rect x="602" y="404" width="16" height="11" rx="1"/><rect x="620" y="404" width="8" height="11" rx="1"/></g>
-<path class="fis" d="M627 286l-9 14 6 9-12 16 5 12" fill="none" stroke="#1A1714" stroke-opacity=".35" stroke-width="1.5"/>
-<g class="corps" fill="#FFEC9E" stroke="#FFEC9E" stroke-linecap="round" stroke-linejoin="round">
-<path d="M699 322L712 362L722 406" fill="none" stroke="#FFEC9E" stroke-width="13"/>
-<path d="M717 404h8q6 3 5 12h-19q0-8 6-12z" stroke="none" fill="#FFEC9E"/>
-<path d="M694 322L678 360L679 406" fill="none" stroke-width="14"/>
-<path d="M673 404h13v13h-24q1-9 11-13z" stroke="none" fill="#FFEC9E"/>
-<path d="M682 258Q695 249 706 262L710 320Q698 330 684 324L679 288Z" stroke-width="5"/>
-<path d="M683 315L709 312" fill="none" stroke="#FFEC9E" stroke-width="5"/>
-<circle cx="685" cy="241" r="11" stroke="none"/>
-<path d="M671 238q0-17 16-17t15 17z" stroke="none" fill="#FFEC9E"/>
-<path d="M667 239h37" fill="none" stroke="#FFEC9E" stroke-width="3.5"/>
-</g>
-<g class="bras"><path d="M693 265L680 284L664 287" fill="none" stroke="#FFFDF4" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M693 265L680 284L664 287" fill="none" stroke="#FFEC9E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M671 289L636 280" stroke="#FFEC9E" stroke-width="4" stroke-linecap="round"/>
-<rect x="628" y="266" width="13" height="28" rx="2" fill="#FFEC9E" transform="rotate(14 634.5 280)"/>
-<circle cx="664" cy="287" r="5.5" fill="#FFEC9E"/></g>
-</svg></div>
 <header>
   <div class="logo">Chantier<span>Track</span></div>
   <div style="display:flex;align-items:center;gap:8px"><div id="hR"></div>
@@ -375,7 +375,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <!-- LIST -->
 <div class="page active" id="page-list">
   <div class="list-hdr">
-    <div class="pg-title">Mes chantiers</div>
+    <div class="pg-title">Mes chantiers</div><div class="grue" aria-hidden="true"><i class="mat"></i><i class="fle"></i><i class="poids"></i><i class="cab"></i><i class="chariot"></i><i class="fil"></i><i class="croc"></i><svg viewBox="0 0 172 18" preserveAspectRatio="none"><path d="M2 18L86 1L170 18" fill="none" stroke="#1A1714" stroke-width="1.5"/></svg><i class="base"></i></div>
     <button class="btn btn-p" onclick="openNC()">+ Nouveau chantier</button>
   </div>
   <div id="rappels"></div>
