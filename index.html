@@ -1735,6 +1735,12 @@ const DEVIS_TOOL={name:'devis',description:'Enregistre le devis de travaux déta
   lignes:{type:'array',items:{type:'object',properties:{lot:{type:'string'},designation:{type:'string'},unite:{type:'string'},qte:{type:'number'},mo:G3N,fo:G3N,
     gamme:{type:'object',properties:{eco:{type:'string'},std:{type:'string'},prem:{type:'string'}}},grille:{type:'boolean'}},required:['lot','designation','unite','qte','mo','fo']}},
   hypotheses:{type:'array',items:{type:'string'}},a_verifier:{type:'array',items:{type:'string'}}},required:['titre','lignes']}};
+function dvNorm(r){
+  const J=v=>{if(typeof v!=='string')return v;try{return JSON.parse(v);}catch(e){try{return repairJSON('{"x":'+v+'}').x;}catch(_){return v;}}};
+  r=J(r)||{};if(r.devis||r.input)r=J(r.devis||r.input)||{};
+  let l=J(r.lignes);if(l&&!Array.isArray(l)&&typeof l==='object')l=l.lignes||Object.values(l);
+  return {...r,lignes:Array.isArray(l)?l.filter(x=>x&&typeof x==='object'&&x.designation):[]};
+}
 async function dvGenerate(){
   const cl=document.getElementById('dq-cl').value.trim(),ad=document.getElementById('dq-ad').value.trim(),tr=document.getElementById('dq-tr').value.trim(),desc=document.getElementById('dq-desc').value.trim();
   if(!desc&&!dqPhotos.length&&!dqInsp.length){notif('⚠️ Ajoutez une description ou des photos');return;}
@@ -1768,7 +1774,9 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
     let res;
     try{res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));}
     catch(e1){if(/coupée|Erreur serveur|clé|key|auth/i.test(e1.message))throw e1;document.getElementById('log-dq').textContent='⚠️ Réponse illisible, nouvel essai…';res=parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL));document.getElementById('log-dq').textContent='';}
-    if(!Array.isArray(res.lignes)||!res.lignes.length)throw new Error('Aucune ligne proposée — précisez la description');
+    res=dvNorm(res);
+    if(!res.lignes.length){document.getElementById('log-dq').textContent='⚠️ Réponse sans ligne, nouvel essai…';res=dvNorm(parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL)));document.getElementById('log-dq').textContent='';}
+    if(!res.lignes.length)throw new Error('Aucune ligne proposée (reçu : '+(Object.keys(res).join(', ')||'rien')+') — réessayez');
     const prev=dq,add=!!(prev&&prev.lignes&&prev.lignes.length);
     dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),chantierId:document.getElementById('dq-ch').value||undefined,date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:(res.hypotheses||[]).filter(Boolean),a_verifier:(res.a_verifier||[]).filter(Boolean),
