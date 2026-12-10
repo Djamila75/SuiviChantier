@@ -157,6 +157,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .dq-add{background:none;border:1px dashed var(--bdr);border-radius:7px;width:100%;padding:7px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--acc);font-weight:600;cursor:pointer;margin-bottom:4px}
 .dq-mut{font-size:11px;color:var(--mut)}
 .dq-l2 label.dim input{opacity:.4;text-decoration:line-through}
+.dq-rub{font-weight:700;margin:16px 0 8px;font-size:14px}.dq-bloc{border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:8px}.dq-bloc .dq-add{margin-top:8px}.dq-bt{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
 .dq-l2 select{width:100%;padding:6px;border:1px solid var(--bdr);border-radius:5px;font-size:12px;font-family:'DM Sans',sans-serif;background:var(--sur)}
 .dq-l2 label input[type=number]{max-width:110px}
 .dq-sv{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s2)}
@@ -442,7 +443,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <div class="dq-warn">⚠️ Vérifiez chaque ligne avant d'envoyer le devis. 📗 = prix de votre grille · 🧾 = prix fournisseur · 🤖 = estimation de l'IA, à contrôler.</div>
       <div class="dq-gammes" id="dq-gammes"></div>
       <div id="dq-lignes"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="dvAddHon()">💼 Ajouter mes honoraires</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button></div>
       <input type="file" id="fi-fn" accept="image/*,.pdf" style="display:none">
       <div id="fn-box" class="fn-box" style="display:none"></div>
       <div id="dq-totaux"></div>
@@ -473,7 +474,6 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <!-- MA GRILLE -->
 <div class="page" id="page-grille">
   <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
-  <div class="card"><div id="px-hon"></div></div>
   <div class="card"><div id="px-body"></div></div>
 </div>
 
@@ -985,7 +985,7 @@ function nav(p){document.getElementById('accMenu')?.classList.remove('open');
   if(p==='devis')return openDevis();
   cId=null;document.getElementById('hR').innerHTML='';showPg(p);
   if(p==='fact')fcRender();
-  if(p==='grille'){honRender();prixRender();}
+  if(p==='grille')prixRender();
   if(p==='reg'){entLoad();mdList();regAcc();}
 }
 function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dvRenderSaved();return;}if(curPg==='detail'||curPg==='list')return goHome();nav(curPg);}
@@ -1806,30 +1806,27 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
 // Une ligne = main d'œuvre (mo) + fourniture (fo), par gamme. on = ligne retenue ; fourni = fourniture incluse (sinon fournie par le client).
 function g3(o){return{eco:toNum(o?.eco),std:toNum(o?.std),prem:toNum(o?.prem)};}
 function normL(l){const n={id:l.id||uid(),lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte),gamme:{eco:l.gamme?.eco||'',std:l.gamme?.std||'',prem:l.gamme?.prem||''},on:l.on!==false,fourni:l.fourni!==false};
-  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.hon){n.hon=l.hon;if(l.pct)n.pct=toNum(l.pct);}if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;return n;}
+  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.hon){n.hon=l.hon;if(l.pct)n.pct=typeof l.pct==='object'?g3(l.pct):g3({eco:l.pct,std:l.pct,prem:l.pct});}if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;return n;}
 function normDQ(d){d.lignes=(d.lignes||[]).map(normL);return d;}
 function lpu(l,g){return (l.mo[g]||0)+(l.fourni?(l.fo[g]||0):0);}
 function lt(l,g){return l.on?l.qte*lpu(l,g):0;}
 // Honoraires en % : recalculés sur le montant HT des travaux cochés, pour chaque gamme.
 function honSync(L){const P=L.filter(l=>l.hon==='pct');if(!P.length)return;
   ['eco','std','prem'].forEach(g=>{const base=L.reduce((s,l)=>s+(l.hon?0:lt(l,g)),0);
-    P.forEach(l=>{l.mo[g]=Math.round(base*(l.pct||0))/100;l.gamme[g]=l.pct?String(l.pct).replace('.',',')+' % du montant des travaux HT ('+fmt(base)+')':'';});});}
+    P.forEach(l=>{const t=l.pct?.[g]||0;l.mo[g]=Math.round(base*t)/100;l.gamme[g]=t?String(t).replace('.',',')+' % du montant des travaux HT ('+fmt(base)+')':'';});});}
 function dvTotals(g){honSync(dq.lignes);const ht=dq.lignes.reduce((s,l)=>s+lt(l,g),0);const t=tvaRate();const tva=ht*t/100;return{ht,tva,ttc:ht+tva,t};}
 function dvRender(){
   if(!dq)return;
+  dq.lignes.sort((a,b)=>!!a.hon-!!b.hon); // honoraires toujours en fin de devis
+  dvTotals(dqG);
   document.getElementById('dq-titre').textContent=dq.titre+' — '+dq.num;
   document.getElementById('dq-gammes').innerHTML=Object.keys(G).map(g=>`<button class="dq-g ${g===dqG?'on':''}" onclick="dqG='${g}';dvRender()"><span>${G[g]}</span><strong>${fmt(dvTotals(g).ttc)}</strong></button>`).join('');
   const withF=dq.lignes.filter(l=>l.fo[dqG]>0),allF=withF.length&&withF.every(l=>l.fourni);
   let lot=null,h=`<div class="dq-mode"><button class="${allF?'on':''}" onclick="dvAllF(true)">🧰 Main d'œuvre + fournitures</button><button class="${withF.length&&!withF.some(l=>l.fourni)?'on':''}" onclick="dvAllF(false)">👷 Main d'œuvre seule</button></div>`;
   const addB=(lt,i)=>`<button class="dq-add" onclick="dvAddLine(${i})">+ Ajouter une ligne dans « ${esc(lt)} »</button>`;
   dq.lignes.forEach((l,i)=>{
+    if(l.hon)return;
     if(l.lot!==lot){if(lot!==null)h+=addB(lot,i-1);lot=l.lot;h+=`<div class="dq-lot" onclick="dvRenLot(${i})" title="Renommer ce poste">${esc(lot)} <span style="font-size:11px">✏️</span></div>`;}
-    if(l.hon){h+=`<div class="dq-l ${l.on?'':'off'}">
-      <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Ex. Honoraires de conception et suivi" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
-      <div class="dq-l2"><label style="flex:1 1 100%">Mode de calcul<select data-hon onchange="dvSet(${i},'mode',this.value)">${HON_MODES.map(([v,t])=>`<option value="${v}" ${l.hon===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
-      <div class="dq-l2">${l.hon==='heure'?`<label>Nombre d'heures<input type="number" step="0.25" min="0" value="${l.qte||''}" onchange="dvSet(${i},'heures',this.value)"></label><label>Tarif horaire HT<input type="number" step="0.01" min="0" value="${l.mo[dqG]||''}" onchange="dvSet(${i},'hon',this.value)"></label>`:l.hon==='pct'?`<label>Pourcentage (%)<input type="number" step="0.1" min="0" value="${l.pct||''}" onchange="dvSet(${i},'pct',this.value)"></label>`:`<label>Montant HT<input type="number" step="0.01" min="0" value="${l.mo[dqG]||''}" onchange="dvSet(${i},'hon',this.value)"></label>`}</div>
-      <div class="dq-l3"><span class="dq-mut">${l.hon==='pct'?(l.gamme[dqG]?esc(l.gamme[dqG]):'Calculé sur le total HT des travaux'):'Vos honoraires'}</span><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
-    </div>`;return;}
     const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
     h+=`<div class="dq-l ${l.on?'':'off'}">
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
@@ -1846,7 +1843,17 @@ function dvRender(){
       <div class="dq-l3"><label class="dq-fck"><input type="checkbox" ${l.fourni?'checked':''} onchange="dvSet(${i},'fourni',this.checked)"> Fourniture incluse${!hasF&&!(l.mo[dqG]>0)?' <span class="dq-mut">(saisir les prix)</span>':''}</label><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
     </div>`;
   });
-  if(lot!==null)h+=addB(lot,dq.lignes.length-1);
+  if(lot!==null)h+=addB(lot,dq.lignes.filter(l=>!l.hon).length-1);
+  const honCard=(l,i)=>`<div class="dq-l ${l.on?'':'off'}">
+      <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Ex. Honoraires de conception et suivi" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
+      <div class="dq-l2"><label style="flex:1 1 100%">Mode de calcul<select data-hon onchange="dvSet(${i},'mode',this.value)">${HON_MODES.map(([v,t])=>`<option value="${v}" ${l.hon===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+      <div class="dq-l2">${l.hon==='heure'?`<label>Nombre d'heures<input type="number" step="0.25" min="0" value="${l.qte||''}" onchange="dvSet(${i},'heures',this.value)"></label><label>Tarif horaire HT<input type="number" step="0.01" min="0" value="${l.mo[dqG]||''}" onchange="dvSet(${i},'hon',this.value)"></label>`:l.hon==='pct'?`<label>Pourcentage (%)<input type="number" step="0.1" min="0" value="${l.pct?.[dqG]||''}" onchange="dvSet(${i},'pct',this.value)"></label>`:`<label>Montant HT<input type="number" step="0.01" min="0" value="${l.mo[dqG]||''}" onchange="dvSet(${i},'hon',this.value)"></label>`}</div>
+      <div class="dq-l3"><span class="dq-mut">${l.hon==='pct'?(l.gamme[dqG]?esc(l.gamme[dqG]):'Calculé sur le total HT des travaux'):'Vos honoraires'}</span><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
+    </div>`;
+  const mo=dq.lignes.reduce((s,l)=>s+(l.hon||!l.on?0:l.qte*(l.mo[dqG]||0)),0),H=dq.lignes.map((l,i)=>[l,i]).filter(([l])=>l.hon);
+  h+=`<div class="dq-rub">Main d'œuvre et honoraires</div>
+    <div class="dq-bloc"><div class="dq-bt"><span>👷 Main d'œuvre</span><span class="mono">${fmt(mo)}</span></div><div class="dq-mut">Total de la main d'œuvre des lignes ci-dessus (HT), déjà compté dans le devis.</div><button class="dq-add" onclick="dvAddMO()">+ Ajouter une ligne de main d'œuvre</button></div>
+    <div class="dq-bloc"><div class="dq-bt"><span>💼 Honoraires</span><span class="mono">${fmt(H.reduce((s,[l])=>s+lt(l,dqG),0))}</span></div>${H.length?H.map(([l,i])=>honCard(l,i)).join(''):'<button class="dq-add" onclick="dvAddHon()">+ Ajouter mes honoraires</button>'}</div>`;
   document.getElementById('dq-lignes').innerHTML=h;
   const T=dvTotals(dqG),nOff=dq.lignes.filter(l=>!l.on).length,nCl=dq.lignes.filter(l=>l.on&&!l.fourni&&l.fo[dqG]>0).length;
   document.getElementById('dq-totaux').innerHTML=(nOff||nCl?`<div class="dq-mut" style="margin-bottom:6px">${nOff?nOff+' ligne(s) retirée(s)':''}${nOff&&nCl?' · ':''}${nCl?nCl+' fourniture(s) à la charge du client':''}</div>`:'')+`<div class="dq-tt"><span>Total HT</span><span class="mono">${fmt(T.ht)}</span></div>`+
@@ -1858,7 +1865,7 @@ function dvRender(){
   document.getElementById('dq-notes').innerHTML=(dq.hypotheses.length?`<div class="dq-nt"><strong>Hypothèses retenues</strong><ul>${li(dq.hypotheses)}</ul></div>`:'')+(dq.a_verifier.length?`<div class="dq-nt"><strong>À vérifier sur place</strong><ul>${li(dq.a_verifier)}</ul></div>`:'');
   const bc=document.getElementById('btn-dq-ch');if(bc)bc.textContent=dvLinkedC()?'🔄 Mettre à jour le chantier':'🏗️ Créer le chantier';
 }
-function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='hon'){l.mo={eco:toNum(v),std:toNum(v),prem:toNum(v)};}else if(k==='pct'){l.pct=toNum(v);}else if(k==='heures'){l.qte=toNum(v);}
+function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='hon'){l.mo[dqG]=toNum(v);}else if(k==='pct'){l.pct={...g3(l.pct),[dqG]:toNum(v)};}else if(k==='heures'){l.qte=toNum(v);}
   else if(k==='mode'){honApply(l,v);}else if(k==='mo'||k==='fo'){l[k][dqG]=toNum(v);if(l.src==='ia')l.src='';}else l[k]=v;dvRender();}
 function dvAllF(on){dq.lignes.forEach(l=>l.fourni=on);dvRender();notif(on?'🧰 Fournitures incluses':'👷 Main d\'œuvre seule — fournitures à la charge du client');}
 async function dvDel(i){if(!await uiConfirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
@@ -1868,19 +1875,16 @@ async function dvAddLine(i){
   dvRender();
   if(dqFocus!=null){const el=document.querySelectorAll('#dq-lignes .dq-des')[dqFocus];dqFocus=null;if(el){el.scrollIntoView({block:'center'});el.focus();}}
 }
-// Tarifs d'honoraires de la grille : préremplissent la ligne des devis.
-function honT(){return db.hon||{mode:'forfait'};}
-function honSet(k,v){db.hon={...honT(),[k]:k==='mode'?v:toNum(v)};sv();}
-function honRender(){const el=document.getElementById('px-hon');if(!el)return;const h=honT(),f=(k,t,st)=>`<div class="fg"><label>${t}</label><input type="number" min="0" step="${st}" value="${h[k]||''}" onchange="honSet('${k}',this.value)"></div>`;
-  el.innerHTML=`<div class="card-title">💼 Mes honoraires</div><p class="dq-mut" style="margin-bottom:8px">Remplissez ces tarifs une fois : ils s'ajoutent automatiquement quand vous touchez « Ajouter mes honoraires » dans un devis.</p>
-    <div class="fr">${f('heure','Tarif horaire HT (€)','0.01')}${f('pct','Pourcentage des travaux (%)','0.1')}${f('forfait','Forfait HT (€)','0.01')}</div>
-    <div class="fr"><div class="fg"><label>Mode proposé par défaut</label><select onchange="honSet('mode',this.value)">${HON_MODES.map(([v,t])=>`<option value="${v}" ${h.mode===v?'selected':''}>${t}</option>`).join('')}</select></div></div>`;}
 const HON_MODES=[['forfait','Au forfait'],['heure','Au tarif horaire'],['pct','En % des travaux']];
-function honApply(l,mode){const t=honT();l.hon=mode;l.qte=1;l.unite=mode==='heure'?'h':'forfait';const m=mode==='pct'?0:(t[mode]||0);l.mo={eco:m,std:m,prem:m};l.gamme={eco:'',std:'',prem:''};delete l.pct;if(mode==='pct'&&t.pct)l.pct=t.pct;}
+function honGrid(){return prixL().find(p=>p.hon);}
+// Reprend les trois tarifs de la grille si le mode choisi est celui de la grille.
+function honApply(l,mode){const t=honGrid(),v=g3(t&&t.hon===mode?t.mo:{});l.hon=mode;l.qte=1;l.unite=mode==='heure'?'h':'forfait';l.gamme={eco:'',std:'',prem:''};delete l.pct;
+  if(mode==='pct'){l.pct=v;l.mo={eco:0,std:0,prem:0};}else l.mo=v;}
 // Honoraires du professionnel : un montant au forfait, identique dans les trois gammes, sans fourniture.
-function dvAddHon(){if(!dq)return;let i=dq.lignes.findIndex(l=>l.hon);
-  if(i<0){dq.lignes.push(normL({lot:'Honoraires',designation:'Honoraires',unite:'forfait',qte:1,mo:{},fo:{},hon:'forfait'}));i=dq.lignes.length-1;honApply(dq.lignes[i],honT().mode);}
+function dvAddHon(){if(!dq)return;if(!dq.lignes.some(l=>l.hon)){const l=normL({lot:'Honoraires',designation:'Honoraires',unite:'forfait',qte:1,mo:{},fo:{},hon:'forfait'});honApply(l,honGrid()?.hon||'forfait');dq.lignes.push(l);}
   dvRender();const el=document.querySelector('#dq-lignes [data-hon]');if(el){el.scrollIntoView({block:'center'});el.focus();}}
+function dvAddMO(){dq.lignes.push(normL({lot:"Main d'œuvre",designation:'',unite:'h',qte:1,mo:{},fo:{},fourni:false}));dqFocus=dq.lignes.filter(l=>!l.hon).length-1;dvRender();
+  const el=document.querySelectorAll('#dq-lignes .dq-des')[dqFocus];dqFocus=null;if(el){el.scrollIntoView({block:'center'});el.focus();}}
 async function dvRenLot(i){const old=dq.lignes[i].lot;const n=await uiPrompt('Nouveau nom du poste :',old);if(!n||!n.trim())return;dq.lignes.forEach(l=>{if(l.lot===old)l.lot=n.trim();});dvRender();}
 function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
@@ -2412,7 +2416,8 @@ const PRIX_DEFAUT=[
  P('Main d\'œuvre','Journée de manœuvre','jour',[180,220,260],[0,0,0]),
  P('Main d\'œuvre','Journée d\'ouvrier qualifié','jour',[260,320,400],[0,0,0]),
  P('Main d\'œuvre','Heure d\'artisan','h',[35,45,60],[0,0,0])];
-function prixL(){if(!db.prix){db.prix=PRIX_DEFAUT.map(p=>({id:uid(),...JSON.parse(JSON.stringify(p))}));}return db.prix;}
+function prixL(){if(!db.prix){db.prix=PRIX_DEFAUT.map(p=>({id:uid(),...JSON.parse(JSON.stringify(p))}));}
+  if(!db.prix.some(p=>p.hon))db.prix.unshift({id:uid(),...P('Honoraires','Honoraires','forfait',[0,0,0],[0,0,0]),hon:'forfait'});return db.prix;}
 function prixCoef(){return db.prixCoef||1;}
 let prixOpenLot=null,prixQ='',pxProd=new Set();
 function pxProdSet(id,k,v){const p=prixL().find(x=>x.id===id);if(!p)return;p.produit=prodUpd(p.produit,k,v);if(!p.produit)delete p.produit;p.perso=true;
@@ -2427,12 +2432,16 @@ function prixRender(){const el=document.getElementById('px-body');if(!el)return;
     <p class="dq-mut" style="margin:6px 0 10px">L'IA reprend ces prix quand une ligne du devis correspond. Le coefficient région ne s'applique qu'aux prix de départ, jamais à vos prix (📗 Mon prix).</p>
     ${lots.map(lot=>{const R=L.filter(p=>p.lot===lot&&(!q||na(p.designation+' '+p.lot+' '+(p.produit?[p.produit.nom,p.produit.ref,p.produit.fournisseur].join(' '):'')).toLowerCase().includes(q)));if(!R.length)return '';const open=q||prixOpenLot===lot;
       return`<div class="px-lot" data-l="${esc(lot)}" onclick="prixOpenLot=prixOpenLot===this.dataset.l?null:this.dataset.l;prixRender()">${esc(lot)} <span class="dq-mut">(${R.length}) ${open?'▴':'▾'}</span></div>
-      ${open?R.map(p=>`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"><input class="px-u" value="${esc(p.unite)}" onchange="prixSet('${p.id}','unite',null,this.value)" title="Unité"><button class="dq-x" onclick="prixDel('${p.id}')">✕</button></div>
+      ${open?R.map(p=>p.hon?`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"></div>
+        <div class="dq-l2" style="margin-top:6px"><label style="flex:1 1 100%">Mode de calcul<select onchange="honMode('${p.id}',this.value)">${HON_MODES.map(([v,t])=>`<option value="${v}" ${p.hon===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>${p.hon==='heure'?'€ / h':p.hon==='pct'?'%':'€'}</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}</div></div>`:`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"><input class="px-u" value="${esc(p.unite)}" onchange="prixSet('${p.id}','unite',null,this.value)" title="Unité"><button class="dq-x" onclick="prixDel('${p.id}')">✕</button></div>
         ${p.produit?`<div class="dq-gm" style="margin:4px 0 0">🛒 ${p.produit.url?`<a href="${esc(p.produit.url)}" target="_blank" rel="noopener">${esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}</a>`:esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}${p.produit.prix?` · ${prodPrix(p.produit)}`:''}</div>`:''}
         ${pxProd.has(p.id)?`<div class="dq-prod">${prodFields(p.produit,'((k,v)=>pxProdSet(\''+p.id+'\',k,v))')}</div>`:''}
         ${p.perso?'<span class="src g" style="margin-left:0">📗 Mon prix</span>':''}
-        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div><button class="dq-pb" style="margin-top:6px" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');prixRender()">🛒 ${p.produit?'Modifier le produit':'Associer un produit'}</button></div>`).join('')+`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`:''}`;}).join('')}
+        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div><button class="dq-pb" style="margin-top:6px" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');prixRender()">🛒 ${p.produit?'Modifier le produit':'Associer un produit'}</button></div>`).join('')+(R.every(p=>p.hon)?'':`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`):''}`;}).join('')}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-s btn-sm" onclick="prixAdd()">+ Nouvelle catégorie</button><button class="btn btn-s btn-sm" onclick="prixReset()">🔄 Revenir aux prix de départ</button></div>`;}
+// Changer de mode remet les tarifs à zéro : un montant n'est pas un taux.
+function honMode(id,v){const p=prixL().find(x=>x.id===id);if(!p)return;p.hon=v;p.unite=v==='heure'?'h':v==='pct'?'%':'forfait';p.mo={eco:0,std:0,prem:0};sv();prixRender();}
 function prixSet(id,k,g,v){const p=prixL().find(x=>x.id===id);if(!p)return;if(g){p[k][g]=toNum(v);p.perso=true;}else p[k]=String(v).trim();sv();}
 async function prixDel(id){if(!await uiConfirm('Supprimer cette prestation de la grille ?'))return;db.prix=prixL().filter(p=>p.id!==id);sv();prixRender();}
 async function prixAdd(lot){/* perso */if(!lot){lot=await uiPrompt('Nom de la catégorie (ex. Couverture) :');if(!lot)return;lot=lot.trim();}
@@ -2447,7 +2456,7 @@ async function prixFromLine(i){const l=dq.lignes[i];if(!l.designation.trim()){no
   prixOpenLot=v.lot;
   l.src='grille';sv();dvRender();prixRender();notif('📗 Ajouté à votre grille de prix');}
 function prixPrompt(){
-  return prixL().filter(p=>p.designation).map(p=>{const k=p.perso?1:prixCoef(),r=v=>Math.round(v*k*100)/100;return `${p.lot} | ${p.designation}${p.produit?.nom?' (produit : '+p.produit.nom+')':''} | ${p.unite} | mo ${r(p.mo.eco)}/${r(p.mo.std)}/${r(p.mo.prem)} | fo ${r(p.fo.eco)}/${r(p.fo.std)}/${r(p.fo.prem)}`;}).join('\n');}
+  return prixL().filter(p=>p.designation&&!p.hon).map(p=>{const k=p.perso?1:prixCoef(),r=v=>Math.round(v*k*100)/100;return `${p.lot} | ${p.designation}${p.produit?.nom?' (produit : '+p.produit.nom+')':''} | ${p.unite} | mo ${r(p.mo.eco)}/${r(p.mo.std)}/${r(p.mo.prem)} | fo ${r(p.fo.eco)}/${r(p.fo.std)}/${r(p.fo.prem)}`;}).join('\n');}
 
 // ═══ PRODUIT CHOISI ═══
 // Un produit a un prix unique, quelle que soit la gamme. Prix d'achat saisis en HT ou en TTC (TVA d'achat 20 %).
