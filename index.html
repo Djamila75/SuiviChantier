@@ -440,7 +440,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <div class="dq-warn">⚠️ Vérifiez chaque ligne avant d'envoyer le devis. 📗 = prix de votre grille · 🧾 = prix fournisseur · 🤖 = estimation de l'IA, à contrôler.</div>
       <div class="dq-gammes" id="dq-gammes"></div>
       <div id="dq-lignes"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="dvAddHon()">💼 Ajouter mes honoraires</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button></div>
       <input type="file" id="fi-fn" accept="image/*,.pdf" style="display:none">
       <div id="fn-box" class="fn-box" style="display:none"></div>
       <div id="dq-totaux"></div>
@@ -1103,7 +1103,7 @@ function renderDVView(){
       // Try to match with mat postes or mano
       const matchMat=c.postes.find(x=>x.name.toLowerCase().includes(p.name.toLowerCase().slice(0,5)));
       const matchMano=p.type==='mano'?mn:0;
-      const dep=p.type==='mano'?matchMano:(matchMat?matchMat.lignes.reduce((s,l)=>s+l.montant,0):0);
+      const dep=p.type==='hon'?0:p.type==='mano'?matchMano:(matchMat?matchMat.lignes.reduce((s,l)=>s+l.montant,0):0);
       const rest=p.montant-dep;
       return`<tr>
         <td><span style="margin-right:5px">${p.emoji||'🔨'}</span>${p.name}</td>
@@ -1135,6 +1135,7 @@ function openDevisEdit(){
         <option value="mano" ${p.type==='mano'?'selected':''}>MO</option>
         <option value="mat" ${p.type==='mat'?'selected':''}>Mat.</option>
         <option value="mixed" ${p.type==='mixed'?'selected':''}>Mixte</option>
+        <option value="hon" ${p.type==='hon'?'selected':''}>Honor.</option>
       </select></div>
       <button class="ib del" onclick="this.closest('[data-idx]').remove()">✕</button>
     </div>`).join('');
@@ -1802,7 +1803,7 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
 // Une ligne = main d'œuvre (mo) + fourniture (fo), par gamme. on = ligne retenue ; fourni = fourniture incluse (sinon fournie par le client).
 function g3(o){return{eco:toNum(o?.eco),std:toNum(o?.std),prem:toNum(o?.prem)};}
 function normL(l){const n={id:l.id||uid(),lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte),gamme:{eco:l.gamme?.eco||'',std:l.gamme?.std||'',prem:l.gamme?.prem||''},on:l.on!==false,fourni:l.fourni!==false};
-  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;return n;}
+  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.hon)n.hon=true;if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;return n;}
 function normDQ(d){d.lignes=(d.lignes||[]).map(normL);return d;}
 function lpu(l,g){return (l.mo[g]||0)+(l.fourni?(l.fo[g]||0):0);}
 function lt(l,g){return l.on?l.qte*lpu(l,g):0;}
@@ -1816,6 +1817,11 @@ function dvRender(){
   const addB=(lt,i)=>`<button class="dq-add" onclick="dvAddLine(${i})">+ Ajouter une ligne dans « ${esc(lt)} »</button>`;
   dq.lignes.forEach((l,i)=>{
     if(l.lot!==lot){if(lot!==null)h+=addB(lot,i-1);lot=l.lot;h+=`<div class="dq-lot" onclick="dvRenLot(${i})" title="Renommer ce poste">${esc(lot)} <span style="font-size:11px">✏️</span></div>`;}
+    if(l.hon){h+=`<div class="dq-l ${l.on?'':'off'}">
+      <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Ex. Honoraires de conception et suivi" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
+      <div class="dq-l2"><label>Montant HT<input data-hon type="number" step="0.01" min="0" value="${l.mo[dqG]||''}" onchange="dvSet(${i},'hon',this.value)"></label></div>
+      <div class="dq-l3"><span class="dq-mut">Vos honoraires, au forfait</span><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
+    </div>`;return;}
     const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
     h+=`<div class="dq-l ${l.on?'':'off'}">
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
@@ -1844,7 +1850,7 @@ function dvRender(){
   document.getElementById('dq-notes').innerHTML=(dq.hypotheses.length?`<div class="dq-nt"><strong>Hypothèses retenues</strong><ul>${li(dq.hypotheses)}</ul></div>`:'')+(dq.a_verifier.length?`<div class="dq-nt"><strong>À vérifier sur place</strong><ul>${li(dq.a_verifier)}</ul></div>`:'');
   const bc=document.getElementById('btn-dq-ch');if(bc)bc.textContent=dvLinkedC()?'🔄 Mettre à jour le chantier':'🏗️ Créer le chantier';
 }
-function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='mo'||k==='fo'){l[k][dqG]=toNum(v);if(l.src==='ia')l.src='';}else l[k]=v;dvRender();}
+function dvSet(i,k,v){const l=dq.lignes[i];if(k==='qte')l.qte=toNum(v);else if(k==='hon'){l.mo={eco:toNum(v),std:toNum(v),prem:toNum(v)};}else if(k==='mo'||k==='fo'){l[k][dqG]=toNum(v);if(l.src==='ia')l.src='';}else l[k]=v;dvRender();}
 function dvAllF(on){dq.lignes.forEach(l=>l.fourni=on);dvRender();notif(on?'🧰 Fournitures incluses':'👷 Main d\'œuvre seule — fournitures à la charge du client');}
 async function dvDel(i){if(!await uiConfirm('Supprimer définitivement cette ligne ?\n(Pour la retirer temporairement, décochez-la.)'))return;dq.lignes.splice(i,1);dvRender();}
 async function dvAddLine(i){
@@ -1853,6 +1859,10 @@ async function dvAddLine(i){
   dvRender();
   if(dqFocus!=null){const el=document.querySelectorAll('#dq-lignes .dq-des')[dqFocus];dqFocus=null;if(el){el.scrollIntoView({block:'center'});el.focus();}}
 }
+// Honoraires du professionnel : un montant au forfait, identique dans les trois gammes, sans fourniture.
+function dvAddHon(){if(!dq)return;let i=dq.lignes.findIndex(l=>l.hon);
+  if(i<0){dq.lignes.push(normL({lot:'Honoraires',designation:'Honoraires',unite:'forfait',qte:1,mo:{},fo:{},hon:true}));i=dq.lignes.length-1;}
+  dvRender();const el=document.querySelector('#dq-lignes [data-hon]');if(el){el.scrollIntoView({block:'center'});el.focus();}}
 async function dvRenLot(i){const old=dq.lignes[i].lot;const n=await uiPrompt('Nouveau nom du poste :',old);if(!n||!n.trim())return;dq.lignes.forEach(l=>{if(l.lot===old)l.lot=n.trim();});dvRender();}
 function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
@@ -1955,10 +1965,10 @@ function dvPrint(){
 
 async function dvToChantier(){
   if(!dq)return;dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();
-  const t=tvaRate(),lots={},onlyMO={};
-  dq.lignes.filter(l=>l.on).forEach(l=>{lots[l.lot]=(lots[l.lot]||0)+lt(l,dqG)*(1+t/100);if(!(l.fourni&&l.fo[dqG]>0))onlyMO[l.lot]=onlyMO[l.lot]!==false;else onlyMO[l.lot]=false;});
+  const t=tvaRate(),lots={},onlyMO={},honLots={};
+  dq.lignes.filter(l=>l.on).forEach(l=>{lots[l.lot]=(lots[l.lot]||0)+lt(l,dqG)*(1+t/100);if(l.hon)honLots[l.lot]=true;if(!(l.fourni&&l.fo[dqG]>0))onlyMO[l.lot]=onlyMO[l.lot]!==false;else onlyMO[l.lot]=false;});
   const em=n=>{n=na(n).toLowerCase();return /plomb|sanit/.test(n)?'🚿':/elec/.test(n)?'⚡':/carrel|faience|sol/.test(n)?'🧱':/peint/.test(n)?'🎨':/menuis|porte|fenetre/.test(n)?'🚪':/demol|depose/.test(n)?'🔨':/isol|platr|cloison/.test(n)?'🏠':/prepa|protect|nettoy/.test(n)?'🧹':/access/.test(n)?'🪞':'🔧';};
-  const postes=Object.entries(lots).map(([n,m])=>({id:uid(),emoji:em(n),name:n,montant:Math.round(m*100)/100,type:onlyMO[n]?'mano':'mixed'}));
+  const postes=Object.entries(lots).map(([n,m])=>({id:uid(),emoji:honLots[n]?'💼':em(n),name:n,montant:Math.round(m*100)/100,type:honLots[n]?'hon':onlyMO[n]?'mano':'mixed'}));
   let c=dvLinkedC();
   if(c){if(!await uiConfirm('Mettre à jour le budget du chantier « '+c.name+' » avec ce devis ?\nLes dépenses déjà saisies sont conservées.'))return;c.dvPostes=postes;if(!c.client&&dq.client)c.client=dq.client;}
   else{c={id:uid(),name:dq.titre+(dq.client?' — '+dq.client:''),client:dq.client||'',addr:dq.adresse,startDate:'',dvPostes:postes,postes:[],mano:[],tasks:[],paiements:[]};db.chantiers.unshift(c);dq.chantierId=c.id;}
