@@ -327,27 +327,15 @@ body:has(#page-list.active) #ouvriers{display:block}
 header{min-height:76px}header .logo{font-size:24px;padding:7px 12px;border-radius:10px}
 header .back-btn,header .back-btn:hover{background:#1A1714}
 .bras,.br,.fis{animation:none!important}.fis{opacity:0}
-#page-list .list-hdr{display:block;position:relative;height:196px;margin-bottom:12px}
-#page-list .list-hdr .pg-title{text-align:center;font-size:28px}
-#page-list .list-hdr .btn-p{position:absolute;left:50%;top:108px;transform:translateX(-50%);width:204px;justify-content:center;font-size:15px;padding:7px 4px;white-space:nowrap;z-index:2}
-.grue{position:absolute;inset:0;pointer-events:none}.grue i{position:absolute;display:block}
-.grue .mat{left:20px;top:50px;bottom:0;width:22px;border:solid #E6B800;border-width:0 4px;background:repeating-linear-gradient(45deg,transparent 0 8px,#E6B800 8px 11px,transparent 11px 16px),repeating-linear-gradient(-45deg,transparent 0 8px,#E6B800 8px 11px,transparent 11px 16px)}
-.grue .fle{left:0;width:calc(50% + 26px);top:50px;height:16px;border:solid #E6B800;border-width:3px 0;background:repeating-linear-gradient(60deg,transparent 0 7px,#E6B800 7px 9px,transparent 9px 14px),repeating-linear-gradient(-60deg,transparent 0 7px,#E6B800 7px 9px,transparent 9px 14px)}
-.grue .poids{left:0;top:66px;width:20px;height:18px;background:#1A1714;border-radius:2px}
-.grue .cab{left:42px;top:66px;width:22px;height:22px;background:#1A1714;border-radius:3px;border:3px solid #E6B800}
-.grue .chariot{left:calc(50% - 9px);top:64px;width:18px;height:7px;background:#1A1714;border-radius:2px}
-.grue .fil{left:calc(50% - 1px);top:70px;width:2px;height:16px;background:#1A1714}
-.grue .croc{left:calc(50% - 5px);top:82px;width:10px;height:10px;border:2px solid #1A1714;border-radius:50%}
-.grue svg{position:absolute;left:calc(50% - 96px);top:91px;width:192px;height:18px}
-.grue .base{left:4px;bottom:0;width:54px;height:10px;background:#1A1714;border-radius:3px 3px 0 0}
-#page-list:has(.empty) .grue .mat,#page-list:has(.empty) .grue .base{bottom:-112px}
-#page-list .empty{padding:56px 0 24px 26px}
-.grue .base{left:9px!important;width:44px!important}
-#page-list:has(.empty){--d:clamp(40px,calc(100vh - 540px),110px);--d:clamp(40px,calc(100dvh - 540px),110px)}
-#page-list:has(.empty) .list-hdr{height:calc(196px + var(--d))}
-#page-list:has(.empty) .grue{top:var(--d)}
-#page-list:has(.empty) .list-hdr .pg-title{padding-top:20px}
-#page-list:has(.empty) .list-hdr .btn-p{top:calc(108px + var(--d))}
+#page-list .list-hdr{display:block;position:relative;height:148px;margin:-18px 0 14px}
+#page-list .list-hdr .pg-title{position:absolute;left:0;right:0;top:108px;text-align:center;font-size:28px}
+#page-list .list-hdr .btn-p{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:204px;justify-content:center;font-size:15px;padding:7px 4px;white-space:nowrap;z-index:2}
+.attache{position:absolute;left:0;right:0;top:0;height:50px;pointer-events:none}.attache i{position:absolute;display:block}
+.attache .chariot{left:calc(50% - 11px);top:0;width:22px;height:8px;background:#1A1714;border-radius:0 0 3px 3px}
+.attache .fil{left:calc(50% - 1px);top:6px;width:2px;height:18px;background:#1A1714}
+.attache .croc{left:calc(50% - 5px);top:22px;width:10px;height:10px;border:2px solid #1A1714;border-radius:50%}
+.attache svg{position:absolute;left:calc(50% - 96px);top:31px;width:192px;height:18px}
+#page-list .empty{padding:32px 0 24px}
 #page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
 </style>
 </head>
@@ -382,7 +370,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <!-- LIST -->
 <div class="page active" id="page-list">
   <div class="list-hdr">
-    <div class="pg-title">Mes chantiers</div><div class="grue" aria-hidden="true"><i class="mat"></i><i class="fle"></i><i class="poids"></i><i class="cab"></i><i class="chariot"></i><i class="fil"></i><i class="croc"></i><svg viewBox="0 0 172 18" preserveAspectRatio="none"><path d="M2 18L86 1L170 18" fill="none" stroke="#1A1714" stroke-width="1.5"/></svg><i class="base"></i></div>
+    <div class="pg-title">Mes chantiers</div><div class="attache" aria-hidden="true"><i class="chariot"></i><i class="fil"></i><i class="croc"></i><svg viewBox="0 0 172 18" preserveAspectRatio="none"><path d="M2 18L86 1L170 18" fill="none" stroke="#1A1714" stroke-width="1.5"/></svg></div>
     <button class="btn btn-p" onclick="openNC()">+ Nouveau chantier</button>
   </div>
   <div id="rappels"></div>
