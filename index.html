@@ -624,7 +624,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="sum-strip">
     <div class="sum-box"><div class="lbl">Devis total TTC</div><div class="val" id="s-dv">—</div></div>
     <div class="sum-box"><div class="lbl">Dépensé</div><div class="val" id="s-dp">0 €</div><div class="pbar" style="margin-top:8px"><div class="pb" id="s-bar" style="width:0%"></div></div></div>
-    <div class="sum-box"><div class="lbl">Restant</div><div class="val" id="s-rs">—</div></div>
+    <div class="sum-box"><div class="lbl">Budget restant</div><div class="val" id="s-rs">—</div></div>
   </div>
 
   <!-- TABS -->
@@ -1543,7 +1543,7 @@ function renderTotal(){
     +'<div class="ts"><div class="ts-t">🧾 Matériaux — par facture</div>'+matSourceRows+'</div>'
     +'<div class="ts"><div class="ts-t">👷 Main d&apos;oeuvre factur&eacute;e</div>'+manoRows+'</div>'
     +'<div class="tr grand"><span>TOTAL DÉPENSÉ</span><span class="mono '+grandCls+'">'+fmt(tot)+'</span></div>'
-    +(dv?R('Devis total',fmt(dv))+R('Restant',fmt(dv-tot),restCls):'');
+    +(dv?R('Devis total',fmt(dv))+R('Budget restant',fmt(dv-tot),restCls):'');
 
   document.getElementById('total-content').innerHTML=html;
 }
