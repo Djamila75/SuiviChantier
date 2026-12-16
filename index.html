@@ -354,7 +354,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   .tbl-dep td:nth-child(5){grid-row:2;grid-column:4;font-size:13px;text-align:right}
   .tbl-dep.tbl-mano td:nth-child(3){grid-column:2/4}
   .tbl-dep.tbl-mano td:nth-child(4){grid-column:4;text-align:right;font-size:13px}
-  .tbl-dep td.act{grid-row:3;grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+  .tbl-dep td.act{grid-row:3;grid-column:1/-1;flex-wrap:wrap;display:flex;justify-content:flex-end;gap:8px}
   .tbl-dep .act span{display:inline}
   .tbl-dep .act .ib{font-size:12px;font-weight:600;border:1px solid var(--bdr);padding:6px 10px}
   .tbl-dep .act .ib.del{color:var(--red);background:var(--rl);border-color:var(--rl)}
@@ -427,7 +427,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="fr"><div class="fg"><label>Partir d'un modèle</label><select id="dq-mod" onchange="mdApply(this.value)"></select></div></div>
     <div id="dq-addhint" class="dq-warn" style="display:none"></div>
     <div class="fr"><div class="fg"><label>Type de travaux</label><input id="dq-tr" placeholder="Ex. rénovation salle de bain"></div></div>
-    <div class="fr"><div class="fg"><label>Description</label><textarea id="dq-desc" rows="4" placeholder="Ex. Salle de bain de 6 m², remplacer la baignoire par une douche à l'italienne, refaire carrelage sol et murs, nouveau meuble vasque, WC suspendu."></textarea></div></div>
+    <div class="fr"><div class="fg"><label>Description</label><textarea id="dq-desc" rows="4" placeholder="Ex. Salle de bain de 6 m², remplacer la baignoire par une douche à l'italienne, refaire carrelage sol et murs, nouveau meuble vasque, WC suspendu."></textarea><div style="margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('dq-desc',this)">🎤 Dicter</button></div></div></div>
     <div class="dz" id="dz-dq" onclick="document.getElementById('fi-dq').click()">
       <div style="font-size:26px;margin-bottom:6px">📷</div>
       <div class="dz-sub">Photos du chantier (jusqu'à 5)</div>
@@ -693,6 +693,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="sum-box"><div class="lbl">Budget restant</div><div class="val" id="s-rs">—</div></div>
   </div>
 
+  <details class="card" id="notes-card">
+    <summary style="cursor:pointer;font-weight:600">📝 Descriptif et notes du chantier <span id="nt-count" style="color:var(--mut);font-weight:400"></span></summary>
+    <textarea id="nt-tx" rows="3" placeholder="Écrivez ou dictez : travaux à faire, demande du client, point du jour…" style="width:100%;margin:10px 0 8px;font:inherit;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('nt-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="noteAdd()">Ajouter la note</button></div>
+    <div id="nt-list"></div>
+  </details>
+
   <!-- TABS -->
   <div class="tabs">
     <button class="tab active" onclick="swTab('mat')">🧱 Matériaux</button>
@@ -829,6 +836,17 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
 </div></div>
 
+<div class="mbg" id="m-split"><div class="modal">
+  <div style="font-weight:700;margin-bottom:4px">↔ Répartir entre chantiers</div>
+  <div id="sp-title" style="font-size:12px;color:var(--mut);margin-bottom:10px"></div>
+  <div class="fg" style="margin-bottom:8px"><label>Je répartis en</label><select id="sp-mode" onchange="splitCalc()"><option value="pct">Pourcentage (%)</option><option value="qte">Quantité (m, pots, sacs…)</option><option value="eur">Montant (€)</option></select></div>
+  <div class="fg" id="sp-qbox" style="display:none;margin-bottom:8px"><label>Quantité totale achetée</label><input type="number" id="sp-qte" min="0" step="any" oninput="splitCalc()" placeholder="Ex. 100"></div>
+  <div style="font-size:12px;font-weight:600;margin-bottom:4px">Part pour les autres chantiers</div>
+  <div id="sp-rows"></div>
+  <button class="btn btn-s btn-sm" onclick="splitRow()">+ Ajouter un chantier</button>
+  <div id="sp-sum" style="margin-top:10px;font-size:13px;font-weight:600"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn btn-s btn-sm" onclick="splitEnd(false)">Annuler</button><button class="btn btn-p btn-sm" onclick="splitEnd(true)">Valider</button></div>
+</div></div>
 <div class="mbg" id="m-logo"><div class="modal">
   <div style="font-weight:700;margin-bottom:6px">Recadrer le logo</div>
   <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Glissez le doigt d'un coin à l'autre du logo.</p>
@@ -1081,8 +1099,8 @@ async function accDelete(){if(!SESS)return;
   try{const r=await fetch(SB_URL+'/rest/v1/rpc/delete_my_account',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error();}
   catch(e){notif('⚠️ Suppression impossible, vérifiez la connexion et réessayez');return;}
   [SKEY,SKEY+'-ent',SKEY+'-at',SKEY+'-dirty'].forEach(k=>localStorage.removeItem(k));sessSet(null);location.reload();}
-function goHome(){cId=null;document.getElementById('hR').innerHTML='';showPg('list');renderList();}
-function openC(id){cId=id;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;showPg('detail');swTab('mat');renderDetail();}
+function goHome(){dictStop();cId=null;document.getElementById('hR').innerHTML='';showPg('list');renderList();}
+function openC(id){dictStop();document.getElementById('nt-tx').value='';cId=id;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;showPg('detail');swTab('mat');renderDetail();}
 
 // ═══ LIST ═══
 function renderList(){
@@ -1128,6 +1146,7 @@ function dossierHtml(c){
   const D=(db.devis||[]).filter(d=>d.chantierId===c.id),F=(db.factures||[]).filter(f=>f.chantierId===c.id);
   return`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dossier ${esc(c.name)}</title><style>body{font-family:Arial,sans-serif;margin:16px;color:#111}table{border-collapse:collapse;width:100%;margin-bottom:12px;font-size:13px}th,td{border:1px solid #ccc;padding:5px;text-align:left;vertical-align:top}h1{font-size:20px}h2{font-size:15px;margin-top:20px}</style></head><body>
 <h1>Dossier du chantier : ${esc(c.name)}</h1><p>${[c.client,c.addr,c.startDate&&'Démarré le '+c.startDate].filter(Boolean).map(esc).join('<br>')}</p>
+${tab('Descriptif et notes',['Date','Note'],(c.notes||[]).map(n=>[new Date(n.at).toLocaleDateString('fr-FR'),n.txt]))}
 ${tab('Totaux',['',''],[['Devis du chantier',fmt(dv)],['Matériaux',fmt(mat)],['Main d’œuvre',fmt(mo)],['Total des dépenses',fmt(mat+mo)],['Encaissements',fmt(pay)]])}
 ${tab('Postes du devis',['Poste','Montant'],c.dvPostes.map(p=>[p.name,fmt(p.montant)]))}
 ${tab('Matériaux',['Rubrique','Description','Date','Source','Montant','Note'],c.postes.flatMap(p=>p.lignes.map(l=>[p.name,l.desc,l.date||'',l.source||'',fmt(l.montant),l.note||''])))}
@@ -1187,7 +1206,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderDep();renderPay();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();renderTotal();
+  renderDVView();renderDep();renderPay();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();renderTotal();renderNotes(c);
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1351,7 +1370,7 @@ function renderPostes(){
           <td><span class="tag tag-${l.type||'achat'}">${l.type||'achat'}</span></td>
           <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
           <td class="mono r">${fmt(l.montant)}</td>
-          <td class="act"><button class="ib" onclick="openEL('mat','${p.id}','${l.id}')">✏️<span> Modifier</span></button><button class="ib del" onclick="delL('mat','${p.id}','${l.id}')">✕<span> Supprimer</span></button></td>
+          <td class="act"><button class="ib" onclick="openEL('mat','${p.id}','${l.id}')">✏️<span> Modifier</span></button><button class="ib" title="Répartir entre chantiers" onclick="splitLine('${p.id}','${l.id}')">↔<span> Répartir</span></button><button class="ib del" onclick="delL('mat','${p.id}','${l.id}')">✕<span> Supprimer</span></button></td>
         </tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--mut);font-size:12px;text-align:center;padding:10px">Aucune dépense</p>`}
         <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
           <button class="btn btn-sm btn-s" onclick="openManual('mat','${p.id}')">+ Ajouter</button>
@@ -1523,7 +1542,7 @@ IMPORTANT : Ce sont des achats de matériaux, PAS de la main d'oeuvre.
 Postes existants : ${postes}.
 Extrait chaque article, regroupe par catégorie et assigne au poste approprié.
 Réponds UNIQUEMENT en JSON valide sans backticks :
-{"fournisseur":"","date":"YYYY-MM-DD ou null","montantTotal":0,"type":"achat","lignes":[{"poste":"","description":"article ou groupe d articles","montant":0,"note":""}]}`;
+{"fournisseur":"","date":"YYYY-MM-DD ou null","montantTotal":0,"type":"achat","lignes":[{"poste":"","description":"article ou groupe d articles","quantite":null,"unite":"","montant":0,"note":""}]}`;
       } else {
         prompt=`Tu analyses une FACTURE DE PRESTATION (main d'oeuvre) d'un artisan ou d'une entreprise de chantier.
 Ce sont des prestations de travail, pas des achats de matériaux.
@@ -1549,13 +1568,13 @@ function renderRes(type){
   const el=document.getElementById('res-'+type);el.style.display='block';
   let html='';
   if(type==='mat'){
-    html=`<div class="tbl-scroll"><table class="tbl" style="margin-bottom:10px"><thead><tr><th>Description</th><th>Montant</th><th>Poste</th></tr></thead><tbody>
-    ${r.lignes.map((l,i)=>`<tr><td>${l.description}</td><td class="mono">${fmt(l.montant)}</td>
-    <td><select class="rp" data-idx="${i}" style="font-size:11px;padding:3px 6px;border:1px solid var(--bdr);border-radius:4px;background:var(--bg)">
-      ${c.postes.map(p=>`<option value="${p.id}" ${p.name.toLowerCase().includes(l.poste.toLowerCase().slice(0,4))?'selected':''}>${p.name}</option>`).join('')}
-      <option value="__new__">+ Créer : ${l.poste}</option>
-    </select></td></tr>`).join('')}
-    </tbody></table></div>`;
+    html=(r.lignes.length>1?`<button class="btn btn-s btn-sm" style="margin-bottom:8px" onclick="splitDoc()">↔ Répartir tout le ticket entre chantiers</button>`:'')+r.lignes.map((l,i)=>`<div style="border-bottom:1px solid var(--bdr);padding:9px 0">
+    <div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:13px">${esc(l.description)}${l.quantite?` <span style="color:var(--mut)">(${esc(l.quantite)} ${esc(l.unite||'')})</span>`:''}</span><span class="mono">${fmt(l.montant)}</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><select class="rp" data-idx="${i}" style="flex:1;min-width:140px;font-size:12px;padding:6px;border:1px solid var(--bdr);border-radius:4px;background:var(--bg)">
+      ${c.postes.map(p=>`<option value="${p.id}" ${p.name.toLowerCase().includes(String(l.poste||'').toLowerCase().slice(0,4))?'selected':''}>${esc(p.name)}</option>`).join('')}
+      <option value="__new__">+ Créer : ${esc(l.poste)}</option>
+    </select><button class="btn btn-s btn-sm" onclick="splitRes(${i})">↔ Répartir</button></div>
+    <div class="rp-split" style="font-size:12px;color:var(--mut);margin-top:4px">${splitText(l)}</div></div>`).join('');
   } else {
     html=`<div class="tbl-scroll"><table class="tbl" style="margin-bottom:10px"><thead><tr><th>Prestation</th><th>Montant</th></tr></thead><tbody>
     ${r.prestations.map(l=>`<tr><td>${l.description}</td><td class="mono">${fmt(l.montant)}</td></tr>`).join('')}
@@ -1568,11 +1587,12 @@ function renderRes(type){
 function importRes(type){
   const r=parsedRes[type];if(!r)return;const c=getC();const date=document.getElementById('rd-'+type)?.value||tod();
   if(type==='mat'){
-    document.querySelectorAll('.rp').forEach((sel,i)=>{
+    document.querySelectorAll('#rc-mat .rp').forEach((sel,i)=>{
       const l=r.lignes[i];let pid=sel.value;
-      if(pid==='__new__'){const np={id:uid(),name:l.poste,budget:0,lignes:[]};c.postes.push(np);pid=np.id;}
-      const p=c.postes.find(x=>x.id===pid);
-      if(p)p.lignes.push({id:uid(),desc:l.description,montant:l.montant||0,date,type:'achat',source:r.fournisseur||'Import IA',note:l.note||''});
+      const name=pid==='__new__'?(l.poste||'Matériaux divers'):c.postes.find(x=>x.id===pid)?.name;
+      const line={desc:l.description,montant:l.montant||0,date,type:'achat',source:r.fournisseur||'Import IA',note:l.note||''};
+      const reste=shareOut(line,name,l.split||[]);
+      if(reste!==0||!(l.split||[]).length){if(pid==='__new__')pid=posteOf(c,name).id;const p=c.postes.find(x=>x.id===pid);if(p)p.lignes.push({...line,id:uid(),montant:reste});}
     });
     notif(`✅ ${r.lignes.length} ligne(s) importée(s)`);
   } else {
@@ -1581,6 +1601,64 @@ function importRes(type){
   }
   sv();resetAI(type);renderDetail();
 }
+// ═══ ACHATS GROUPÉS : répartir une dépense entre plusieurs chantiers ═══
+// Une répartition = liste de parts {cid, ratio, label} pour les AUTRES chantiers ; le reste demeure sur le chantier ouvert.
+const r2=n=>Math.round(n*100)/100;
+let spCtx=null;
+function splitOthers(){return db.chantiers.filter(x=>x.id!==cId);}
+function splitOpen(o){return new Promise(res=>{if(!splitOthers().length){notif('Créez d\'abord un second chantier');res(null);return;}
+  spCtx={...o,res};document.getElementById('sp-title').textContent=o.title+' · '+fmt(o.total);
+  const m=document.getElementById('sp-mode');m.querySelector('[value=qte]').disabled=!!o.noQte;m.value=!o.noQte&&o.qte?'qte':'pct';
+  document.getElementById('sp-qte').value=o.qte||'';document.getElementById('sp-rows').innerHTML='';splitRow();oM('m-split');});}
+function splitRow(){const d=document.createElement('div');d.className='sp-row';d.style.cssText='display:flex;gap:6px;margin-bottom:6px';
+  d.innerHTML=`<select style="flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)">${splitOthers().map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input type="number" min="0" step="any" oninput="splitCalc()" style="width:90px;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)"><button class="ib" onclick="this.parentNode.remove();splitCalc()">✕</button>`;
+  const n=document.querySelectorAll('.sp-row').length;document.getElementById('sp-rows').appendChild(d);d.querySelector('select').selectedIndex=Math.min(n,splitOthers().length-1);splitCalc();}
+function splitRead(){const mode=document.getElementById('sp-mode').value,qt=toNum(document.getElementById('sp-qte').value),T=spCtx.total,unit=spCtx.unite||'';
+  if(mode==='qte'&&!(qt>0))return{err:'Indiquez la quantité totale achetée'};
+  const parts=[];let sum=0;
+  for(const row of document.querySelectorAll('.sp-row')){const v=toNum(row.querySelector('input').value);if(!(v>0))continue;
+    const ratio=mode==='pct'?v/100:mode==='qte'?v/qt:(T?v/T:0);sum+=ratio;
+    parts.push({cid:row.querySelector('select').value,ratio,label:mode==='pct'?v+' %':mode==='qte'?v+' '+unit+' sur '+qt:fmt(v)});}
+  if(sum>1.000001)return{err:'La répartition dépasse le total'};
+  return{parts,reste:r2(T-parts.reduce((s,p)=>s+r2(T*p.ratio),0))};}
+function splitCalc(){if(!spCtx)return;document.getElementById('sp-qbox').style.display=document.getElementById('sp-mode').value==='qte'?'':'none';
+  const x=splitRead(),el=document.getElementById('sp-sum');el.style.color=x.err?'var(--red)':'';el.textContent=x.err||'Reste sur « '+getC().name+' » : '+fmt(x.reste);}
+function splitEnd(ok){if(!spCtx)return;let parts=null;if(ok){const x=splitRead();if(x.err){notif('⚠️ '+x.err);return;}parts=x.parts;}
+  const r=spCtx.res;spCtx=null;cM('m-split');r(parts);}
+function splitText(l){return(l.split||[]).map(p=>'→ '+esc(db.chantiers.find(x=>x.id===p.cid)?.name||'?')+' : '+esc(p.label)+' ('+fmt(r2((l.montant||0)*p.ratio))+')').join('<br>');}
+function posteOf(c,name){let p=c.postes.find(x=>x.name.toLowerCase()===String(name).toLowerCase());if(!p){p={id:uid(),name,budget:0,lignes:[]};c.postes.push(p);}return p;}
+// Ajoute les parts aux autres chantiers (même rubrique) et renvoie le montant qui reste
+function shareOut(line,poste,parts){let reste=line.montant;
+  parts.forEach(s=>{const t=db.chantiers.find(x=>x.id===s.cid);if(!t)return;const m=r2(line.montant*s.ratio);reste=r2(reste-m);
+    posteOf(t,poste).lignes.push({...line,id:uid(),montant:m,note:[line.note,'Achat groupé : '+s.label].filter(Boolean).join(' · ')});});
+  return reste;}
+async function splitRes(i){const l=parsedRes.mat.lignes[i];const p=await splitOpen({title:l.description,total:l.montant,qte:toNum(l.quantite)||'',unite:l.unite});
+  if(!p)return;l.split=p;document.querySelectorAll('#rc-mat .rp-split')[i].innerHTML=splitText(l);}
+async function splitDoc(){const L=parsedRes.mat.lignes;const p=await splitOpen({title:'Tout le ticket',total:r2(L.reduce((s,l)=>s+(l.montant||0),0)),noQte:true});
+  if(!p)return;L.forEach((l,i)=>{l.split=p;document.querySelectorAll('#rc-mat .rp-split')[i].innerHTML=splitText(l);});}
+async function splitLine(pid,lid){const c=getC(),P=c.postes.find(x=>x.id===pid),l=P?.lignes.find(x=>x.id===lid);if(!l)return;
+  const parts=await splitOpen({title:l.desc,total:l.montant,qte:toNum(l.quantite)||'',unite:l.unite});if(!parts||!parts.length)return;
+  const reste=shareOut({...l},P.name,parts);if(reste===0)P.lignes=P.lignes.filter(x=>x.id!==lid);else{l.montant=reste;l.note=[l.note,'Réparti sur plusieurs chantiers'].filter(Boolean).join(' · ');}
+  sv();renderDetail();notif('✅ Dépense répartie');}
+
+// ═══ NOTES DU CHANTIER ET DICTÉE ═══
+let dictRec=null,dictBtn=null;
+function dictStop(){const r=dictRec;dictRec=null;if(r){try{r.stop();}catch(e){}}if(dictBtn){dictBtn.textContent='🎤 Dicter';dictBtn=null;}}
+function dictate(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(dictRec){dictStop();return;}
+  if(!SR){notif('Dictée non disponible ici : utilisez le micro du clavier');document.getElementById(id).focus();return;}
+  const ta=document.getElementById(id),rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.continuous=false;
+  rec.onresult=e=>{const t=[...e.results].slice(e.resultIndex).map(r=>r[0].transcript.trim()).join(' ');if(t){ta.value=(ta.value.trim()?ta.value.trim()+' ':'')+t;ta.dispatchEvent(new Event('input'));}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){notif('⚠️ Autorisez le micro dans le navigateur');dictStop();}else if(e.error!=='no-speech'){notif('⚠️ Dictée interrompue');dictStop();}};
+  // Une phrase par écoute : on relance tant que l'utilisateur n'a pas arrêté
+  rec.onend=()=>{if(dictRec===rec){try{rec.start();}catch(e){dictStop();}}};
+  dictRec=rec;dictBtn=btn;btn.textContent='⏹ Arrêter';try{rec.start();}catch(e){dictStop();}}
+function noteAdd(){dictStop();const c=getC(),ta=document.getElementById('nt-tx'),t=ta.value.trim();if(!t){notif('La note est vide');return;}
+  (c.notes=c.notes||[]).unshift({id:uid(),at:Date.now(),txt:t});ta.value='';sv();renderNotes(c);notif('✅ Note ajoutée');}
+async function noteDel(id){const c=getC();if(!await uiConfirm('Supprimer cette note ?'))return;c.notes=c.notes.filter(n=>n.id!==id);sv();renderNotes(c);}
+function renderNotes(c){const L=c.notes||[];document.getElementById('nt-count').textContent=L.length?'('+L.length+')':'';
+  document.getElementById('nt-list').innerHTML=L.map(n=>`<div style="border-top:1px solid var(--bdr);padding:9px 0;margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>${new Date(n.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span><button class="ib del" onclick="noteDel('${n.id}')">✕</button></div><div style="white-space:pre-wrap;font-size:13px">${esc(n.txt)}</div></div>`).join('');}
+
 function resetAI(type){selFiles[type]=[];parsedRes[type]=null;document.getElementById('fi-'+type).value='';document.getElementById('fp-'+type).innerHTML='';document.getElementById('aip-'+type).style.display='none';document.getElementById('res-'+type).style.display='none';document.getElementById('btn-'+type).disabled=true;}
 
 // ═══ TOTAL ═══
@@ -1781,7 +1859,7 @@ window.openEL=openEL;window.saveEL=saveEL;window.delL=delL;
 window.analyzeDoc=analyzeDoc;window.resetAI=resetAI;window.importRes=importRes;
 window.rmF=rmF;window.prevM=prevM;window.nextM=nextM;window.selD=selD;
 window.openAT=openAT;window.saveTsk=saveTsk;window.openET=openET;window.saveET=saveET;
-window.delT=delT;window.togT=togT;window.exportCSV=exportCSV;window.dossier=dossier;
+window.delT=delT;window.togT=togT;window.exportCSV=exportCSV;window.dossier=dossier;window.dictate=dictate;window.noteAdd=noteAdd;window.noteDel=noteDel;window.splitLine=splitLine;window.splitRes=splitRes;window.splitDoc=splitDoc;window.splitRow=splitRow;window.splitCalc=splitCalc;window.splitEnd=splitEnd;
 
 // ═══ INIT ═══
 
