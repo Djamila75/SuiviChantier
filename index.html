@@ -351,6 +351,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis</button>
   <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
   <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Ma grille</button>
+  <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Réglages</button>
 </nav>
 <div id="auth" class="auth" style="display:none"><div class="auth-box">
@@ -463,6 +464,42 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <div class="page" id="page-grille">
   <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
   <div class="card"><div id="px-body"></div></div>
+</div>
+
+<!-- SHOPPING PRO -->
+<div class="page" id="page-shop">
+  <div class="list-hdr"><div class="pg-title">Shopping pro</div></div>
+  <div class="card">
+    <div class="card-title">🔎 Chercher chez un fournisseur</div>
+    <div class="fr"><div class="fg"><label>Fournisseur</label><select id="sh-site" onchange="shSiteChange()"></select></div></div>
+    <div class="fr"><div class="fg"><label>Produit ou référence</label><input id="sh-q" placeholder="ex. carrelage, ou une référence" onkeydown="if(event.key==='Enter')shGo()"></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="shGo()">🔎 Chercher</button><button class="btn btn-s btn-sm" onclick="shHome()">🏬 Ouvrir le site</button></div>
+    <p class="reg-h" id="sh-how" style="margin:8px 0 0"></p>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:12px">⚙️ Gérer les fournisseurs</summary>
+      <p class="reg-h" style="margin-top:8px">Pour arriver directement sur la recherche d'un site : faites-y une recherche « carrelage », copiez l'adresse de la page et collez-la ci-dessous.</p>
+      <div class="fr"><div class="fg"><label>Adresse de recherche de ce fournisseur</label><input id="sh-tpl" placeholder="Coller l'adresse contenant « carrelage »"></div></div>
+      <button class="btn btn-s btn-sm" onclick="shSaveTpl()">💾 Enregistrer l'adresse</button>
+      <button class="btn btn-d btn-sm" id="sh-del" onclick="shDelSite()">Supprimer ce fournisseur</button>
+      <div class="fr" style="margin-top:14px"><div class="fg"><label>Nouveau fournisseur</label><input id="sh-nm" placeholder="Nom"></div><div class="fg"><label>Site</label><input id="sh-url" placeholder="www.exemple.fr"></div></div>
+      <button class="btn btn-s btn-sm" onclick="shAddSite()">+ Ajouter à la liste</button>
+    </details>
+  </div>
+  <div class="card">
+    <div class="card-title">➕ Enregistrer un produit</div>
+    <p class="reg-h">Sur le site, faites une capture d'écran de la fiche produit : l'IA remplit les champs. Vous pouvez aussi les saisir.</p>
+    <button class="btn btn-s btn-sm" onclick="document.getElementById('fi-sh').click()">📸 Lire une capture d'écran</button>
+    <input type="file" id="fi-sh" accept="image/*">
+    <div id="sh-ai" class="reg-h" style="margin:6px 0"></div>
+    <div class="fr"><div class="fg"><label>Produit</label><input id="sh-pn"></div></div>
+    <div class="fr"><div class="fg"><label>Référence</label><input id="sh-pr"></div><div class="fg"><label>Unité</label><select id="sh-pu"><option>u</option><option>m²</option><option>ml</option><option>boîte</option><option>sac</option><option>lot</option></select></div></div>
+    <div class="fr"><div class="fg"><label>Prix HT (€)</label><input id="sh-ht" inputmode="decimal" oninput="shPrice('ht')"></div><div class="fg"><label>Prix TTC (€)</label><input id="sh-ttc" inputmode="decimal" oninput="shPrice('ttc')"></div><div class="fg"><label>TVA</label><select id="sh-tva" onchange="shPrice('ttc')"><option value="20">20 %</option><option value="10">10 %</option><option value="5.5">5,5 %</option></select></div></div>
+    <div class="fr"><div class="fg"><label>Lien de la fiche (facultatif)</label><input id="sh-pl" inputmode="url"></div></div>
+    <button class="btn btn-p btn-sm" onclick="shSaveProd()">💾 Enregistrer le produit</button>
+  </div>
+  <div class="card">
+    <div class="card-title">📦 Mes produits</div>
+    <div id="sh-list"></div>
+  </div>
 </div>
 
 <!-- REGLAGES -->
@@ -973,6 +1010,7 @@ function nav(p){document.getElementById('accMenu')?.classList.remove('open');
   if(p==='devis')return openDevis();
   cId=null;document.getElementById('hR').innerHTML='';showPg(p);
   if(p==='fact')fcRender();
+  if(p==='shop')shRender();
   if(p==='grille')prixRender();
   if(p==='reg'){entLoad();mdList();regAcc();}
 }
@@ -2494,6 +2532,87 @@ function fnAdd(){const lot=document.getElementById('fn-lot').value.trim()||'Four
   document.getElementById('fn-box').style.display='none';fnRes=null;dvRender();notif('📥 '+L.length+' article(s) ajouté(s) au devis');}
 
 document.getElementById('fi-fn').addEventListener('change',e=>{fnImport(Array.from(e.target.files));e.target.value='';});
+// ═══ SHOPPING PRO ═══
+// home : page d'accueil. cat : pages rayon connues. tpl : adresse de recherche ({q} = mot cherché), ajoutée par l'utilisateur.
+const SH_BASE=[
+  {id:'pointp',nm:'Point P',home:'https://www.pointp.fr/',cat:{faience:'https://www.pointp.fr/carrelage-mur-salle-de-bains-credence-cuisine-faience'}},
+  {id:'plateforme',nm:'La Plateforme du Bâtiment',home:'https://www.laplateforme.com/'},
+  {id:'leroy',nm:'Leroy Merlin',home:'https://www.leroymerlin.fr/',tpl:'https://www.leroymerlin.fr/search?q={q}'},
+  {id:'casto',nm:'Castorama',home:'https://www.castorama.fr/',tpl:'https://www.castorama.fr/search?term={q}'},
+  {id:'depot',nm:'Brico Dépôt',home:'https://www.bricodepot.fr/',tpl:'https://www.bricodepot.fr/?search-term={q}'},
+  {id:'cash',nm:'Brico Cash',home:'https://www.bricocash.fr/',cat:{carrelage:'https://www.bricocash.fr/produits/revetements-sols-murs/carrelage/sols-interieurs.html'}},
+  {id:'rama',nm:'Bricorama',home:'https://www.bricorama.fr/',cat:{carrelage:'https://www.bricorama.fr/c/revetements-de-sol-et-mur/carrelage/em15002'}}
+];
+let shCur='pointp';
+function shData(){db.shop=db.shop||{};const d=db.shop;d.sites=d.sites||[];d.tpl=d.tpl||{};d.off=d.off||[];d.prods=d.prods||[];return d;}
+function shSites(){const d=shData();return SH_BASE.filter(x=>!d.off.includes(x.id)).concat(d.sites);}
+function shSite(){return shSites().find(x=>x.id===shCur)||shSites()[0];}
+function shUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return x.hostname.includes('.')?x.href:'';}catch(e){return '';}}
+function shKey(q){return String(q).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function shOpen(u){window.open(u,'_blank','noopener');}
+function shRender(){const L=shSites(),el=document.getElementById('sh-site');
+  if(L.length&&!L.some(x=>x.id===shCur))shCur=L[0].id;
+  el.innerHTML=L.map(x=>`<option value="${x.id}">${esc(x.nm)}</option>`).join('');el.value=shCur;shSiteChange();shList();}
+function shSiteChange(){shCur=document.getElementById('sh-site').value;const x=shSite();if(!x)return;
+  const u=shData().tpl[x.id]||'',t=u||x.tpl;document.getElementById('sh-tpl').value=u;
+  document.getElementById('sh-how').textContent=t?'Recherche directe sur le site '+x.nm+'.':'Rayons connus ouverts directement. Sinon, la recherche passe par Google, limitée au site '+x.nm+'.';}
+function shHome(){const x=shSite();if(x)shOpen(x.home);}
+function shGo(){const x=shSite(),q=document.getElementById('sh-q').value.trim();if(!x)return;if(!q)return shOpen(x.home);
+  const u=shData().tpl[x.id],c=x.cat&&x.cat[shKey(q)],t=u||(c?'':x.tpl);
+  if(!u&&c)return shOpen(c);
+  if(t)return shOpen(t.replace('{q}',encodeURIComponent(q)));
+  shOpen('https://www.google.com/search?q='+encodeURIComponent(q+' site:'+new URL(x.home).hostname.replace(/^www\./,'')));}
+function shSaveTpl(){const x=shSite(),v=document.getElementById('sh-tpl').value.trim(),d=shData();if(!x)return;
+  if(!v){delete d.tpl[x.id];sv();shSiteChange();notif('✅ Adresse retirée');return;}
+  const t=v.includes('{q}')?v:v.replace(/carrelage/i,'{q}');
+  if(!t.includes('{q}')||!shUrl(t.replace('{q}','x'))){notif('⚠️ L\'adresse doit contenir le mot « carrelage »');return;}
+  d.tpl[x.id]=/^https?:\/\//i.test(t)?t:'https://'+t;sv();shSiteChange();notif('✅ Recherche directe enregistrée');}
+function shAddSite(){const nm=document.getElementById('sh-nm').value.trim(),u=shUrl(document.getElementById('sh-url').value);
+  if(!nm||!u){notif('⚠️ Indiquez un nom et une adresse de site');return;}
+  const id=uid();shData().sites.push({id,nm,home:u});shCur=id;sv();['sh-nm','sh-url'].forEach(k=>document.getElementById(k).value='');shRender();notif('✅ Fournisseur ajouté');}
+async function shDelSite(){const x=shSite();if(!x||!await uiConfirm('Supprimer « '+x.nm+' » de la liste ?'))return;const d=shData();
+  if(SH_BASE.some(b=>b.id===x.id))d.off.push(x.id);else d.sites=d.sites.filter(s=>s.id!==x.id);delete d.tpl[x.id];sv();shRender();}
+function shPrice(from){const k=1+toNum(document.getElementById('sh-tva').value)/100,ht=document.getElementById('sh-ht'),ttc=document.getElementById('sh-ttc');
+  const f=n=>n?(Math.round(n*100)/100).toFixed(2).replace('.',','):'';
+  if(from==='ht')ttc.value=f(toNum(ht.value)*k);else ht.value=f(toNum(ttc.value)/k);}
+function shSaveProd(){const g=k=>document.getElementById('sh-'+k).value.trim();const nom=g('pn');let ht=toNum(g('ht')),ttc=toNum(g('ttc'));
+  if(!nom||!(ttc>0)){notif('⚠️ Indiquez au moins le produit et son prix');return;}
+  shData().prods.unshift({id:uid(),nom,ref:g('pr'),unite:g('pu'),ht,ttc,tva:toNum(g('tva')),url:shUrl(g('pl')),fournisseur:shSite()?.nm||''});
+  sv();['pn','pr','ht','ttc','pl'].forEach(k=>document.getElementById('sh-'+k).value='');document.getElementById('sh-ai').textContent='';shList();notif('✅ Produit enregistré');}
+function shList(){const L=shData().prods,el=document.getElementById('sh-list');
+  if(!L.length){el.innerHTML='<div class="dq-mut">Aucun produit enregistré.</div>';return;}
+  const opts='<option value="">— Ajouter à… —</option>'+db.chantiers.map(c=>`<optgroup label="${esc(c.name)}">`+c.postes.map(p=>`<option value="${c.id}|${p.id}">${esc(p.name)}</option>`).join('')+`<option value="${c.id}|new">+ Nouveau poste « Fournitures »</option></optgroup>`).join('')+(dq&&dq.lignes.length?`<option value="devis">📝 Devis en cours ${esc(dq.num||'')}</option>`:'');
+  el.innerHTML=L.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
+    <div style="font-weight:600">${esc(p.nom)}</div>
+    <div style="font-size:11px;color:var(--mut)">${esc([p.fournisseur,p.ref?'réf. '+p.ref:''].filter(Boolean).join(' · '))}</div>
+    <div class="mono" style="margin:3px 0 6px">${fmt(p.ht)} HT · ${fmt(p.ttc)} TTC / ${esc(p.unite)}</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <input id="q-${p.id}" type="text" inputmode="decimal" value="1" aria-label="Quantité" style="width:56px;padding:6px;border:1px solid var(--bdr);border-radius:6px">
+      <select id="t-${p.id}" style="flex:1;min-width:130px;padding:6px;border:1px solid var(--bdr);border-radius:6px">${opts}</select>
+      <button class="btn btn-p btn-sm" onclick="shUse('${p.id}')">Ajouter</button>
+      ${p.url?`<button class="btn btn-s btn-sm" onclick="shOpen(shData().prods.find(x=>x.id==='${p.id}').url)">Fiche</button>`:''}
+      <button class="dq-x" aria-label="Supprimer" onclick="shDelProd('${p.id}')">✕</button>
+    </div></div>`).join('');}
+function shUse(id){const p=shData().prods.find(x=>x.id===id),to=document.getElementById('t-'+id).value,q=toNum(document.getElementById('q-'+id).value);
+  if(!p)return;if(!to){notif('⚠️ Choisissez où l\'ajouter');return;}if(!(q>0)){notif('⚠️ Indiquez la quantité');return;}
+  if(to==='devis'){const c=tvaRate()===0?p.ttc:p.ht,n=normL({lot:'Fournitures',designation:p.nom,unite:p.unite,qte:q,mo:{eco:0,std:0,prem:0},fo:{eco:c,std:c,prem:c}});
+    n.produit={nom:p.nom,ref:p.ref,fournisseur:p.fournisseur,prix:p.ht,ttc:p.ttc,url:p.url};n.src='fournisseur';dq.lignes.push(n);dvRender();notif('📥 Ajouté au devis en cours');return;}
+  const [cid,pid]=to.split('|'),c=db.chantiers.find(x=>x.id===cid);if(!c)return;
+  let po=c.postes.find(x=>x.id===pid);if(!po){po={id:uid(),name:'Fournitures',budget:0,lignes:[]};c.postes.push(po);}
+  po.lignes.push({id:uid(),desc:p.nom+(q!==1?' × '+String(q).replace('.',','):''),montant:Math.round(p.ttc*q*100)/100,date:tod(),source:p.fournisseur,note:p.ref?'réf. '+p.ref:'',type:'achat'});
+  sv();shList();notif('✅ Ajouté au chantier « '+c.name+' »');}
+async function shDelProd(id){if(!await uiConfirm('Supprimer ce produit ?'))return;const d=shData();d.prods=d.prods.filter(x=>x.id!==id);sv();shList();}
+const SH_TOOL={name:'produit',description:'Enregistre le produit lu sur la capture.',input_schema:{type:'object',properties:{nom:{type:'string'},reference:{type:'string'},prix_ttc:{type:'number'},prix_ht:{type:'number'},unite:{type:'string',enum:['u','m²','ml','boîte','sac','lot']}},required:['nom']}};
+async function shRead(f){const box=document.getElementById('sh-ai');box.textContent='Lecture de la capture…';
+  try{const data=await shrink(f);
+    const out=await streamAI([{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Capture d\'une fiche produit d\'un site de matériaux. Relève le nom du produit, sa référence, son prix et l\'unité du prix. Indique prix_ttc ou prix_ht selon ce qui est écrit. N\'invente rien : omets ce qui n\'est pas visible.'}]}],600,null,SH_TOOL);
+    const r=parseLoose(out),set=(k,v)=>document.getElementById('sh-'+k).value=v;
+    set('pn',r.nom||'');set('pr',r.reference||'');if(r.unite)set('pu',r.unite);
+    if(toNum(r.prix_ttc)){set('ttc',String(toNum(r.prix_ttc)).replace('.',','));shPrice('ttc');}else if(toNum(r.prix_ht)){set('ht',String(toNum(r.prix_ht)).replace('.',','));shPrice('ht');}else{set('ht','');set('ttc','');}
+    box.textContent='Vérifiez les champs avant d\'enregistrer.';
+  }catch(e){box.textContent='❌ '+e.message;}}
+document.getElementById('fi-sh').addEventListener('change',e=>{if(e.target.files[0])shRead(e.target.files[0]);e.target.value='';});
+
 if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
