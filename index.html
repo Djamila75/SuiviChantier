@@ -490,10 +490,12 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <button class="btn btn-s btn-sm" onclick="document.getElementById('fi-sh').click()">📸 Lire une capture d'écran</button>
     <input type="file" id="fi-sh" accept="image/*">
     <div id="sh-ai" class="reg-h" style="margin:6px 0"></div>
-    <div class="fr"><div class="fg"><label>Produit</label><input id="sh-pn"></div></div>
+    <div class="fr"><div class="fg"><label>Produit</label><input id="sh-pn" oninput="shGuess()"></div></div>
     <div class="fr"><div class="fg"><label>Référence</label><input id="sh-pr"></div><div class="fg"><label>Unité</label><select id="sh-pu"><option>u</option><option>m²</option><option>ml</option><option>boîte</option><option>sac</option><option>lot</option></select></div></div>
     <div class="fr"><div class="fg"><label>Prix HT (€)</label><input id="sh-ht" inputmode="decimal" oninput="shPrice('ht')"></div><div class="fg"><label>Prix TTC (€)</label><input id="sh-ttc" inputmode="decimal" oninput="shPrice('ttc')"></div><div class="fg"><label>TVA</label><select id="sh-tva" onchange="shPrice('ttc')"><option value="20">20 %</option><option value="10">10 %</option><option value="5.5">5,5 %</option></select></div></div>
     <div class="fr"><div class="fg"><label>Lien de la fiche (facultatif)</label><input id="sh-pl" inputmode="url"></div></div>
+    <div class="fr"><div class="fg"><label>Chantier</label><select id="sh-ch" onchange="shPostes()"></select></div></div>
+    <div class="fr" id="sh-chx" style="display:none"><div class="fg"><label>Rubrique</label><select id="sh-po" onchange="this.dataset.man=1"></select></div><div class="fg"><label>Quantité</label><input id="sh-qt" inputmode="decimal" value="1"></div></div>
     <button class="btn btn-p btn-sm" onclick="shSaveProd()">💾 Enregistrer le produit</button>
   </div>
   <div class="card">
@@ -2552,7 +2554,32 @@ function shKey(q){return String(q).trim().toLowerCase().normalize('NFD').replace
 function shOpen(u){window.open(u,'_blank','noopener');}
 function shRender(){const L=shSites(),el=document.getElementById('sh-site');
   if(L.length&&!L.some(x=>x.id===shCur))shCur=L[0].id;
-  el.innerHTML=L.map(x=>`<option value="${x.id}">${esc(x.nm)}</option>`).join('');el.value=shCur;shSiteChange();shList();}
+  el.innerHTML=L.map(x=>`<option value="${x.id}">${esc(x.nm)}</option>`).join('');el.value=shCur;shSiteChange();shChantiers();shList();}
+// Mots qui rattachent un produit à une rubrique : la rubrique est reconnue par son nom.
+const SH_MOTS=[[/carrel|faienc|parquet|stratifi|sol pvc|plinthe|mosaiq|joint/,/carrel|faienc|sol|revetement/],
+  [/receveur|douche|vasque|mitigeur|robinet|\bwc\b|toilette|baignoire|siphon|raccord|\bper\b|chauffe.?eau/,/plomb|sanitaire|salle de bain/],
+  [/prise|interrupteur|cable|disjoncteur|ampoule|luminaire|spot|\bgaine|tableau elec/,/electri/],
+  [/peinture|enduit|sous.?couche|rouleau|papier peint/,/peint/],
+  [/placo|platre|ba ?13|cloison|isola|laine/,/platr|plaqu|cloison|isola|placo/],
+  [/porte|fenetre|volet|serrure/,/menuis|porte|fenetre/],
+  [/meuble|plan de travail|evier|hotte/,/cuisine|meuble|agencement/]];
+function shMatch(nom,postes){const n=shKey(nom);if(!n)return null;
+  const direct=postes.find(p=>shKey(p.name).split(/[^a-z0-9]+/).some(w=>w.length>3&&n.includes(w)));if(direct)return direct;
+  for(const [prod,rub] of SH_MOTS)if(prod.test(n)){const p=postes.find(p=>rub.test(shKey(p.name)));if(p)return p;}
+  return null;}
+function shChantiers(){const el=document.getElementById('sh-ch'),v=el.value;
+  el.innerHTML='<option value="">— Aucun : enregistrer seulement —</option>'+db.chantiers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  el.value=db.chantiers.some(c=>c.id===v)?v:'';shPostes();}
+function shPostes(){const c=db.chantiers.find(x=>x.id===document.getElementById('sh-ch').value),el=document.getElementById('sh-po');
+  document.getElementById('sh-chx').style.display=c?'':'none';delete el.dataset.man;
+  el.innerHTML=c?'<option value="">— Choisir —</option>'+c.postes.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')+'<option value="new">+ Nouvelle rubrique « Fournitures »</option>':'';shGuess();}
+function shGuess(){const c=db.chantiers.find(x=>x.id===document.getElementById('sh-ch').value),el=document.getElementById('sh-po');
+  if(!c||el.dataset.man)return;const p=shMatch(document.getElementById('sh-pn').value,c.postes);el.value=p?p.id:'';}
+// Ajoute la dépense dans le chantier choisi.
+function shAdd(p,cid,pid,q){const c=db.chantiers.find(x=>x.id===cid);if(!c)return null;
+  let po=c.postes.find(x=>x.id===pid);if(!po){po={id:uid(),name:'Fournitures',budget:0,lignes:[]};c.postes.push(po);}
+  po.lignes.push({id:uid(),desc:p.nom+(q!==1?' × '+String(q).replace('.',','):''),montant:Math.round(p.ttc*q*100)/100,date:tod(),source:p.fournisseur,note:p.ref?'réf. '+p.ref:'',type:'achat'});
+  return '« '+c.name+' », rubrique '+po.name;}
 function shSiteChange(){shCur=document.getElementById('sh-site').value;const x=shSite();if(!x)return;
   const u=shData().tpl[x.id]||'',t=u||x.tpl;document.getElementById('sh-tpl').value=u;
   document.getElementById('sh-how').textContent=t?'Recherche directe sur le site '+x.nm+'.':'Rayons connus ouverts directement. Sinon, la recherche passe par Google, limitée au site '+x.nm+'.';}
@@ -2577,8 +2604,12 @@ function shPrice(from){const k=1+toNum(document.getElementById('sh-tva').value)/
   if(from==='ht')ttc.value=f(toNum(ht.value)*k);else ht.value=f(toNum(ttc.value)/k);}
 function shSaveProd(){const g=k=>document.getElementById('sh-'+k).value.trim();const nom=g('pn');let ht=toNum(g('ht')),ttc=toNum(g('ttc'));
   if(!nom||!(ttc>0)){notif('⚠️ Indiquez au moins le produit et son prix');return;}
-  shData().prods.unshift({id:uid(),nom,ref:g('pr'),unite:g('pu'),ht,ttc,tva:toNum(g('tva')),url:shUrl(g('pl')),fournisseur:shSite()?.nm||''});
-  sv();['pn','pr','ht','ttc','pl'].forEach(k=>document.getElementById('sh-'+k).value='');document.getElementById('sh-ai').textContent='';shList();notif('✅ Produit enregistré');}
+  const cid=g('ch'),pid=g('po'),q=toNum(g('qt'));
+  if(cid&&!pid){notif('⚠️ Choisissez la rubrique');return;}if(cid&&!(q>0)){notif('⚠️ Indiquez la quantité');return;}
+  const pr={id:uid(),nom,ref:g('pr'),unite:g('pu'),ht,ttc,tva:toNum(g('tva')),url:shUrl(g('pl')),fournisseur:shSite()?.nm||''};
+  shData().prods.unshift(pr);const ou=cid?shAdd(pr,cid,pid,q):null;
+  sv();['pn','pr','ht','ttc','pl'].forEach(k=>document.getElementById('sh-'+k).value='');document.getElementById('sh-qt').value='1';shPostes();shList();
+  document.getElementById('sh-ai').textContent=ou?'✅ Ajouté au chantier '+ou+'.':'';notif(ou?'✅ Produit ajouté au chantier':'✅ Produit enregistré');}
 function shList(){const L=shData().prods,el=document.getElementById('sh-list');
   if(!L.length){el.innerHTML='<div class="dq-mut">Aucun produit enregistré.</div>';return;}
   const opts='<option value="">— Ajouter à… —</option>'+db.chantiers.map(c=>`<optgroup label="${esc(c.name)}">`+c.postes.map(p=>`<option value="${c.id}|${p.id}">${esc(p.name)}</option>`).join('')+`<option value="${c.id}|new">+ Nouveau poste « Fournitures »</option></optgroup>`).join('')+(dq&&dq.lignes.length?`<option value="devis">📝 Devis en cours ${esc(dq.num||'')}</option>`:'');
@@ -2597,10 +2628,8 @@ function shUse(id){const p=shData().prods.find(x=>x.id===id),to=document.getElem
   if(!p)return;if(!to){notif('⚠️ Choisissez où l\'ajouter');return;}if(!(q>0)){notif('⚠️ Indiquez la quantité');return;}
   if(to==='devis'){const c=tvaRate()===0?p.ttc:p.ht,n=normL({lot:'Fournitures',designation:p.nom,unite:p.unite,qte:q,mo:{eco:0,std:0,prem:0},fo:{eco:c,std:c,prem:c}});
     n.produit={nom:p.nom,ref:p.ref,fournisseur:p.fournisseur,prix:p.ht,ttc:p.ttc,url:p.url};n.src='fournisseur';dq.lignes.push(n);dvRender();notif('📥 Ajouté au devis en cours');return;}
-  const [cid,pid]=to.split('|'),c=db.chantiers.find(x=>x.id===cid);if(!c)return;
-  let po=c.postes.find(x=>x.id===pid);if(!po){po={id:uid(),name:'Fournitures',budget:0,lignes:[]};c.postes.push(po);}
-  po.lignes.push({id:uid(),desc:p.nom+(q!==1?' × '+String(q).replace('.',','):''),montant:Math.round(p.ttc*q*100)/100,date:tod(),source:p.fournisseur,note:p.ref?'réf. '+p.ref:'',type:'achat'});
-  sv();shList();notif('✅ Ajouté au chantier « '+c.name+' »');}
+  const [cid,pid]=to.split('|'),ou=shAdd(p,cid,pid,q);if(!ou)return;
+  sv();shList();shChantiers();notif('✅ Ajouté au chantier '+ou);}
 async function shDelProd(id){if(!await uiConfirm('Supprimer ce produit ?'))return;const d=shData();d.prods=d.prods.filter(x=>x.id!==id);sv();shList();}
 const SH_TOOL={name:'produit',description:'Enregistre le produit lu sur la capture.',input_schema:{type:'object',properties:{nom:{type:'string'},reference:{type:'string'},prix_ttc:{type:'number'},prix_ht:{type:'number'},unite:{type:'string',enum:['u','m²','ml','boîte','sac','lot']}},required:['nom']}};
 async function shRead(f){const box=document.getElementById('sh-ai');box.textContent='Lecture de la capture…';
@@ -2609,7 +2638,7 @@ async function shRead(f){const box=document.getElementById('sh-ai');box.textCont
     const r=parseLoose(out),set=(k,v)=>document.getElementById('sh-'+k).value=v;
     set('pn',r.nom||'');set('pr',r.reference||'');if(r.unite)set('pu',r.unite);
     if(toNum(r.prix_ttc)){set('ttc',String(toNum(r.prix_ttc)).replace('.',','));shPrice('ttc');}else if(toNum(r.prix_ht)){set('ht',String(toNum(r.prix_ht)).replace('.',','));shPrice('ht');}else{set('ht','');set('ttc','');}
-    box.textContent='Vérifiez les champs avant d\'enregistrer.';
+    shGuess();box.textContent='Vérifiez les champs avant d\'enregistrer.';
   }catch(e){box.textContent='❌ '+e.message;}}
 document.getElementById('fi-sh').addEventListener('change',e=>{if(e.target.files[0])shRead(e.target.files[0]);e.target.value='';});
 
