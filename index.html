@@ -361,6 +361,11 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   .tbl-dep .act .ib{font-size:12px;font-weight:600;border:1px solid var(--bdr);padding:6px 10px}
   .tbl-dep .act .ib.del{color:var(--red);background:var(--rl);border-color:var(--rl)}
 }
+@media(max-width:600px){#page-detail .sum-box:last-child{grid-column:1/-1}}
+.reg-d>summary{cursor:pointer;margin:0;list-style:none}.reg-d>summary::-webkit-details-marker{display:none}
+.reg-d>summary::after{content:'▾';margin-left:auto}.reg-d[open]>summary::after{content:'▴'}.reg-d[open]>summary{margin-bottom:12px}
+.faq-g{border-top:1px solid var(--bdr);padding:10px 0}.faq-g>summary{cursor:pointer;font-weight:700}
+.faq-q{margin:8px 0 0 14px}.faq-q>summary{cursor:pointer}.faq-q p{margin:6px 0 0;color:var(--mut);line-height:1.5}
 </style>
 </head>
 <body>
@@ -377,7 +382,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
   <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Ma grille</button>
-  <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Réglages</button>
+  <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Mon espace</button>
   <button id="hTrash" title="Corbeille" onclick="trashOpen()"><span class="ni">🗑️</span><span>Corbeille<span id="hTrashN"></span></span></button>
 </nav>
 <div id="auth" class="auth" style="display:none"><div class="auth-box">
@@ -415,7 +420,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
   <div id="dvt-new">
   <datalist id="cl-list"></datalist>
-  <div id="dq-ent-hint" class="dq-warn" style="display:none">🏢 Pensez à remplir <a href="#" onclick="event.preventDefault();nav('reg')" style="color:inherit;font-weight:700">Mon entreprise</a> (Réglages) : ces informations figurent sur vos devis et factures.</div>
+  <div id="dq-ent-hint" class="dq-warn" style="display:none">🏢 Pensez à remplir <a href="#" onclick="event.preventDefault();nav('reg');document.getElementById('reg-ent').open=true" style="color:inherit;font-weight:700">Mon entreprise</a> (Mon espace) : ces informations figurent sur vos devis et factures.</div>
 
 
 
@@ -536,9 +541,9 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 
 <!-- REGLAGES -->
 <div class="page" id="page-reg">
-  <div class="list-hdr"><div class="pg-title">Réglages</div></div>
-  <div class="card">
-    <div class="card-title">🏢 Mon entreprise</div>
+  <div class="list-hdr"><div class="pg-title">Mon espace</div></div>
+  <details class="card reg-d" id="reg-ent">
+    <summary class="card-title">🏢 Mon entreprise</summary>
     <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Ces informations apparaissent sur tous vos devis. À remplir une seule fois.</p>
       <div class="fg" style="margin-bottom:12px"><label>Logo (image, capture d'écran ou photo)</label>
         <img id="en-logo" alt="Logo de l'entreprise" style="display:none;max-width:220px;max-height:100px;background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:6px;margin-bottom:8px;align-self:flex-start">
@@ -560,16 +565,52 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       </div>
       <div class="fr"><div class="fg"><label>Assurance décennale (assureur, n° de contrat)</label><input id="en-ass" placeholder="Obligatoire sur les devis du bâtiment"></div></div>
       <button class="btn btn-s btn-sm" onclick="entSave()">💾 Enregistrer</button>
-  </div>
-  <div class="card">
-    <div class="card-title">⭐ Mes modèles de devis</div>
+  </details>
+  <details class="card reg-d" id="reg-mod">
+    <summary class="card-title">⭐ Mes modèles de devis</summary>
     <p class="reg-h">Descriptions réutilisables, proposées dans « Partir d'un modèle » lors d'un nouveau devis.</p>
     <div id="md-list"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">👤 Mon compte</div>
+  </details>
+  <details class="card reg-d" id="reg-cpt">
+    <summary class="card-title">👤 Mon compte et mes données</summary>
     <div id="reg-acc"></div>
-  </div>
+  </details>
+  <details class="card reg-d" id="reg-faq">
+    <summary class="card-title">❓ Aide — questions fréquentes</summary>
+    <details class="faq-g"><summary>🏗️ Chantiers</summary>
+      <details class="faq-q"><summary>Comment créer un chantier ?</summary><p>Sur la page « Chantiers », touchez « + Nouveau chantier » en haut. Vous pouvez aussi préparer un devis puis toucher « Créer le chantier ».</p></details>
+      <details class="faq-q"><summary>Que veulent dire les trois chiffres en haut du chantier ?</summary><p>Devis total TTC : le montant prévu. Dépensé : toutes les dépenses enregistrées. Budget restant : la différence entre les deux.</p></details>
+      <details class="faq-q"><summary>Comment ajouter un descriptif ou une note ?</summary><p>Ouvrez « Descriptif et notes du chantier », écrivez ou touchez « Dicter », puis « Ajouter la note ».</p></details>
+      <details class="faq-q"><summary>J’ai supprimé un chantier par erreur.</summary><p>Ouvrez la « Corbeille » dans le menu. Un chantier supprimé y reste 30 jours et peut être récupéré.</p></details>
+    </details>
+    <details class="faq-g"><summary>💸 Dépenses</summary>
+      <details class="faq-q"><summary>Comment ajouter un ticket de caisse ?</summary><p>Dans le chantier, encart « Dépenses », onglet « Matériaux » : photographiez ou choisissez le ticket, puis indiquez la quantité de chaque ligne utilisée sur ce chantier. Vérifiez toujours les prix lus.</p></details>
+      <details class="faq-q"><summary>Que devient le reste d’un ticket ?</summary><p>Le ticket est gardé avec les quantités restantes. Vous pourrez les utiliser plus tard sur ce chantier ou sur un autre.</p></details>
+      <details class="faq-q"><summary>Comment ajouter de la main d’œuvre, un sous-traitant ou un fournisseur ?</summary><p>Dans l’encart « Dépenses », choisissez l’onglet correspondant puis ajoutez la ligne. Pour un sous-traitant ou une facture fournisseur, l’IA peut lire la facture en photo ou en PDF.</p></details>
+      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ».</p></details>
+    </details>
+    <details class="faq-g"><summary>📝 Devis</summary>
+      <details class="faq-q"><summary>Comment faire un devis ?</summary><p>Dans « Devis », décrivez les travaux (par écrit ou à la voix), ajoutez des photos si vous le souhaitez, puis touchez « Générer le devis ». Vérifiez chaque ligne avant de l’envoyer.</p></details>
+      <details class="faq-q"><summary>Que veulent dire les symboles à côté des prix ?</summary><p>📗 : prix de votre grille. 🧾 : prix fournisseur. 🤖 : estimation de l’IA, à contrôler.</p></details>
+      <details class="faq-q"><summary>Un ticket importé dans un devis compte-t-il comme une dépense ?</summary><p>Non. Il sert à reprendre l’article et son prix. Seul le ticket utilisé dans un chantier est compté en dépense.</p></details>
+      <details class="faq-q"><summary>Comment envoyer le devis au client ?</summary><p>Touchez « Voir / télécharger le PDF », enregistrez le fichier puis envoyez-le par e-mail ou messagerie.</p></details>
+    </details>
+    <details class="faq-g"><summary>🧾 Factures, TVA et encaissements</summary>
+      <details class="faq-q"><summary>Comment faire une facture ?</summary><p>Ouvrez le devis et touchez « Convertir en facture ».</p></details>
+      <details class="faq-q"><summary>Comment suivre les acomptes ?</summary><p>Dans le chantier, encart « Encaissements ». Vous pouvez planifier un acompte : un rappel s’affiche 2 jours avant, avec un message à envoyer vous-même au client.</p></details>
+      <details class="faq-q"><summary>Est-ce compatible avec la facturation électronique ?</summary><p>ChantierTrack n’est pas une plateforme agréée de facturation électronique. L’export CSV sert au suivi ; il ne constitue pas une facture électronique.</p></details>
+    </details>
+    <details class="faq-g"><summary>🛒 Shopping pro et 💰 Ma grille</summary>
+      <details class="faq-q"><summary>À quoi sert « Shopping pro » ?</summary><p>À chercher un produit chez un fournisseur et à l’enregistrer, à la main ou à partir d’une capture d’écran.</p></details>
+      <details class="faq-q"><summary>À quoi sert « Ma grille » ?</summary><p>À garder vos prix, repris dans vos devis, et le répertoire de vos fournisseurs et artisans.</p></details>
+    </details>
+    <details class="faq-g"><summary>🔒 Compte, IA et données</summary>
+      <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois (50 par défaut). Au-delà, vous pouvez toujours saisir à la main.</p></details>
+      <details class="faq-q"><summary>La dictée ne fonctionne pas.</summary><p>Autorisez le micro pour le site. La dictée dépend du navigateur : essayez Chrome, Edge ou Safari.</p></details>
+      <details class="faq-q"><summary>Comment récupérer mes données ?</summary><p>« Mon compte et mes données » puis « Exporter mes données ». Pour un seul chantier, utilisez « Dossier » en haut du chantier. Téléchargez aussi les PDF de vos devis et factures.</p></details>
+      <details class="faq-q"><summary>Comment supprimer mon compte ?</summary><p>« Mon compte et mes données » puis « Supprimer mon compte ». C’est définitif : exportez vos données avant.</p></details>
+    </details>
+  </details>
 </div>
 
 <!-- DETAIL -->
@@ -587,6 +628,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     </div>
     <div class="d-meta" id="dMt"></div>
     <div id="d-docs"></div>
+
+  <!-- Summary -->
+  <div class="sum-strip">
+    <div class="sum-box"><div class="lbl">Devis total TTC</div><div class="val" id="s-dv">—</div></div>
+    <div class="sum-box"><div class="lbl">Dépensé</div><div class="val" id="s-dp">0 €</div><div class="pbar" style="margin-top:8px"><div class="pb" id="s-bar" style="width:0%"></div></div></div>
+    <div class="sum-box"><div class="lbl">Budget restant</div><div class="val" id="s-rs">—</div></div>
+  </div>
 
     <!-- DEVIS ACCORDION -->
     <div class="acc">
@@ -614,112 +662,17 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div class="acc-hdr-l">💸 Dépenses <span id="dep-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="dep-total-hdr">—</span>
-          <span id="acc-dep-chev">▾</span>
+          <span id="acc-dep-chev">▴</span>
         </div>
       </div>
-      <div class="acc-body" id="acc-dep">
+      <div class="acc-body open" id="acc-dep">
         <div id="dep-sum" class="pay-sum"></div>
-        <div id="dep-last"></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn btn-p btn-sm" onclick="depGo('mat')">🧾 + Ticket de caisse / matériaux</button>
-          <button class="btn btn-p btn-sm" onclick="depGo('mano')">👷 + Main d'œuvre</button>
-          <button class="btn btn-p btn-sm" onclick="depGo('st');dpOpen('st')">🤝 + Sous-traitant</button>
-          <button class="btn btn-p btn-sm" onclick="depGo('four');dpOpen('four')">🏬 + Fournisseur</button>
+        <div class="tabs" style="margin-top:12px">
+          <button class="tab active" onclick="swTab('mat')">🧱 Matériaux</button>
+          <button class="tab" onclick="swTab('mano')">👷 Main d'œuvre</button>
+          <button class="tab" onclick="swTab('st')">🤝 Sous-traitants</button>
+          <button class="tab" onclick="swTab('four')">🏬 Fournisseurs</button>
         </div>
-      </div>
-    </div>
-
-    <!-- ENCAISSEMENTS ACCORDION -->
-    <div class="acc">
-      <div class="acc-hdr" onclick="toggleAcc('acc-pay')">
-        <div class="acc-hdr-l">💶 Encaissements <span id="pay-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="pay-total-hdr">—</span>
-          <span id="acc-pay-chev">▾</span>
-        </div>
-      </div>
-      <div class="acc-body" id="acc-pay">
-        <div id="pay-sum" class="pay-sum"></div>
-        <div id="pay-list"></div>
-        <div class="pay-form">
-          <input type="date" id="pay-dt">
-          <input type="number" id="pay-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
-          <select id="pay-ty"><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select>
-          <select id="pay-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select>
-          <input type="text" id="pay-nt" placeholder="Note (facultatif)">
-          <button class="btn btn-p btn-sm" onclick="payAdd()">+ Ajouter</button>
-        </div>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">📅 ACOMPTES PLANIFIÉS · rappel client 2 jours avant</div>
-        <div id="ech-list"></div>
-        <div class="pay-form">
-          <input type="date" id="ech-dt">
-          <input type="number" id="ech-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
-          <input type="text" id="ech-lb" placeholder="Libellé (ex. acompte 2 au carrelage)">
-          <button class="btn btn-p btn-sm" onclick="echAdd()">+ Planifier</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- AVANCEMENT ACCORDION -->
-    <div class="acc">
-      <div class="acc-hdr" onclick="toggleAcc('acc-av')">
-        <div class="acc-hdr-l">📈 Avancement <span id="av-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
-        <div style="display:flex;align-items:center;gap:8px"><span id="acc-av-chev">▾</span></div>
-      </div>
-      <div class="acc-body" id="acc-av">
-        <div id="av-bar"></div>
-        <div class="pay-form" style="flex-direction:column;align-items:stretch">
-          <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="number" id="av-pct" min="0" max="100" step="1" placeholder="Avancement %" inputmode="numeric" style="max-width:150px"><input type="date" id="av-dt"></div>
-          <textarea id="av-tx" rows="3" placeholder="Note pour le client : ce qui a été fait, ce qui vient ensuite, une demande particulière…"></textarea>
-          <div class="dz" onclick="document.getElementById('av-ph').click()" style="padding:10px"><div class="dz-sub">📷 Ajouter des photos (4 maximum)</div></div>
-          <input type="file" id="av-ph" accept="image/*" multiple style="display:none">
-          <div id="av-th" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-          <div><button class="btn btn-p btn-sm" onclick="avAdd()">+ Ajouter cette mise à jour</button></div>
-        </div>
-        <div id="av-list"></div>
-      </div>
-    </div>
-
-    <!-- TVA ACCORDION -->
-    <div class="acc">
-      <div class="acc-hdr" onclick="toggleAcc('acc-tva')">
-        <div class="acc-hdr-l">🧮 TVA <span id="tva-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="tva-total-hdr">—</span>
-          <span id="acc-tva-chev">▾</span>
-        </div>
-      </div>
-      <div class="acc-body" id="acc-tva">
-        <div id="tva-sum" class="pay-sum"></div>
-        <div id="tva-det"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Summary -->
-  <div class="sum-strip">
-    <div class="sum-box"><div class="lbl">Devis total TTC</div><div class="val" id="s-dv">—</div></div>
-    <div class="sum-box"><div class="lbl">Dépensé</div><div class="val" id="s-dp">0 €</div><div class="pbar" style="margin-top:8px"><div class="pb" id="s-bar" style="width:0%"></div></div></div>
-    <div class="sum-box"><div class="lbl">Budget restant</div><div class="val" id="s-rs">—</div></div>
-  </div>
-
-  <details class="card" id="notes-card">
-    <summary style="cursor:pointer;font-weight:600">📝 Descriptif et notes du chantier <span id="nt-count" style="color:var(--mut);font-weight:400"></span></summary>
-    <textarea id="nt-tx" rows="3" placeholder="Écrivez ou dictez : travaux à faire, demande du client, point du jour…" style="width:100%;margin:10px 0 8px;font:inherit;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)"></textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('nt-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="noteAdd()">Ajouter la note</button></div>
-    <div id="nt-list"></div>
-  </details>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <button class="tab active" onclick="swTab('mat')">🧱 Matériaux</button>
-    <button class="tab" onclick="swTab('mano')">👷 Main d'œuvre</button>
-    <button class="tab" onclick="swTab('st')">🤝 Sous-traitants</button>
-    <button class="tab" onclick="swTab('four')">🏬 Fournisseurs</button>
-    <button class="tab" onclick="swTab('total')">📊 Total</button>
-    <button class="tab" onclick="swTab('cal')">📅 Calendrier</button>
-  </div>
-
   <!-- MAT -->
   <div class="tab-panel active" id="tab-mat">
     <div class="card">
@@ -790,14 +743,96 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <!-- SOUS-TRAITANTS / FOURNISSEURS -->
   <div class="tab-panel" id="tab-st"><div class="card" id="st-list"></div></div>
   <div class="tab-panel" id="tab-four"><div class="card" id="four-list"></div></div>
+      </div>
+    </div>
 
+    <!-- ENCAISSEMENTS ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-pay')">
+        <div class="acc-hdr-l">💶 Encaissements <span id="pay-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="pay-total-hdr">—</span>
+          <span id="acc-pay-chev">▾</span>
+        </div>
+      </div>
+      <div class="acc-body" id="acc-pay">
+        <div id="pay-sum" class="pay-sum"></div>
+        <div id="pay-list"></div>
+        <div class="pay-form">
+          <input type="date" id="pay-dt">
+          <input type="number" id="pay-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
+          <select id="pay-ty"><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select>
+          <select id="pay-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select>
+          <input type="text" id="pay-nt" placeholder="Note (facultatif)">
+          <button class="btn btn-p btn-sm" onclick="payAdd()">+ Ajouter</button>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">📅 ACOMPTES PLANIFIÉS · rappel client 2 jours avant</div>
+        <div id="ech-list"></div>
+        <div class="pay-form">
+          <input type="date" id="ech-dt">
+          <input type="number" id="ech-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
+          <input type="text" id="ech-lb" placeholder="Libellé (ex. acompte 2 au carrelage)">
+          <button class="btn btn-p btn-sm" onclick="echAdd()">+ Planifier</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVANCEMENT ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-av')">
+        <div class="acc-hdr-l">📈 Avancement <span id="av-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span id="acc-av-chev">▾</span></div>
+      </div>
+      <div class="acc-body" id="acc-av">
+        <div id="av-bar"></div>
+        <div class="pay-form" style="flex-direction:column;align-items:stretch">
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="number" id="av-pct" min="0" max="100" step="1" placeholder="Avancement %" inputmode="numeric" style="max-width:150px"><input type="date" id="av-dt"></div>
+          <textarea id="av-tx" rows="3" placeholder="Note pour le client : ce qui a été fait, ce qui vient ensuite, une demande particulière…"></textarea>
+          <div class="dz" onclick="document.getElementById('av-ph').click()" style="padding:10px"><div class="dz-sub">📷 Ajouter des photos (4 maximum)</div></div>
+          <input type="file" id="av-ph" accept="image/*" multiple style="display:none">
+          <div id="av-th" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          <div><button class="btn btn-p btn-sm" onclick="avAdd()">+ Ajouter cette mise à jour</button></div>
+        </div>
+        <div id="av-list"></div>
+      </div>
+    </div>
+
+    <!-- TVA ACCORDION -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-tva')">
+        <div class="acc-hdr-l">🧮 TVA <span id="tva-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="tva-total-hdr">—</span>
+          <span id="acc-tva-chev">▾</span>
+        </div>
+      </div>
+      <div class="acc-body" id="acc-tva">
+        <div id="tva-sum" class="pay-sum"></div>
+        <div id="tva-det"></div>
+      </div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-tot')">
+        <div class="acc-hdr-l">📊 Récapitulatif</div>
+        <span id="acc-tot-chev">▾</span>
+      </div>
+      <div class="acc-body" id="acc-tot">
   <!-- TOTAL -->
-  <div class="tab-panel" id="tab-total">
+  <div id="tab-total">
     <div class="card" id="total-content"></div>
   </div>
+      </div>
+    </div>
 
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-cal');renderCal();renderAllTasks()">
+        <div class="acc-hdr-l">📅 Calendrier et tâches</div>
+        <span id="acc-cal-chev">▾</span>
+      </div>
+      <div class="acc-body" id="acc-cal">
   <!-- CAL -->
-  <div class="tab-panel" id="tab-cal">
+  <div id="tab-cal">
     <div class="cal-wrap">
       <div class="cal-nav">
         <button class="cn-btn" onclick="prevM()">‹</button>
@@ -815,6 +850,18 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <div id="tsk-all"></div>
     </div>
   </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="card" id="notes-card">
+    <summary style="cursor:pointer;font-weight:600">📝 Descriptif et notes du chantier <span id="nt-count" style="color:var(--mut);font-weight:400"></span></summary>
+    <textarea id="nt-tx" rows="3" placeholder="Écrivez ou dictez : travaux à faire, demande du client, point du jour…" style="width:100%;margin:10px 0 8px;font:inherit;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('nt-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="noteAdd()">Ajouter la note</button></div>
+    <div id="nt-list"></div>
+  </details>
+
+
 </div>
 </main>
 
@@ -1383,11 +1430,10 @@ Règles :
 
 // ═══ TABS ═══
 function swTab(name){
-  const names=['mat','mano','st','four','total','cal'];
+  const names=['mat','mano','st','four'];
   document.querySelectorAll('.tabs .tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
-  if(name==='cal'){renderCal();renderAllTasks();}
 }
 
 // ═══ POSTES MAT ═══
@@ -2363,7 +2409,7 @@ function tvaSet(k,pid,id,v){const c=getC();if(!c)return;let l;
 const D8=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
 const txSel=(x,fn)=>`<select onchange="${fn}" style="width:78px">${TVA_TX.map(r=>`<option value="${r}" ${r===x.tx?'selected':''}>${tvaTx(r)}</option>`).join('')}</select>`;
 function renderTva(){const c=getC();if(!c)return;const t=tvaRate(),el=document.getElementById('tva-sum'),det=document.getElementById('tva-det'),b=document.getElementById('tva-badge'),h=document.getElementById('tva-total-hdr');
-  if(!t){b.textContent='Non applicable';b.className='badge b-neu';h.textContent='—';el.innerHTML='';det.innerHTML='<div class="dq-mut">Votre entreprise est en « TVA non applicable » (auto-entrepreneur) : vous ne facturez pas de TVA et ne récupérez pas celle de vos achats. Si ce n\'est pas le cas, changez-le dans Réglages → Mon entreprise.</div>';return;}
+  if(!t){b.textContent='Non applicable';b.className='badge b-neu';h.textContent='—';el.innerHTML='';det.innerHTML='<div class="dq-mut">Votre entreprise est en « TVA non applicable » (auto-entrepreneur) : vous ne facturez pas de TVA et ne récupérez pas celle de vos achats. Si ce n\'est pas le cas, changez-le dans Mon espace → Mon entreprise.</div>';return;}
   const{enc,ach}=tvaData(c);enc.sort((a,b)=>(a.date||'').localeCompare(b.date||''));ach.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const col=enc.reduce((s,x)=>s+x.tvaM,0),ded=ach.reduce((s,x)=>s+x.tvaM,0),net=col-ded;
   b.textContent=net>=0?'À verser':'Crédit de TVA';b.className='badge '+(net>0.005?'b-neu':'b-ok');h.textContent=fmt(Math.abs(net));
@@ -2376,7 +2422,7 @@ function renderTva(){const c=getC();if(!c)return;const t=tvaRate(),el=document.g
 // Vue globale (tous chantiers) pour la déclaration
 let tvaMois='';
 function tvaGlobal(){const el=document.getElementById('tvg');if(!el)return;const t=tvaRate();
-  if(!t){el.innerHTML='<div class="empty">Votre entreprise est en « TVA non applicable » : aucune TVA à déclarer. Pour changer : Réglages → Mon entreprise.</div>';return;}
+  if(!t){el.innerHTML='<div class="empty">Votre entreprise est en « TVA non applicable » : aucune TVA à déclarer. Pour changer : Mon espace → Mon entreprise.</div>';return;}
   const all=db.chantiers.map(tvaData),E=all.flatMap(x=>x.enc),A=all.flatMap(x=>x.ach);
   const mois=[...new Set([...E,...A].map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   if(tvaMois&&!mois.includes(tvaMois))tvaMois='';
@@ -2415,10 +2461,7 @@ function renderDep(){const c=getC();if(!c)return;renderTva();
   const tot=mat+eq+mo+st+fo,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
   document.getElementById('dep-total-hdr').textContent=fmt(tot);
   const b=document.getElementById('dep-badge');if(!dv){b.textContent=tot?'Pas de devis':'Aucune dépense';b.className='badge b-neu';}else{const pc=Math.round(tot/dv*100);b.textContent=pc+' % du devis';b.className='badge '+(tot>dv?'b-over':'b-ok');}
-  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Main d'œuvre<b>${fmt(eq+mo)}</b></div><div>Sous-traitants<b>${fmt(st)}</b></div><div>Fournisseurs<b>${fmt(fo)}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;
-  const L=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,cat:'🧱 '+p.name}))),...c.mano.map(l=>({...l,cat:dpCat(l)}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
-  document.getElementById('dep-last').innerHTML=L.length?`<div style="font-size:11px;color:var(--mut);margin-bottom:2px">Dernières dépenses</div>`+L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1">${esc(l.desc)} <span style="color:var(--mut)">· ${esc(l.cat)}</span></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucune dépense. Ajoutez vos tickets, la main d'œuvre, les sous-traitants et les factures fournisseurs.</p>`;}
-function depGo(t){swTab(t);const el=document.querySelector('.tabs');if(el)el.scrollIntoView({behavior:'smooth'});}
+  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Main d'œuvre<b>${fmt(eq+mo)}</b></div><div>Sous-traitants<b>${fmt(st)}</b></div><div>Fournisseurs<b>${fmt(fo)}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;}
 
 // ═══ FACTURES ═══
 // Une facture est une photo figée du devis au moment de la conversion : on ne la modifie plus (obligation légale).
