@@ -313,7 +313,6 @@ header .logo{background:#3F3A33;padding:6px 10px;border-radius:8px}
 header .logo span{color:#FFE066}
 header .acc-btn{background-color:#1A1714}
 .btn-p{background:#FFEB99;color:#1A1714;border:1px solid #1A1714}.btn-p:hover{background:#FFF2BD}
-.btn-p[onclick="openNC()"]{border:5px solid transparent;background:linear-gradient(#FFF6CC,#FFF6CC) padding-box,repeating-linear-gradient(135deg,#FFE066 0 7px,#1A1714 7px 14px) border-box}
 .c-ico{background:#FFEB99}.pb:not(.over){background:#E6B800}.c-card:hover{border-color:#E6B800}
 #rappels>*{background:#fff!important;border:2px solid #1A1714!important}
 body:has(#page-list.active){background:#FFFDF4}
@@ -332,21 +331,17 @@ body:has(#page-list.active) #ouvriers{display:block}
 header{min-height:76px}header .logo{font-size:24px;padding:7px 12px;border-radius:10px}
 header .back-btn,header .back-btn:hover{background:#1A1714}
 .bras,.br,.fis{animation:none!important}.fis{opacity:0}
-#page-list .list-hdr{display:block;position:relative;height:142px;margin:-18px 0 14px}
-#page-list .list-hdr .pg-title{position:absolute;left:0;right:0;top:108px;text-align:center;font-size:23px}
-#page-list .list-hdr .btn-p{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:204px;justify-content:center;font-size:15px;padding:7px 4px;white-space:nowrap;z-index:2}
-.attache{position:absolute;left:0;right:0;top:0;height:50px;pointer-events:none}.attache i{position:absolute;display:block}
-.attache .chariot{left:calc(50% - 11px);top:0;width:22px;height:8px;background:#1A1714;border-radius:0 0 3px 3px}
-.attache .fil{left:calc(50% - 1px);top:6px;width:2px;height:18px;background:#1A1714}
-.attache .croc{left:calc(50% - 5px);top:22px;width:10px;height:10px;border:2px solid #1A1714;border-radius:50%}
-.attache svg{position:absolute;left:calc(50% - 96px);top:31px;width:192px;height:18px}
-@media screen and (min-width:701px){
-  #page-list .list-hdr{height:186px}
-  #page-list .list-hdr .pg-title{top:150px;font-size:28px}
-  #page-list .list-hdr .btn-p{width:380px;font-size:21px;padding:21px 8px;background:#FFF6CC;border:3px solid #1A1714;border-radius:12px}
-  #page-list .list-hdr .btn-p:hover{background:#FFEB99}
-  .attache svg{left:calc(50% - 170px);width:340px}
-}
+#page-list .list-hdr{display:block;text-align:center;margin:0 0 14px}
+#page-list .list-hdr .pg-title{font-size:23px}
+@media screen and (min-width:701px){#page-list .list-hdr .pg-title{font-size:28px}}
+#hList{display:flex;align-items:center;gap:8px}
+@media screen and (min-width:1000px){#bnav #hTrash{position:absolute;right:16px;top:50%;transform:translateY(-50%)}}
+@media screen and (max-width:700px){#bnav button{min-width:0}#bnav{font-size:10px}.bnav button{font-size:10px!important}}
+.h-btn{background:#fff;color:#1A1714;border:1px solid #1A1714;border-radius:8px;height:34px;padding:0 10px;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.h-btn:hover{background:#FFEB99}
+.h-new{background:#FFEB99}
+@media screen and (min-width:701px){#listEl .c-card{padding-right:52px}}
+@media screen and (max-width:420px){header .logo{font-size:19px;padding:7px 9px}.h-btn{font-size:12px;padding:0 7px}#hList{gap:5px}header{padding-left:10px;padding-right:10px}}
 #page-list .empty{padding:32px 0 24px}
 #page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
 .tbl-dep .act{white-space:nowrap}.tbl-dep .act span{display:none}
@@ -372,16 +367,18 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <header>
   <div class="logo">Chantier<span>Track</span></div>
   <div style="display:flex;align-items:center;gap:8px"><div id="hR"></div>
+    <div id="hList"><button class="h-btn h-new" onclick="openNC()">+ Nouveau chantier</button></div>
     <div style="position:relative"><button id="hAcc" class="acc-btn" style="display:none" onclick="accToggle(event)">👤</button>
       <div id="accMenu" class="acc-menu"><div id="accEm" style="font-weight:600;word-break:break-all"></div><div id="accSt" style="color:var(--mut);margin:4px 0 10px"></div><button class="btn btn-s btn-sm" style="width:100%" onclick="authOut()">Se déconnecter</button></div></div></div>
 </header>
 <nav class="bnav" id="bnav">
   <button data-p="list" onclick="nav('list')"><span class="ni">🏗️</span>Chantiers</button>
   <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis</button>
+  <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
   <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Ma grille</button>
-  <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Réglages</button>
+  <button id="hTrash" title="Corbeille" onclick="trashOpen()"><span class="ni">🗑️</span><span>Corbeille<span id="hTrashN"></span></span></button>
 </nav>
 <div id="auth" class="auth" style="display:none"><div class="auth-box">
   <div class="logo" style="color:var(--txt);font-size:26px;margin-bottom:4px">Chantier<span>Track</span></div>
@@ -399,10 +396,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 
 <!-- LIST -->
 <div class="page active" id="page-list">
-  <div class="list-hdr">
-    <div class="pg-title">Mes chantiers</div><div class="attache" aria-hidden="true"><i class="chariot"></i><i class="fil"></i><i class="croc"></i><svg viewBox="0 0 172 18" preserveAspectRatio="none"><path d="M2 18L86 1L170 18" fill="none" stroke="#1A1714" stroke-width="1.5"/></svg></div>
-    <button class="btn btn-p" onclick="openNC()">+ Nouveau chantier</button>
-  </div>
+  <div class="list-hdr"><div class="pg-title">Mes chantiers</div></div>
   <div id="rappels"></div>
   <div class="c-grid" id="listEl"></div>
 </div>
@@ -961,6 +955,11 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div id="dp-body"></div>
   <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-dp')">Annuler</button><button class="btn btn-p" onclick="dpSaveAny()">Enregistrer</button></div>
 </div></div>
+<div class="mbg" id="m-tr"><div class="modal">
+  <div class="modal-title">🗑️ Corbeille</div>
+  <div id="tr-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-tr')">Fermer</button></div>
+</div></div>
 <div class="mbg" id="m-man"><div class="modal">
   <div class="modal-title" id="m-man-title">Ajout manuel</div>
   <div id="m-man-body"></div>
@@ -1097,7 +1096,7 @@ function cM(id){document.getElementById(id).classList.remove('open');}
 function toggleAcc(id){const b=document.getElementById(id),ch=document.getElementById(id+'-chev');b.classList.toggle('open');if(ch)ch.textContent=b.classList.contains('open')?'▴':'▾';}
 
 // ═══ PAGES ═══
-function showPg(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');curPg=id;
+function showPg(id){document.getElementById('hList').style.display=id==='list'?'':'none';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');curPg=id;
   const n=id==='detail'?'list':id;document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));window.scrollTo(0,0);}
 let curPg='list',dvTabCur='new';
 function nav(p){document.getElementById('accMenu')?.classList.remove('open');
@@ -1146,8 +1145,9 @@ function openC(id){dictStop();document.getElementById('nt-tx').value='';cId=id;d
 
 // ═══ LIST ═══
 function renderList(){
+  trashSync();
   const el=document.getElementById('listEl');const rb=document.getElementById('rappels');if(rb)rb.innerHTML=rappelsHtml();
-  if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`+trashHtml();return;}
+  if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`;return;}
   el.innerHTML=db.chantiers.map(c=>{
     const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
     const mn=c.mano.reduce((s,l)=>s+l.montant,0);const tot=mt+mn;
@@ -1165,15 +1165,17 @@ function renderList(){
         <div class="c-lbl">${dv?'/ '+fmt(dv):'pas de devis'}</div>
       </div>
     </div>`;
-  }).join('')+trashHtml();
+  }).join('');
 }
 
 // ═══ CORBEILLE (30 jours) ═══
 // Pas de sauvegarde ici : les éléments trop anciens disparaissent à la prochaine modification.
 function trashList(){return(db.corbeille||[]).filter(x=>Date.now()-x.at<30*864e5);}
-function trashHtml(){const L=trashList();db.corbeille=L;if(!L.length)return'';
-  return`<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🗑️ Corbeille (${L.length})</summary>`+L.map(x=>{const j=Math.max(1,Math.ceil((x.at+30*864e5-Date.now())/864e5));
-    return`<div class="fc-row" style="flex-wrap:wrap;gap:6px"><div style="flex:1;min-width:140px">${esc(x.c.name)}<div style="font-size:11px;color:var(--mut)">Effacé définitivement dans ${j} jour${j>1?'s':''}</div></div><button class="btn btn-s btn-sm" onclick="trashRestore('${x.c.id}')">↩️ Récupérer</button><button class="btn btn-s btn-sm" onclick="trashDel('${x.c.id}')">✕ Effacer</button></div>`;}).join('')+'</details>';}
+function trashHtml(){const L=trashList();db.corbeille=L;if(!L.length)return'<p class="dq-mut">La corbeille est vide. Un chantier supprimé y reste 30 jours.</p>';
+  return L.map(x=>{const j=Math.max(1,Math.ceil((x.at+30*864e5-Date.now())/864e5));
+    return`<div class="fc-row" style="flex-wrap:wrap;gap:6px"><div style="flex:1;min-width:140px">${esc(x.c.name)}<div style="font-size:11px;color:var(--mut)">Effacé définitivement dans ${j} jour${j>1?'s':''}</div></div><button class="btn btn-s btn-sm" onclick="trashRestore('${x.c.id}')">↩️ Récupérer</button><button class="btn btn-s btn-sm" onclick="trashDel('${x.c.id}')">✕ Effacer</button></div>`;}).join('');}
+function trashSync(){const n=trashList().length;document.getElementById('hTrashN').textContent=n?' '+n:'';document.getElementById('tr-body').innerHTML=trashHtml();}
+function trashOpen(){trashSync();oM('m-tr');}
 function trashRestore(id){const x=trashList().find(x=>x.c.id===id);if(!x)return;db.corbeille=trashList().filter(y=>y!==x);db.chantiers.push(x.c);
   (db.devis||[]).forEach(d=>{if(x.devisIds.includes(d.id)&&!d.chantierId)d.chantierId=id;});sv();renderList();notif('✅ Chantier récupéré');}
 async function trashDel(id){const x=trashList().find(x=>x.c.id===id);if(!x||!await uiConfirm('Supprimer définitivement « '+x.c.name+' » ?'))return;db.corbeille=trashList().filter(y=>y.c.id!==id);sv();renderList();}
@@ -1894,7 +1896,7 @@ function exportCSV(){
 }
 
 // ═══ GLOBAL BINDINGS ═══
-window.openNC=openNC;window.createC=createC;window.openEC=openEC;window.saveEC=saveEC;window.delC=delC;
+window.openNC=openNC;window.trashOpen=trashOpen;window.createC=createC;window.openEC=openEC;window.saveEC=saveEC;window.delC=delC;
 window.openC=openC;window.goHome=goHome;window.toggleAcc=toggleAcc;window.swTab=swTab;
 window.openDevisEdit=openDevisEdit;window.addDVRow=addDVRow;window.saveDV=saveDV;
 window.openDevisUpload=openDevisUpload;window.analyzeDV=analyzeDV;
