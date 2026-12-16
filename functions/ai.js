@@ -19,13 +19,19 @@ exports.handler = async function (event) {
   try {
     const body = JSON.parse(event.body);
     if (!Array.isArray(body.messages) || body.messages.length !== 1 || body.messages[0].role !== 'user') return deny(400, 'Requête invalide');
-    // Vérifie la connexion et compte la lecture (Supabase refuse un jeton faux ou expiré).
+    // Vérifie la connexion (ou le code de démonstration) et compte la lecture.
     const auth = h.authorization || '';
-    if (!auth.startsWith('Bearer ')) return deny(401, 'Connectez-vous pour utiliser la lecture par IA');
-    const q = await fetch(SB_URL + '/rest/v1/rpc/ai_consume', { method: 'POST', headers: { apikey: SB_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' });
+    const code = h['x-demo-code'] || '';
+    const account = auth.startsWith('Bearer ');
+    if (!account && !code) return deny(401, 'Connectez-vous pour utiliser la lecture par IA');
+    let q;
+    try {
+      q = await fetch(SB_URL + '/rest/v1/rpc/' + (account ? 'ai_consume' : 'ai_consume_demo'), { method: 'POST', headers: { apikey: SB_KEY, ...(account ? { Authorization: auth } : {}), 'content-type': 'application/json' }, body: JSON.stringify(account ? {} : { p_code: code }) });
+    } catch (e) { return deny(503, 'Service momentanément indisponible, réessayez'); }
     if (q.status === 401 || q.status === 403) return deny(401, 'Session expirée : reconnectez-vous');
     const left = q.ok ? await q.json().catch(() => null) : null;
     if (typeof left !== 'number') return deny(503, 'Service momentanément indisponible, réessayez');
+    if (left === -2) return deny(401, 'Code de démonstration incorrect');
     if (left < 0) return deny(429, 'Limite de lectures IA atteinte pour ce mois-ci');
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {

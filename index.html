@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ChantierTrack</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap');
 :root{
@@ -1018,7 +1022,7 @@ function demoData(){
 }
 async function resetDemo(){if(!await uiConfirm('Remettre la démo à zéro ?'))return;localStorage.removeItem(SKEY);db={chantiers:[]};ld();goHome();notif('🔄 Démo réinitialisée');}
 if(DEMO)ld();
-function demoBanner(){const b=document.createElement('div');b.style.cssText='background:#FFEB99;color:#1A1714;font-size:12px;padding:8px 12px;text-align:center;line-height:1.5';b.innerHTML='Mode démonstration — données fictives. Modifiez librement. <button onclick="resetDemo()" style="margin-left:6px;background:#FFF;color:#1A1714;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">Réinitialiser</button>';document.body.prepend(b);}
+function demoBanner(){const b=document.createElement('div');b.style.cssText='background:#FFEB99;color:#1A1714;font-size:12px;padding:8px 12px;text-align:center;line-height:1.5';b.innerHTML='Mode démonstration — données fictives. Modifiez librement. <button onclick="resetDemo()" style="margin-left:6px;background:#FFF;color:#1A1714;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">Réinitialiser</button> <button onclick="location.href=location.pathname" style="margin-left:6px;background:#1A1714;color:#FFF;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">Me connecter</button>';document.body.prepend(b);}
 if(DEMO){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBanner);else demoBanner();}
 
 // ═══ UTILS ═══
@@ -1489,9 +1493,14 @@ function setupDZ(id,cb){const el=document.getElementById(id);el.addEventListener
 // ═══ AI ═══
 async function b64f(f){return new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.onerror=j;x.readAsDataURL(f);});}
 function mtype(f){if(f.type)return f.type;const e=f.name.split('.').pop().toLowerCase();return e==='pdf'?'application/pdf':e==='png'?'image/png':'image/jpeg';}
-// L'IA est réservée aux comptes connectés : on joint le jeton de session à chaque demande.
-async function aiHeaders(){if(DEMO)throw new Error('La lecture par IA n\'est pas disponible en démonstration : connectez-vous avec un compte');const t=await token();if(!t)throw new Error('Connectez-vous pour utiliser la lecture par IA');return{'Content-Type':'application/json',Authorization:'Bearer '+t};}
-async function apiCall(messages){const r=await fetch('/api/analyze',{method:'POST',headers:await aiHeaders(),body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,messages})});const d=await r.json();if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');return d.content.map(b=>b.text||'').join('');}
+// L'IA demande un compte connecté (jeton de session), ou en démonstration le code secret de démonstration.
+const DEMO_KEY='ct-democode';
+function aiCheck(r){if(DEMO&&r.status===401)localStorage.removeItem(DEMO_KEY);}
+async function aiHeaders(){if(DEMO){let c=localStorage.getItem(DEMO_KEY);
+    if(!c){const v=await uiDialog('Code de démonstration','Saisissez votre code pour utiliser l\'IA en démonstration. Sinon, connectez-vous avec un compte.',{input:true,ok:'Valider'});c=String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+      if(!c)throw new Error('Code de démonstration nécessaire pour utiliser l\'IA');localStorage.setItem(DEMO_KEY,c);}
+    return{'Content-Type':'application/json','X-Demo-Code':c};}const t=await token();if(!t)throw new Error('Connectez-vous pour utiliser la lecture par IA');return{'Content-Type':'application/json',Authorization:'Bearer '+t};}
+async function apiCall(messages){const r=await fetch('/api/analyze',{method:'POST',headers:await aiHeaders(),body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,messages})});aiCheck(r);const d=await r.json();if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');return d.content.map(b=>b.text||'').join('');}
 
 async function analyzeDoc(type){
   const files=selFiles[type];if(!files.length)return;
@@ -1835,6 +1844,7 @@ async function streamAI(messages,maxTokens,onProgress,tool){
   const payload={model:'claude-sonnet-4-6',max_tokens:maxTokens,messages};
   if(tool){payload.tools=[tool];payload.tool_choice={type:'tool',name:tool.name};}
   const r=await fetch('/api/stream',{method:'POST',headers:await aiHeaders(),body:JSON.stringify(payload)});
+  aiCheck(r);
   if(!r.ok||!r.body){let m='Erreur serveur ('+r.status+')';try{const j=await r.json();m=j.error?.message||m;}catch(e){}throw new Error(m);}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='',stop='';
   while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
