@@ -1,9 +1,12 @@
 // Proxy IA en streaming : la réponse arrive au fil de l'eau, ce qui évite la coupure à 26 s des fonctions classiques.
-// Verrouillé : uniquement appelable depuis le site lui-même, modèle imposé, taille de requête et de réponse plafonnées.
+// Verrouillé : compte connecté obligatoire, limite mensuelle par compte, appel depuis le site, modèle imposé, taille de requête et de réponse plafonnées.
 const MODEL = 'claude-sonnet-4-6';
 const MAX_TOKENS = 8000;
 const MAX_BODY = 9 * 1024 * 1024; // 9 Mo (photos comprises)
 const ALLOWED_TOOLS = ['devis', 'fournisseur', 'produit'];
+// Adresse et clé publiques Supabase (les mêmes que dans index.html)
+const SB_URL = 'https://fcalpkbcerzxcjleiuxy.supabase.co';
+const SB_KEY = 'sb_publishable_k6DKWEfQyPfUjZ2VI1MgcQ_PpJQOKPB';
 
 const deny = (status, message) =>
   new Response(JSON.stringify({ error: { message } }), { status, headers: { 'content-type': 'application/json' } });
@@ -21,6 +24,18 @@ export default async (req) => {
   try { body = await req.json(); } catch (e) { return deny(400, 'Requête invalide'); }
   if (!Array.isArray(body.messages) || body.messages.length !== 1 || body.messages[0].role !== 'user') return deny(400, 'Requête invalide');
   if (body.tools && !(Array.isArray(body.tools) && body.tools.length === 1 && ALLOWED_TOOLS.includes(body.tools[0]?.name))) return deny(400, 'Outil non autorisé');
+
+  // Vérifie la connexion et compte la lecture (Supabase refuse un jeton faux ou expiré).
+  const auth = req.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return deny(401, 'Connectez-vous pour utiliser la lecture par IA');
+  let q;
+  try {
+    q = await fetch(SB_URL + '/rest/v1/rpc/ai_consume', { method: 'POST', headers: { apikey: SB_KEY, authorization: auth, 'content-type': 'application/json' }, body: '{}' });
+  } catch (e) { return deny(503, 'Service momentanément indisponible, réessayez'); }
+  if (q.status === 401 || q.status === 403) return deny(401, 'Session expirée : reconnectez-vous');
+  const left = q.ok ? await q.json().catch(() => null) : null;
+  if (typeof left !== 'number') return deny(503, 'Service momentanément indisponible, réessayez');
+  if (left < 0) return deny(429, 'Limite de lectures IA atteinte pour ce mois-ci');
 
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',

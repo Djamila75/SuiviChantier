@@ -1437,7 +1437,9 @@ function setupDZ(id,cb){const el=document.getElementById(id);el.addEventListener
 // ═══ AI ═══
 async function b64f(f){return new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.onerror=j;x.readAsDataURL(f);});}
 function mtype(f){if(f.type)return f.type;const e=f.name.split('.').pop().toLowerCase();return e==='pdf'?'application/pdf':e==='png'?'image/png':'image/jpeg';}
-async function apiCall(messages){const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,messages})});const d=await r.json();if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');return d.content.map(b=>b.text||'').join('');}
+// L'IA est réservée aux comptes connectés : on joint le jeton de session à chaque demande.
+async function aiHeaders(){if(DEMO)throw new Error('La lecture par IA n\'est pas disponible en démonstration : connectez-vous avec un compte');const t=await token();if(!t)throw new Error('Connectez-vous pour utiliser la lecture par IA');return{'Content-Type':'application/json',Authorization:'Bearer '+t};}
+async function apiCall(messages){const r=await fetch('/api/analyze',{method:'POST',headers:await aiHeaders(),body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,messages})});const d=await r.json();if(!d.content||d.error)throw new Error(d.error?.message||'Réponse API invalide');return d.content.map(b=>b.text||'').join('');}
 
 async function analyzeDoc(type){
   const files=selFiles[type];if(!files.length)return;
@@ -1757,7 +1759,7 @@ function dvThumbs(){document.getElementById('dq-thumbs').innerHTML=dqPhotos.map(
 async function streamAI(messages,maxTokens,onProgress,tool){
   const payload={model:'claude-sonnet-4-6',max_tokens:maxTokens,messages};
   if(tool){payload.tools=[tool];payload.tool_choice={type:'tool',name:tool.name};}
-  const r=await fetch('/api/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const r=await fetch('/api/stream',{method:'POST',headers:await aiHeaders(),body:JSON.stringify(payload)});
   if(!r.ok||!r.body){let m='Erreur serveur ('+r.status+')';try{const j=await r.json();m=j.error?.message||m;}catch(e){}throw new Error(m);}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='',stop='';
   while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
