@@ -565,6 +565,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <div style="display:flex;gap:5px">
         <button class="btn btn-sm btn-s" onclick="openEC()">✏️</button>
         <button class="btn btn-sm btn-g" onclick="exportCSV()">📊 CSV</button>
+        <button class="btn btn-sm btn-g" onclick="dossier()">📁 Dossier</button>
       </div>
     </div>
     <div class="d-meta" id="dMt"></div>
@@ -1055,14 +1056,23 @@ function mdList(){const L=mdUser(),el=document.getElementById('md-list');if(!el)
 async function mdDel(id){const m=mdUser().find(x=>x.id===id);if(!m||!await uiConfirm('Supprimer le modèle « '+m.nom+' » ?'))return;db.modeles=mdUser().filter(x=>x.id!==id);sv();mdList();mdRender();notif('🗑️ Modèle supprimé');}
 function regAcc(){const el=document.getElementById('reg-acc');if(!el)return;
   if(DEMO){el.innerHTML='<p class="reg-h">Mode démonstration : les données sont fictives et restent sur cet appareil.</p><button class="btn btn-s btn-sm" onclick="resetDemo()">🔄 Réinitialiser la démo</button>';return;}
-  el.innerHTML=`<div style="font-weight:600;word-break:break-all">${esc(SESS?SESS.user.email:'')}</div><div class="reg-h" style="margin:4px 0 12px">${localStorage.getItem(SKEY+'-dirty')?'⏳ Modifications en attente d\'envoi':'✅ Données synchronisées'}</div><button class="btn btn-s btn-sm" onclick="authOut()">Se déconnecter</button>`;}
+  el.innerHTML=`<div style="font-weight:600;word-break:break-all">${esc(SESS?SESS.user.email:'')}</div><div class="reg-h" style="margin:4px 0 12px">${localStorage.getItem(SKEY+'-dirty')?'⏳ Modifications en attente d\'envoi':'✅ Données synchronisées'}</div><button class="btn btn-s btn-sm" onclick="authOut()">Se déconnecter</button>
+    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn btn-s btn-sm" onclick="accExport()">⬇️ Exporter mes données</button><button class="btn btn-d btn-sm" onclick="accDelete()">Supprimer mon compte</button></div>`;}
+function accExport(){downloadFile('chantiertrack-mes-donnees-'+tod()+'.json',JSON.stringify({exporteLe:new Date().toISOString(),email:SESS?SESS.user.email:'',donnees:db,entreprise:entGet()},null,2),'application/json');notif('⬇️ Données exportées');}
+async function accDelete(){if(!SESS)return;
+  const v=await uiDialog('Supprimer mon compte ?','Toutes vos données seront effacées : chantiers, devis, factures. C\'est définitif. Exportez d\'abord vos données et gardez vos factures. Pour confirmer, écrivez SUPPRIMER.',{input:true,ok:'Supprimer mon compte',danger:true});
+  if(v===null)return;if(v.trim().toUpperCase()!=='SUPPRIMER'){notif('Compte conservé : écrivez SUPPRIMER pour confirmer');return;}
+  const t=await token();if(!t)return;clearTimeout(pushT);
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/delete_my_account',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error();}
+  catch(e){notif('⚠️ Suppression impossible, vérifiez la connexion et réessayez');return;}
+  [SKEY,SKEY+'-ent',SKEY+'-at',SKEY+'-dirty'].forEach(k=>localStorage.removeItem(k));sessSet(null);location.reload();}
 function goHome(){cId=null;document.getElementById('hR').innerHTML='';showPg('list');renderList();}
 function openC(id){cId=id;document.getElementById('hR').innerHTML=`<button class="back-btn" onclick="goHome()">← Mes chantiers</button>`;showPg('detail');swTab('mat');renderDetail();}
 
 // ═══ LIST ═══
 function renderList(){
   const el=document.getElementById('listEl');const rb=document.getElementById('rappels');if(rb)rb.innerHTML=rappelsHtml();
-  if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`;return;}
+  if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`+trashHtml();return;}
   el.innerHTML=db.chantiers.map(c=>{
     const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
     const mn=c.mano.reduce((s,l)=>s+l.montant,0);const tot=mt+mn;
@@ -1080,8 +1090,38 @@ function renderList(){
         <div class="c-lbl">${dv?'/ '+fmt(dv):'pas de devis'}</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+trashHtml();
 }
+
+// ═══ CORBEILLE (30 jours) ═══
+// Pas de sauvegarde ici : les éléments trop anciens disparaissent à la prochaine modification.
+function trashList(){return(db.corbeille||[]).filter(x=>Date.now()-x.at<30*864e5);}
+function trashHtml(){const L=trashList();db.corbeille=L;if(!L.length)return'';
+  return`<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🗑️ Corbeille (${L.length})</summary>`+L.map(x=>{const j=Math.max(1,Math.ceil((x.at+30*864e5-Date.now())/864e5));
+    return`<div class="fc-row" style="flex-wrap:wrap;gap:6px"><div style="flex:1;min-width:140px">${esc(x.c.name)}<div style="font-size:11px;color:var(--mut)">Effacé définitivement dans ${j} jour${j>1?'s':''}</div></div><button class="btn btn-s btn-sm" onclick="trashRestore('${x.c.id}')">↩️ Récupérer</button><button class="btn btn-s btn-sm" onclick="trashDel('${x.c.id}')">✕ Effacer</button></div>`;}).join('')+'</details>';}
+function trashRestore(id){const x=trashList().find(x=>x.c.id===id);if(!x)return;db.corbeille=trashList().filter(y=>y!==x);db.chantiers.push(x.c);
+  (db.devis||[]).forEach(d=>{if(x.devisIds.includes(d.id)&&!d.chantierId)d.chantierId=id;});sv();renderList();notif('✅ Chantier récupéré');}
+async function trashDel(id){const x=trashList().find(x=>x.c.id===id);if(!x||!await uiConfirm('Supprimer définitivement « '+x.c.name+' » ?'))return;db.corbeille=trashList().filter(y=>y.c.id!==id);sv();renderList();}
+
+// ═══ DOSSIER DU CHANTIER : un fichier lisible à conserver ═══
+function downloadFile(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+function fileName(t){return String(t||'chantier').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'chantier';}
+function dossierHtml(c){
+  const sum=a=>a.reduce((s,l)=>s+(+l.montant||0),0);
+  const tab=(titre,tete,lignes)=>lignes.length?`<h2>${titre}</h2><table><tr>${tete.map(t=>`<th>${t}</th>`).join('')}</tr>${lignes.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`:'';
+  const mat=sum(c.postes.flatMap(p=>p.lignes)),mo=sum(c.mano),dv=sum(c.dvPostes),pay=sum(c.paiements||[]);
+  const D=(db.devis||[]).filter(d=>d.chantierId===c.id),F=(db.factures||[]).filter(f=>f.chantierId===c.id);
+  return`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dossier ${esc(c.name)}</title><style>body{font-family:Arial,sans-serif;margin:16px;color:#111}table{border-collapse:collapse;width:100%;margin-bottom:12px;font-size:13px}th,td{border:1px solid #ccc;padding:5px;text-align:left;vertical-align:top}h1{font-size:20px}h2{font-size:15px;margin-top:20px}</style></head><body>
+<h1>Dossier du chantier : ${esc(c.name)}</h1><p>${[c.client,c.addr,c.startDate&&'Démarré le '+c.startDate].filter(Boolean).map(esc).join('<br>')}</p>
+${tab('Totaux',['',''],[['Devis du chantier',fmt(dv)],['Matériaux',fmt(mat)],['Main d’œuvre',fmt(mo)],['Total des dépenses',fmt(mat+mo)],['Encaissements',fmt(pay)]])}
+${tab('Postes du devis',['Poste','Montant'],c.dvPostes.map(p=>[p.name,fmt(p.montant)]))}
+${tab('Matériaux',['Rubrique','Description','Date','Source','Montant','Note'],c.postes.flatMap(p=>p.lignes.map(l=>[p.name,l.desc,l.date||'',l.source||'',fmt(l.montant),l.note||''])))}
+${tab('Main d’œuvre',['Description','Date','Source','Montant','Note'],c.mano.map(l=>[l.desc,l.date||'',l.source||'',fmt(l.montant),l.note||'']))}
+${tab('Encaissements',['Date','Type','Mode','Montant','Note'],(c.paiements||[]).map(p=>[p.date||'',p.type||'',p.mode||'',fmt(p.montant),p.note||'']))}
+${tab('Devis et factures liés',['Document','Numéro','Objet'],[...D.map(d=>['Devis',d.num,d.titre||'']),...F.map(f=>['Facture',f.num,fmt(f.net)])])}
+${tab('Tâches',['Date','Tâche','État'],(c.tasks||[]).map(t=>[t.date||'',t.desc,t.done?'Faite':'À faire']))}
+<p style="font-size:11px;color:#666">Créé le ${new Date().toLocaleDateString('fr-FR')}. Ce dossier ne remplace pas les PDF des devis et factures : téléchargez-les aussi.</p></body></html>`;}
+function dossier(){const c=getC();if(!c)return;downloadFile('Dossier-'+fileName(c.name)+'-'+tod()+'.html',dossierHtml(c),'text/html;charset=utf-8');notif('📁 Dossier téléchargé');}
 
 // ═══ NEW CHANTIER ═══
 function openNC(){clList();document.getElementById('nc-nm').value='';document.getElementById('nc-cl').value='';document.getElementById('nc-ml').value='';document.getElementById('nc-tl').value='';document.getElementById('nc-ad').value='';document.getElementById('nc-dt').value='';oM('m-nc');}
@@ -1095,8 +1135,9 @@ function createC(){
 function openEC(){const c=getC();if(!c)return;clList();document.getElementById('ec-nm').value=c.name;document.getElementById('ec-cl').value=c.client||'';document.getElementById('ec-ml').value=c.clientMail||'';document.getElementById('ec-tl').value=c.clientTel||'';document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
 function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.client=document.getElementById('ec-cl').value.trim();c.clientMail=document.getElementById('ec-ml').value.trim();c.clientTel=document.getElementById('ec-tl').value.trim();c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
 function delC(id){id=id||cId;const c=db.chantiers.find(x=>x.id===id);if(!c)return;
-  askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Cette action est définitive.','🗑️ Supprimer',()=>{
-    db.chantiers=db.chantiers.filter(x=>x.id!==id);(db.devis||[]).forEach(d=>{if(d.chantierId===id)delete d.chantierId;});sv();cM('m-ec');goHome();notif('🗑️ Chantier supprimé');});}
+  askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Vous pourrez le récupérer pendant 30 jours dans la corbeille, en bas de la liste des chantiers.','🗑️ Supprimer',()=>{
+    const devisIds=(db.devis||[]).filter(d=>d.chantierId===id).map(d=>d.id);db.corbeille=trashList();db.corbeille.unshift({at:Date.now(),c,devisIds});
+    db.chantiers=db.chantiers.filter(x=>x.id!==id);(db.devis||[]).forEach(d=>{if(d.chantierId===id)delete d.chantierId;});sv();cM('m-ec');goHome();notif('🗑️ Chantier mis dans la corbeille');});}
 // Fenêtres de confirmation et de saisie intégrées à l'appli : certains navigateurs (ex. navigateur intégré d'une appli) bloquent celles du navigateur sans rien afficher
 let cfRes=null;
 function uiDialog(t,m,o){return new Promise(res=>{if(cfRes)cfRes(o.input?null:false);cfRes=res;
@@ -1720,7 +1761,7 @@ window.openEL=openEL;window.saveEL=saveEL;window.delL=delL;
 window.analyzeDoc=analyzeDoc;window.resetAI=resetAI;window.importRes=importRes;
 window.rmF=rmF;window.prevM=prevM;window.nextM=nextM;window.selD=selD;
 window.openAT=openAT;window.saveTsk=saveTsk;window.openET=openET;window.saveET=saveET;
-window.delT=delT;window.togT=togT;window.exportCSV=exportCSV;
+window.delT=delT;window.togT=togT;window.exportCSV=exportCSV;window.dossier=dossier;
 
 // ═══ INIT ═══
 
