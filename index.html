@@ -461,9 +461,10 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <div class="dq-warn">⚠️ Vérifiez chaque ligne avant d'envoyer le devis. 📗 = prix de votre grille · 🧾 = prix fournisseur · 🤖 = estimation de l'IA, à contrôler.</div>
       <div class="dq-gammes" id="dq-gammes"></div>
       <div id="dq-lignes"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">🧾 Importer un ticket de caisse</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button><button class="btn btn-s btn-sm" onclick="tkPick('devis')">🧾 Importer un ticket de caisse</button></div>
       <input type="file" id="fi-fn" accept="image/*,.pdf" style="display:none">
       <div id="fn-box" class="fn-box" style="display:none"></div>
+      <div class="tk-list"></div>
       <div id="dq-totaux"></div>
       <div id="dq-notes"></div>
       <div class="modal-actions" style="justify-content:flex-start">
@@ -720,7 +721,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="card">
       <div class="card-title">🧾 Ajouter un ticket de caisse ou une facture</div>
       <p style="color:var(--mut);font-size:12px;margin-bottom:12px">Matériaux et fournitures — une page à la fois.</p>
-      <div class="dz" id="dz-mat" onclick="document.getElementById('fi-mat').click()">
+      <div class="dz" id="dz-mat" onclick="tkPick('chantier')">
         <div style="font-size:26px;margin-bottom:6px">📷</div>
         <div style="font-weight:700;font-size:14px;margin-bottom:3px">Photographier ou choisir le ticket de caisse</div>
         <div class="dz-sub">Facture fournisseur aussi — JPG, PNG ou PDF (une page)</div>
@@ -728,9 +729,11 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <input type="file" id="fi-mat" accept="image/*,.pdf" multiple>
       <div id="fp-mat"></div>
       <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn btn-p" id="btn-mat" onclick="analyzeDoc('mat')" disabled>🤖 Lire le ticket</button>
+        <button class="btn btn-p" id="btn-mat" onclick="analyzeDoc('mat')" disabled style="display:none">🤖 Lire le ticket</button>
         <button class="btn btn-s" onclick="openManual('mat')">✏️ Saisie manuelle</button>
       </div>
+      <div id="tk-st"></div>
+      <div class="tk-list"></div>
     </div>
     <div id="aip-mat" style="display:none" class="aip">
       <div class="aip-t"><span class="sp" id="sp-mat" style="display:none"></span><span id="lbl-mat">Analyse…</span></div>
@@ -844,6 +847,17 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
 </div></div>
 
+<input type="file" id="fi-tk" accept="image/*,.pdf" style="display:none">
+<div class="mbg" id="m-tk"><div class="modal">
+  <div class="modal-title" id="tk-title">Ticket</div>
+  <div class="dq-mut" style="margin-bottom:8px">Indiquez la quantité à prendre sur chaque ligne. Le reste est gardé dans « Mes tickets ».</div>
+  <button class="btn btn-s btn-sm" onclick="tkAll()" style="margin-bottom:6px">Tout prendre</button>
+  <div id="tk-rows"></div>
+  <datalist id="tk-postes"></datalist>
+  <div id="tk-dest"></div>
+  <div id="tk-tot" style="font-weight:700;text-align:right;margin-top:8px"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-tk')">Garder pour plus tard</button><button class="btn btn-p" id="tk-ok" onclick="tkApply()">Ajouter</button></div>
+</div></div>
 <div class="mbg" id="m-split"><div class="modal">
   <div style="font-weight:700;margin-bottom:4px">↔ Répartir entre chantiers</div>
   <div id="sp-title" style="font-size:12px;color:var(--mut);margin-bottom:10px"></div>
@@ -1196,6 +1210,7 @@ function askOK(t,m,lbl,fn){uiDialog(t,m,{ok:lbl||'Confirmer',danger:true}).then(
 
 // ═══ DETAIL ═══
 function renderDetail(){
+  tkRender();
   const c=getC();if(!c)return;
   document.getElementById('dNm').textContent=c.name;
   document.getElementById('dMt').textContent=(c.client?'👤 '+c.client+' · ':'')+(c.addr||'')+(c.startDate?' · Démarré le '+c.startDate:'');dDocs(c);
@@ -1511,7 +1526,7 @@ function saveMan(){
 // ═══ FILE INPUTS ═══
 ['mat','mano'].forEach(t=>{
   document.getElementById('fi-'+t).addEventListener('change',e=>{selFiles[t]=Array.from(e.target.files);renderFP(t);document.getElementById('btn-'+t).disabled=!selFiles[t].length;});
-  setupDZ('dz-'+t,f=>{selFiles[t]=f;renderFP(t);document.getElementById('btn-'+t).disabled=false;});
+  setupDZ('dz-'+t,f=>{if(t==='mat'){tkCtx='chantier';tkImport(f);return;}selFiles[t]=f;renderFP(t);document.getElementById('btn-'+t).disabled=false;});
 });
 function renderFP(t){document.getElementById('fp-'+t).innerHTML=selFiles[t].map((f,i)=>`<div class="fp"><span>📎</span><span class="fp-nm">${f.name} <span style="color:var(--mut)">${(f.size/1024).toFixed(0)}Ko</span></span><button class="ib del btn-sm" onclick="rmF('${t}',${i})">✕</button></div>`).join('');}
 function rmF(t,i){selFiles[t].splice(i,1);renderFP(t);document.getElementById('btn-'+t).disabled=!selFiles[t].length;}
@@ -2035,6 +2050,7 @@ function honSync(L){const P=L.filter(l=>l.hon==='pct');if(!P.length)return;
 function dvTotals(g){honSync(dq.lignes);const ht=dq.lignes.reduce((s,l)=>s+lt(l,g),0);const t=tvaRate();const tva=ht*t/100;return{ht,tva,ttc:ht+tva,t};}
 function dvRender(){
   if(!dq)return;
+  tkRender();
   dq.lignes.sort((a,b)=>!!a.hon-!!b.hon); // honoraires toujours en fin de devis
   dvTotals(dqG);
   document.getElementById('dq-titre').textContent=dq.titre+' — '+dq.num;
@@ -2697,6 +2713,83 @@ function prodSet(i,k,v){const l=dq.lignes[i];l.produit=prodUpd(l.produit,k,v);if
   dvRender();}
 function prodTxt(l){const p=l.produit;if(!p)return '';return [p.nom&&p.nom!==l.designation?p.nom:'',p.ref?'réf. '+p.ref:'',p.fournisseur].filter(Boolean).join(' — ');}
 
+// ═══ TICKETS DE CAISSE EN MÉMOIRE ═══
+// db.tickets[].lignes[] garde la quantité achetée ; chaque prélèvement (use) est rattaché à un devis et/ou à un chantier.
+const TK_TOOL={name:'fournisseur',description:'Enregistre les articles lus sur le ticket de caisse.',input_schema:{type:'object',properties:{
+  fournisseur:{type:'string'},date:{type:'string',description:'AAAA-MM-JJ'},
+  lignes:{type:'array',items:{type:'object',properties:{designation:{type:'string'},reference:{type:'string'},quantite:{type:'number'},unite:{type:'string'},total_ttc:{type:'number',description:'montant TTC de la ligne, remise déduite'},taux_tva:{type:'number'},poste:{type:'string',description:'corps de métier de cet article'}},required:['designation','quantite','total_ttc','poste']}}},required:['lignes']}};
+let tkCtx='chantier',tkCur=null;
+const tkQ=n=>String(Math.round(n*1000)/1000).replace('.',',');
+const tkRest=l=>Math.round((l.qte-(l.use||[]).reduce((s,u)=>s+u.q,0))*1000)/1000;
+const tkCout=l=>tvaRate()===0?l.puTTC:l.puTTC/(1+l.tva/100);
+function tkList(){return db.tickets=db.tickets||[];}
+function tkPick(ctx){if(ctx==='devis'&&!dq){notif('⚠️ Ouvrez d\'abord un devis');return;}tkCtx=ctx;document.getElementById('fi-tk').click();}
+function tkPostes(){const n=new Set();if(dq)dq.lignes.forEach(l=>{if(!l.hon&&l.lot)n.add(l.lot);});db.chantiers.forEach(c=>c.postes.forEach(p=>n.add(p.name)));return[...n];}
+function tkBox(){return document.getElementById(tkCtx==='devis'?'fn-box':'tk-st');}
+async function tkImport(files){const f=files[0];if(!f)return;const box=tkBox();box.style.display='block';box.innerHTML='<div class="aip-t"><span class="sp"></span><span>Lecture du ticket…</span></div>';
+  try{const mime=mtype(f);let src;
+    if(mime==='application/pdf'){if(f.size>8*1024*1024)throw new Error('PDF trop lourd (8 Mo maximum)');src={type:'document',source:{type:'base64',media_type:mime,data:await b64f(f)}};}
+    else src={type:'image',source:{type:'base64',media_type:'image/jpeg',data:await shrink(f)}};
+    const prompt='Ce document est un ticket de caisse ou une facture de matériaux du bâtiment. Relève chaque article acheté, ainsi que les frais (port, éco-participation) en lignes séparées : désignation, référence, quantité, unité, montant TTC de la ligne après remise, taux de TVA (20 à défaut) et poste. Le poste est le corps de métier où l\'article sert (ex. joints ou raccords : Plomberie ; ciment : Maçonnerie ; câble : Électricité). Postes déjà utilisés, à reprendre à l\'identique s\'ils conviennent : '+(tkPostes().join(', ')||'aucun')+'. Ignore les totaux. Remplis l\'outil « fournisseur ».';
+    const r=parseLoose(await streamAI([{role:'user',content:[src,{type:'text',text:prompt}]}],4000,null,TK_TOOL));
+    const lignes=(r.lignes||[]).map(l=>{const q=toNum(l.quantite)||1,ttc=toNum(l.total_ttc);return{id:uid(),des:l.designation||'Article',ref:l.reference||'',qte:q,unite:l.unite||'u',puTTC:ttc/q,tva:l.taux_tva==null?20:toNum(l.taux_tva),poste:l.poste||'Fournitures',use:[]};});
+    if(!lignes.length)throw new Error('Aucun article trouvé sur ce ticket');
+    const t={id:uid(),at:Date.now(),date:/^\d{4}-\d\d-\d\d$/.test(r.date||'')?r.date:tod(),fournisseur:r.fournisseur||'Ticket',lignes};
+    const sig=x=>x.fournisseur+'|'+x.date+'|'+x.lignes.map(l=>l.des+'*'+l.qte+'*'+r2(l.qte*l.puTTC)).join(';');
+    let cur=tkList().find(x=>sig(x)===sig(t));
+    if(cur)notif('Ce ticket est déjà en mémoire : voici ce qu\'il en reste');else{tkList().unshift(t);cur=t;sv();}
+    box.innerHTML='';box.style.display='none';tkRender();tkOpen(cur.id);
+  }catch(e){box.innerHTML=`<div class="ai-log">❌ ${esc(e.message)}</div>`;}}
+function tkOpen(id,ctx){const t=tkList().find(x=>x.id===id);if(!t)return;if(ctx)tkCtx=ctx;tkCur=id;
+  document.getElementById('tk-title').textContent=t.fournisseur+' · '+new Date(t.date).toLocaleDateString('fr-FR');
+  document.getElementById('tk-postes').innerHTML=tkPostes().map(n=>`<option value="${esc(n)}">`).join('');
+  document.getElementById('tk-rows').innerHTML=t.lignes.map(l=>{const rest=tkRest(l);
+    const hist=(l.use||[]).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=(db.devis||[]).find(x=>x.id===u.devisId);const ou=[d&&'devis '+esc(d.num),u.cid&&'chantier '+esc(c?.name||'supprimé')].filter(Boolean).join(' + ')||'devis';
+      return `<div class="dq-mut">✔ ${tkQ(u.q)} → ${ou} <button class="ib" onclick="tkUndo('${l.id}','${u.id}')">↩ Annuler</button></div>`;}).join('');
+    return `<div class="tk-row" data-id="${l.id}" style="border-bottom:1px solid var(--bdr);padding:9px 0">
+      <div style="font-size:13px;font-weight:600">${esc(l.des)}</div>
+      <div class="dq-mut">Reste ${tkQ(rest)} sur ${tkQ(l.qte)} ${esc(l.unite)} · ${fmt(l.puTTC)} TTC l'unité</div>${hist}
+      ${rest>0?`<div style="display:flex;gap:8px;margin-top:5px"><label style="font-size:11px;color:var(--mut)">Quantité<input class="tk-q" type="number" min="0" max="${rest}" step="any" inputmode="decimal" style="display:block;width:90px;padding:7px;border:1px solid var(--bdr);border-radius:6px"></label><label style="flex:1;font-size:11px;color:var(--mut)">Poste<input class="tk-p" list="tk-postes" value="${esc(l.poste)}" style="display:block;width:100%;padding:7px;border:1px solid var(--bdr);border-radius:6px"></label></div><div class="tk-px" style="font-size:12px;font-weight:600;margin-top:4px"></div>`:'<div class="dq-mut">Tout est utilisé.</div>'}
+    </div>`;}).join('');
+  const sel='display:block;width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin:4px 0 10px';
+  document.getElementById('tk-dest').innerHTML=tkCtx==='devis'
+    ?`<label style="display:block;margin-top:10px;font-size:12px">Marge sur ces fournitures (%)<input id="tk-mg" type="number" value="0" min="0" style="${sel}"></label><label style="display:block;font-size:12px">Compter aussi en dépense du chantier<select id="tk-ch" style="${sel}"><option value="">Non, seulement dans le devis</option>${db.chantiers.map(c=>`<option value="${c.id}" ${dq&&dq.chantierId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`
+    :`<div style="margin:10px 0;font-size:12px">Dépense ajoutée au chantier « <strong>${esc(getC()?.name||'')}</strong> »</div>`;
+  document.getElementById('tk-ok').textContent=tkCtx==='devis'?'Ajouter au devis':'Ajouter au chantier';
+  oM('m-tk');tkPrix();}
+function tkAll(){document.querySelectorAll('#tk-rows .tk-q').forEach(i=>i.value=i.max);tkPrix();}
+// Montant affiché avant validation : le même calcul que celui qui sera enregistré
+function tkPrix(){const t=tkList().find(x=>x.id===tkCur);if(!t)return;const devis=tkCtx==='devis',mg=devis?1+(toNum(document.getElementById('tk-mg')?.value)||0)/100:1;let tot=0;
+  document.querySelectorAll('#tk-rows .tk-row').forEach(row=>{const i=row.querySelector('.tk-q');if(!i)return;const l=t.lignes.find(x=>x.id===row.dataset.id),q=toNum(i.value),el=row.querySelector('.tk-px');
+    const m=q>0?r2(q*(devis?Math.round(tkCout(l)*mg*100)/100:l.puTTC)):0;tot+=m;el.textContent=q>0?'Prix pour '+tkQ(q)+' : '+fmt(m):'';});
+  document.getElementById('tk-tot').textContent='Total : '+fmt(r2(tot))+(devis&&tvaRate()?' HT':'');}
+document.getElementById('m-tk').addEventListener('input',tkPrix);
+function tkApply(){const t=tkList().find(x=>x.id===tkCur);if(!t)return;
+  const picks=[];for(const row of document.querySelectorAll('#tk-rows .tk-row')){const i=row.querySelector('.tk-q');if(!i)continue;const q=toNum(i.value);if(!(q>0))continue;
+    const l=t.lignes.find(x=>x.id===row.dataset.id);if(q>tkRest(l)+1e-9){notif('⚠️ Il ne reste que '+tkQ(tkRest(l))+' « '+l.des+' »');return;}
+    picks.push({l,q,poste:row.querySelector('.tk-p').value.trim()||l.poste});}
+  if(!picks.length){notif('⚠️ Indiquez au moins une quantité');return;}
+  const devis=tkCtx==='devis';if(devis&&!dq){notif('⚠️ Ouvrez d\'abord un devis');return;}
+  const c=devis?db.chantiers.find(x=>x.id===document.getElementById('tk-ch').value):getC();
+  const mg=devis?1+(toNum(document.getElementById('tk-mg').value)||0)/100:1;
+  picks.forEach(({l,q,poste})=>{const u={id:uid(),q,at:Date.now()};l.poste=poste;
+    if(devis){const p=Math.round(tkCout(l)*mg*100)/100;const n=normL({lot:poste,designation:l.des,unite:l.unite,qte:q,mo:{eco:0,std:0,prem:0},fo:{eco:p,std:p,prem:p}});
+      n.produit={nom:l.des,ref:l.ref,fournisseur:t.fournisseur,prix:p};n.src='fournisseur';dq.lignes.push(n);u.devisId=dq.id;u.devisLineId=n.id;}
+    if(c){const id=uid();posteOf(c,poste).lignes.push({id,desc:l.des,montant:r2(q*l.puTTC),date:t.date,type:'achat',source:t.fournisseur,note:'Ticket : '+tkQ(q)+' sur '+tkQ(l.qte)+' '+l.unite,quantite:q,unite:l.unite,tva:l.tva});u.cid=c.id;u.lineId=id;}
+    (l.use=l.use||[]).push(u);});
+  cM('m-tk');if(devis){dvRender();dvSave();}else{sv();renderDetail();}tkRender();
+  notif('✅ '+picks.length+' article(s) ajouté(s)'+(devis?' au devis'+(c?' et aux dépenses':''):' au chantier'));}
+async function tkUndo(lid,uidU){const t=tkList().find(x=>x.id===tkCur),l=t?.lignes.find(x=>x.id===lid),u=l?.use.find(x=>x.id===uidU);if(!u)return;
+  if(!await uiConfirm('Remettre '+tkQ(u.q)+' « '+l.des+' » dans le ticket ? La ligne ajoutée sera retirée.'))return;
+  const c=db.chantiers.find(x=>x.id===u.cid);if(c)c.postes.forEach(p=>p.lignes=p.lignes.filter(x=>x.id!==u.lineId));
+  if(u.devisLineId){const sans=d=>{d.lignes=d.lignes.filter(x=>x.id!==u.devisLineId);};(db.devis||[]).filter(d=>d.id===u.devisId).forEach(sans);if(dq&&dq.id===u.devisId){sans(dq);dvRender();}}
+  l.use=l.use.filter(x=>x!==u);sv();if(cId&&getC())renderDetail();tkRender();tkOpen(tkCur);}
+async function tkDel(id){const t=tkList().find(x=>x.id===id);if(!t||!await uiConfirm('Retirer ce ticket de la mémoire ? Les lignes déjà ajoutées aux devis et chantiers restent.'))return;db.tickets=tkList().filter(x=>x!==t);sv();tkRender();}
+function tkRender(){const L=db.tickets||[];const html=L.length?`<details style="margin-top:10px" open><summary style="cursor:pointer;font-weight:600;font-size:13px">🧾 Mes tickets (${L.length})</summary>${L.map(t=>{const n=t.lignes.filter(l=>tkRest(l)>0).length;
+    return `<div class="pay-row"><span style="flex:1;min-width:0">${esc(t.fournisseur)} · ${new Date(t.date).toLocaleDateString('fr-FR')}<div class="dq-mut">${n?n+' article(s) avec un reste':'Entièrement utilisé'}</div></span><button class="btn btn-s btn-sm" onclick="tkOpen('${t.id}',this.closest('#page-detail, #tab-mat')?'chantier':'devis')">${n?'Utiliser':'Voir'}</button><button class="ib" title="Retirer" onclick="tkDel('${t.id}')">✕</button></div>`;}).join('')}</details>`:'';
+  document.querySelectorAll('.tk-list').forEach(e=>e.innerHTML=html);}
+document.getElementById('fi-tk').addEventListener('change',e=>{const f=Array.from(e.target.files);e.target.value='';tkImport(f);});
+Object.assign(window,{tkPick,tkOpen,tkAll,tkApply,tkUndo,tkDel});
 // ═══ IMPORT D'UN DEVIS FOURNISSEUR ═══
 const FOURN_TOOL={name:'fournisseur',description:'Enregistre les articles lus sur le devis ou la facture du fournisseur.',input_schema:{type:'object',properties:{
   fournisseur:{type:'string'},date:{type:'string'},
@@ -2707,7 +2800,7 @@ async function fnImport(files){const f=files[0];if(!f)return;if(!dq){notif('⚠�
   try{const mime=mtype(f);let src;
     if(mime==='application/pdf'){if(f.size>8*1024*1024)throw new Error('PDF trop lourd (8 Mo maximum)');src={type:'document',source:{type:'base64',media_type:mime,data:await b64f(f)}};}
     else src={type:'image',source:{type:'base64',media_type:'image/jpeg',data:await shrink(f)}};
-    const prompt='Ce document est un ticket de caisse, un devis, une facture ou un bon de commande d\'un fournisseur de matériaux du bâtiment. Relève chaque article : désignation, référence produit, quantité, unité et prix unitaire HT APRÈS remise. Ignore les frais de port, l\'éco-participation et les totaux. Les quantités et les prix sont des nombres. Si le document n\'affiche que des prix TTC (cas d\'un ticket de caisse), convertis chaque prix unitaire en HT avec le taux de TVA indiqué sur le document, ou 20 % à défaut. Remplis l\'outil « fournisseur ».';
+    const prompt='Ce document est un devis, une facture ou un bon de commande d\'un fournisseur de matériaux du bâtiment. Relève chaque article : désignation, référence produit, quantité, unité et prix unitaire HT APRÈS remise. Ignore les frais de port, l\'éco-participation et les totaux. Les quantités et les prix sont des nombres. Remplis l\'outil « fournisseur ».';
     const out=await streamAI([{role:'user',content:[src,{type:'text',text:prompt}]}],4000,n=>{const e=document.getElementById('fn-lbl');if(e)e.textContent='Lecture du document… '+n+' caractères';},FOURN_TOOL);
     const r=parseLoose(out);fnRes={fournisseur:r.fournisseur||'Fournisseur',lignes:(r.lignes||[]).map(l=>({designation:l.designation||'',reference:l.reference||'',quantite:toNum(l.quantite)||1,unite:l.unite||'u',pu:toNum(l.prix_unitaire_ht),on:true}))};
     if(!fnRes.lignes.length)throw new Error('Aucun article trouvé sur ce document');
