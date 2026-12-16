@@ -9,7 +9,16 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap');
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/dm-sans-latin-opsz-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Serif Display';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/dm-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/dm-sans-latin-ext-opsz-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DM Serif Display';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-mono-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/dm-mono-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   --bg:#F5F2ED;--sur:#FFF;--s2:#EEEBE5;--bdr:#DDD8D0;
   --txt:#1A1714;--mut:#7A7268;
@@ -429,8 +438,9 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="card">
     <div class="card-title">🧾 Le chantier à chiffrer</div>
     <div class="fr"><div class="fg"><label>Chantier</label><select id="dq-ch" onchange="dvPickCh(this.value)"></select></div></div>
-    <div class="fr"><div class="fg"><label>Client</label><input id="dq-cl" list="cl-list" placeholder="Nom du client"></div><div class="fg"><label>Adresse du chantier</label><input id="dq-ad" placeholder="Ville ou adresse"></div></div>
+    <div class="fr"><div class="fg"><label>Client</label><input id="dq-cl" list="cl-list" autocomplete="off" placeholder="Nom du client"></div><div class="fg"><label>Adresse du chantier</label><input id="dq-ad" placeholder="Ville ou adresse"></div></div>
     <div class="fr"><div class="fg"><label>Partir d'un modèle</label><select id="dq-mod" onchange="mdApply(this.value)"></select></div></div>
+    <button type="button" class="btn btn-s btn-sm" id="dq-neuf" onclick="dvNew()" style="display:none;margin-bottom:10px">+ Nouveau devis vierge</button>
     <div id="dq-addhint" class="dq-warn" style="display:none"></div>
     <div class="fr"><div class="fg"><label>Type de travaux</label><input id="dq-tr" placeholder="Ex. rénovation salle de bain"></div></div>
     <div class="fr"><div class="fg"><label>Description</label><textarea id="dq-desc" rows="4" placeholder="Ex. Salle de bain de 6 m², remplacer la baignoire par une douche à l'italienne, refaire carrelage sol et murs, nouveau meuble vasque, WC suspendu."></textarea><div style="margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('dq-desc',this)">🎤 Dicter</button></div></div></div>
@@ -605,7 +615,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <details class="faq-q"><summary>À quoi sert « Ma grille » ?</summary><p>À garder vos prix, repris dans vos devis, et le répertoire de vos fournisseurs et artisans.</p></details>
     </details>
     <details class="faq-g"><summary>🔒 Compte, IA et données</summary>
-      <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois (50 par défaut). Au-delà, vous pouvez toujours saisir à la main.</p></details>
+      <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois : 5 avec un compte gratuit, 50 avec un abonnement. Au-delà, vous pouvez toujours saisir à la main.</p></details>
       <details class="faq-q"><summary>La dictée ne fonctionne pas.</summary><p>Autorisez le micro pour le site. La dictée dépend du navigateur : essayez Chrome, Edge ou Safari.</p></details>
       <details class="faq-q"><summary>Comment récupérer mes données ?</summary><p>« Mon compte et mes données » puis « Exporter mes données ». Pour un seul chantier, utilisez « Dossier » en haut du chantier. Téléchargez aussi les PDF de vos devis et factures.</p></details>
       <details class="faq-q"><summary>Comment supprimer mon compte ?</summary><p>« Mon compte et mes données » puis « Supprimer mon compte ». C’est définitif : exportez vos données avant.</p></details>
@@ -1159,14 +1169,15 @@ function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dv
 function fcTab(t){document.getElementById('fc-card').style.display=t==='f'?'':'none';document.getElementById('tvg').style.display=t==='t'?'':'none';document.getElementById('ft-f').classList.toggle('on',t==='f');document.getElementById('ft-t').classList.toggle('on',t==='t');if(t==='t')tvaGlobal();}
 function dvTab(t){dvTabCur=t;document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
   document.getElementById('st-new').classList.toggle('on',t==='new');document.getElementById('st-mes').classList.toggle('on',t==='mes');if(t==='mes')dvRenderSaved();window.scrollTo(0,0);}
-function dvTabLbl(){const n=dq&&dq.lignes?dq.lignes.length:0,b=document.getElementById('btn-dq'),h=document.getElementById('dq-addhint');if(b)b.textContent=n?'➕ Ajouter ces travaux au devis':'🤖 Générer le devis';if(h){h.style.display=n?'block':'none';h.textContent=n?'Ce devis contient déjà '+n+(n>1?' lignes':' ligne')+'. Décrivez les travaux à AJOUTER : ils s\'ajoutent à la suite, rien n\'est écrasé. Pour repartir de zéro, utilisez « + Nouveau devis » dans Mes devis.':'';}
+function dvTabLbl(){document.getElementById('dq-neuf').style.display=dq?'':'none';const n=dq&&dq.lignes?dq.lignes.length:0,b=document.getElementById('btn-dq'),h=document.getElementById('dq-addhint');if(b)b.textContent=n?'➕ Ajouter ces travaux au devis':'🤖 Générer le devis';if(h){h.style.display=n?'block':'none';h.textContent=n?'Ce devis contient déjà '+n+(n>1?' lignes':' ligne')+'. Décrivez les travaux à AJOUTER : ils s\'ajoutent à la suite, rien n\'est écrasé. Pour repartir de zéro, utilisez « + Nouveau devis » dans Mes devis.':'';}
   const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
 function clList(){const set=new Set();db.chantiers.forEach(c=>c.client&&set.add(c.client));(db.devis||[]).forEach(d=>d.client&&set.add(d.client));
   const el=document.getElementById('cl-list');if(el)el.innerHTML=[...set].map(x=>`<option value="${esc(x)}">`).join('');}
 function dvChOpts(sel){const el=document.getElementById('dq-ch');if(!el)return;
   el.innerHTML='<option value="">— Aucun : un chantier sera créé à partir du devis —</option>'+db.chantiers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.client?' · '+esc(c.client):''}</option>`).join('');el.value=db.chantiers.some(c=>c.id===sel)?sel:'';}
 function dvPickCh(id){const c=db.chantiers.find(x=>x.id===id);if(dq){if(id)dq.chantierId=id;else delete dq.chantierId;}
-  if(c){document.getElementById('dq-cl').value=c.client||document.getElementById('dq-cl').value;document.getElementById('dq-ad').value=c.addr||document.getElementById('dq-ad').value;}}
+  // Un nom repris d'un chantier ne doit pas suivre sur un autre chantier.
+  [['dq-cl','client'],['dq-ad','addr']].forEach(([i,k])=>{const el=document.getElementById(i),repris=db.chantiers.some(x=>x[k]&&x[k]===el.value);el.value=(c&&c[k])||(repris?'':el.value);});}
 function chName(id){const c=id&&db.chantiers.find(x=>x.id===id);return c?c.name:'';}
 function dDocs(c){const el=document.getElementById('d-docs');if(!el)return;
   const D=(db.devis||[]).filter(d=>d.chantierId===c.id),F=(db.factures||[]).filter(f=>f.chantierId===c.id);
@@ -1203,8 +1214,8 @@ function renderList(){
     return`<div class="c-card" onclick="openC('${c.id}')" style="position:relative"><button class="c-del" title="Supprimer ce chantier" onclick="event.stopPropagation();delC('${c.id}')">✕</button>
       <div class="c-ico">🏗️</div>
       <div class="c-inf">
-        <div class="c-nm">${c.name}</div>
-        <div class="c-mt">${c.client?'👤 '+esc(c.client)+' · ':''}${c.addr||'—'}${c.startDate?' · Démarré le '+c.startDate:''}</div>
+        <div class="c-nm">${esc(c.name)}</div>
+        <div class="c-mt">${c.client?'👤 '+esc(c.client)+' · ':''}${esc(c.addr||'—')}${c.startDate?' · Démarré le '+c.startDate:''}</div>
         <div class="pbar" style="margin-top:6px"><div class="pb ${dv&&tot>dv?'over':''}" style="width:${pct}%"></div></div>
       </div>
       <div class="c-bgt">
