@@ -400,11 +400,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <form onsubmit="event.preventDefault();authGo()">
     <input type="email" id="au-em" placeholder="Email" autocomplete="email" style="width:100%;margin-bottom:8px">
     <input type="password" id="au-pw" placeholder="Mot de passe" style="width:100%;margin-bottom:12px">
+    <label id="au-cgu-l" style="display:none;font-size:12px;text-align:left;margin-bottom:12px;gap:8px;align-items:flex-start;line-height:1.4"><input type="checkbox" id="au-cgu" style="width:auto;margin-top:2px"><span>J’accepte les <a href="/informations-legales.html#conditions" target="_blank">conditions d’utilisation</a> et j’ai lu la <a href="/informations-legales.html#confidentialite" target="_blank">politique de confidentialité</a>.</span></label>
     <button class="btn btn-p" id="au-go" style="width:100%;justify-content:center">Se connecter</button>
   </form>
   <div id="au-msg" style="font-size:12px;margin-top:10px;min-height:16px;line-height:1.5"></div>
   <div id="au-links" class="au-links"></div>
   <div style="font-size:11px;color:var(--mut);margin-top:16px"><a href="?demo" style="color:var(--mut)">Voir la démonstration sans compte →</a></div>
+  <div style="font-size:11px;margin-top:8px"><a href="/informations-legales.html" target="_blank" style="color:var(--mut)">Mentions légales et confidentialité</a></div>
 </div></div>
 <main>
 
@@ -585,6 +587,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <summary class="card-title">👤 Mon compte et mes données</summary>
     <div id="reg-acc"></div>
   </details>
+  <p style="text-align:center;font-size:12px;margin:14px 0"><a href="/informations-legales.html" target="_blank" style="color:var(--mut)">Mentions légales, conditions et confidentialité</a></p>
   <details class="card reg-d" id="reg-faq">
     <summary class="card-title">❓ Aide — questions fréquentes</summary>
     <details class="faq-g"><summary>🏗️ Chantiers</summary>
@@ -2602,6 +2605,7 @@ let authMode='login',resetTok=null;
 function authShow(m,tok){authMode=m;resetTok=tok||null;const A=document.getElementById('auth');A.style.display='flex';
   document.getElementById('au-ti').textContent={login:'Connexion',signup:'Créer un compte',forgot:'Mot de passe oublié',reset:'Nouveau mot de passe'}[m];
   document.getElementById('au-em').style.display=m==='reset'?'none':'';document.getElementById('au-pw').style.display=m==='forgot'?'none':'';
+  document.getElementById('au-cgu-l').style.display=m==='signup'?'flex':'none';
   document.getElementById('au-pw').autocomplete=m==='login'?'current-password':'new-password';
   document.getElementById('au-go').textContent={login:'Se connecter',signup:'Créer mon compte',forgot:'Recevoir le lien',reset:'Enregistrer'}[m];
   document.getElementById('au-links').innerHTML=m==='login'?`<a onclick="authShow('signup')">Créer un compte</a> · <a onclick="authShow('forgot')">Mot de passe oublié ?</a>`:m==='reset'?'':`<a onclick="authShow('login')">← J'ai déjà un compte</a>`;
@@ -2609,10 +2613,11 @@ function authShow(m,tok){authMode=m;resetTok=tok||null;const A=document.getEleme
 async function authGo(){const em=document.getElementById('au-em').value.trim(),pw=document.getElementById('au-pw').value,msg=document.getElementById('au-msg'),btn=document.getElementById('au-go');
   if(authMode!=='reset'&&!/^\S+@\S+\.\S+$/.test(em)){msg.textContent='Email invalide';return;}
   if(authMode!=='forgot'&&pw.length<8&&authMode!=='login'){msg.textContent='8 caractères minimum';return;}
+  if(authMode==='signup'&&!document.getElementById('au-cgu').checked){msg.textContent='Cochez la case pour accepter les conditions';return;}
   btn.disabled=true;msg.textContent='…';
   try{
     if(authMode==='login'){sessSet(sessFrom(await sbAuth('token?grant_type=password',{email:em,password:pw})));await authEnter(true);}
-    else if(authMode==='signup'){const j=await sbAuth('signup',{email:em,password:pw});
+    else if(authMode==='signup'){const j=await sbAuth('signup',{email:em,password:pw,data:{cgu_acceptees:'2026-12-16'}});
       if(j.access_token){sessSet(sessFrom(j));await authEnter(true);}else{authShow('login');document.getElementById('au-em').value=em;document.getElementById('au-msg').textContent='📧 Compte créé. Cliquez sur le lien reçu par email, puis connectez-vous.';}}
     else if(authMode==='forgot'){await sbAuth('recover',{email:em});msg.textContent='📧 Si ce compte existe, un lien vient d\'être envoyé.';}
     else{const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+resetTok,'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
