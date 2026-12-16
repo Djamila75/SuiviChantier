@@ -461,7 +461,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <div class="dq-warn">⚠️ Vérifiez chaque ligne avant d'envoyer le devis. 📗 = prix de votre grille · 🧾 = prix fournisseur · 🤖 = estimation de l'IA, à contrôler.</div>
       <div class="dq-gammes" id="dq-gammes"></div>
       <div id="dq-lignes"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn btn-s btn-sm" onclick="dvAddLine()">+ Ajouter un nouveau poste</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">📷 Importer un devis fournisseur</button><button class="btn btn-s btn-sm" onclick="document.getElementById('fi-fn').click()">🧾 Importer un ticket de caisse</button></div>
       <input type="file" id="fi-fn" accept="image/*,.pdf" style="display:none">
       <div id="fn-box" class="fn-box" style="display:none"></div>
       <div id="dq-totaux"></div>
@@ -2703,18 +2703,19 @@ const FOURN_TOOL={name:'fournisseur',description:'Enregistre les articles lus su
   lignes:{type:'array',items:{type:'object',properties:{designation:{type:'string'},reference:{type:'string'},quantite:{type:'number'},unite:{type:'string'},prix_unitaire_ht:{type:'number'}},required:['designation','quantite','prix_unitaire_ht']}}},required:['lignes']}};
 let fnRes=null;
 async function fnImport(files){const f=files[0];if(!f)return;if(!dq){notif('⚠️ Ouvrez d\'abord un devis');return;}
-  const box=document.getElementById('fn-box');box.style.display='block';box.innerHTML='<div class="aip-t"><span class="sp"></span><span id="fn-lbl">Lecture du devis fournisseur…</span></div>';
+  const box=document.getElementById('fn-box');box.style.display='block';box.innerHTML='<div class="aip-t"><span class="sp"></span><span id="fn-lbl">Lecture du document…</span></div>';
   try{const mime=mtype(f);let src;
     if(mime==='application/pdf'){if(f.size>8*1024*1024)throw new Error('PDF trop lourd (8 Mo maximum)');src={type:'document',source:{type:'base64',media_type:mime,data:await b64f(f)}};}
     else src={type:'image',source:{type:'base64',media_type:'image/jpeg',data:await shrink(f)}};
-    const prompt='Ce document est un devis, une facture ou un bon de commande d\'un fournisseur de matériaux du bâtiment. Relève chaque article : désignation, référence produit, quantité, unité et prix unitaire HT APRÈS remise. Ignore les frais de port, l\'éco-participation et les totaux. Les quantités et les prix sont des nombres. Remplis l\'outil « fournisseur ».';
-    const out=await streamAI([{role:'user',content:[src,{type:'text',text:prompt}]}],4000,n=>{const e=document.getElementById('fn-lbl');if(e)e.textContent='Lecture du devis fournisseur… '+n+' caractères';},FOURN_TOOL);
+    const prompt='Ce document est un ticket de caisse, un devis, une facture ou un bon de commande d\'un fournisseur de matériaux du bâtiment. Relève chaque article : désignation, référence produit, quantité, unité et prix unitaire HT APRÈS remise. Ignore les frais de port, l\'éco-participation et les totaux. Les quantités et les prix sont des nombres. Si le document n\'affiche que des prix TTC (cas d\'un ticket de caisse), convertis chaque prix unitaire en HT avec le taux de TVA indiqué sur le document, ou 20 % à défaut. Remplis l\'outil « fournisseur ».';
+    const out=await streamAI([{role:'user',content:[src,{type:'text',text:prompt}]}],4000,n=>{const e=document.getElementById('fn-lbl');if(e)e.textContent='Lecture du document… '+n+' caractères';},FOURN_TOOL);
     const r=parseLoose(out);fnRes={fournisseur:r.fournisseur||'Fournisseur',lignes:(r.lignes||[]).map(l=>({designation:l.designation||'',reference:l.reference||'',quantite:toNum(l.quantite)||1,unite:l.unite||'u',pu:toNum(l.prix_unitaire_ht),on:true}))};
     if(!fnRes.lignes.length)throw new Error('Aucun article trouvé sur ce document');
     fnRender();
   }catch(e){box.innerHTML=`<div class="ai-log">❌ ${esc(e.message)}</div><button class="btn btn-s btn-sm" style="margin-top:8px" onclick="document.getElementById('fn-box').style.display='none'">Fermer</button>`;}}
 function fnRender(){const box=document.getElementById('fn-box');const R=fnRes;
   box.innerHTML=`<div style="font-weight:600;margin-bottom:6px">🧾 ${esc(R.fournisseur)} — ${R.lignes.length} article(s) lus</div>
+  <div class="dq-mut" style="margin-bottom:6px">Les prix ci-dessous sont hors taxes : comparez-les avec votre document.</div>
   ${R.lignes.map((l,i)=>`<label class="fn-l"><input type="checkbox" ${l.on?'checked':''} onchange="fnRes.lignes[${i}].on=this.checked"><span style="flex:1">${esc(l.designation)}${l.reference?` <span class="dq-mut">réf. ${esc(l.reference)}</span>`:''}</span><span class="mono" style="white-space:nowrap">${String(l.quantite).replace('.',',')} ${esc(l.unite)} × ${fmt(l.pu)}</span></label>`).join('')}
   <div class="fn-opts"><label>Ajouter dans le poste<input id="fn-lot" value="Fournitures — ${esc(R.fournisseur)}"></label><label>Marge sur fournitures (%)<input id="fn-mg" type="number" value="0" min="0" step="1"></label></div>
   <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="document.getElementById('fn-box').style.display='none'">Annuler</button><button class="btn btn-p btn-sm" onclick="fnAdd()">📥 Ajouter au devis</button></div>`;}
