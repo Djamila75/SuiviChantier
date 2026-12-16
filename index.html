@@ -493,7 +493,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <!-- MA GRILLE -->
 <div class="page" id="page-grille">
   <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
-  <div class="card"><div id="px-body"></div></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">💰 Mes prix</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button></div>
+  <div class="card" id="px-card"><div id="px-body"></div></div>
+  <div class="card" id="rep-card" style="display:none">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-p btn-sm" onclick="ctOpen('four')">+ Fournisseur</button><button class="btn btn-p btn-sm" onclick="ctOpen('art')">+ Artisan</button></div>
+    <input id="ct-q" placeholder="Chercher un nom ou un métier" oninput="ctRender()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
+    <div id="ct-list"></div>
+  </div>
 </div>
 
 <!-- SHOPPING PRO -->
@@ -623,6 +629,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
           <button class="btn btn-p btn-sm" onclick="depGo('mat')">🧾 + Ticket de caisse / matériaux</button>
           <button class="btn btn-p btn-sm" onclick="depGo('mano')">👷 + Main d'œuvre</button>
+          <button class="btn btn-p btn-sm" onclick="depGo('st');dpOpen('st')">🤝 + Sous-traitant</button>
+          <button class="btn btn-p btn-sm" onclick="depGo('four');dpOpen('four')">🏬 + Fournisseur</button>
         </div>
       </div>
     </div>
@@ -712,6 +720,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="tabs">
     <button class="tab active" onclick="swTab('mat')">🧱 Matériaux</button>
     <button class="tab" onclick="swTab('mano')">👷 Main d'œuvre</button>
+    <button class="tab" onclick="swTab('st')">🤝 Sous-traitants</button>
+    <button class="tab" onclick="swTab('four')">🏬 Fournisseurs</button>
     <button class="tab" onclick="swTab('total')">📊 Total</button>
     <button class="tab" onclick="swTab('cal')">📅 Calendrier</button>
   </div>
@@ -719,12 +729,12 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <!-- MAT -->
   <div class="tab-panel active" id="tab-mat">
     <div class="card">
-      <div class="card-title">🧾 Ajouter un ticket de caisse ou une facture</div>
+      <div class="card-title">🧾 Ajouter un ticket de caisse</div>
       <p style="color:var(--mut);font-size:12px;margin-bottom:12px">Matériaux et fournitures — une page à la fois.</p>
       <div class="dz" id="dz-mat" onclick="tkPick('chantier')">
         <div style="font-size:26px;margin-bottom:6px">📷</div>
         <div style="font-weight:700;font-size:14px;margin-bottom:3px">Photographier ou choisir le ticket de caisse</div>
-        <div class="dz-sub">Facture fournisseur aussi — JPG, PNG ou PDF (une page)</div>
+        <div class="dz-sub">JPG, PNG ou PDF (une page). Les factures vont dans l'onglet Fournisseurs.</div>
       </div>
       <input type="file" id="fi-mat" accept="image/*,.pdf" multiple>
       <div id="fp-mat"></div>
@@ -782,6 +792,10 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     </div>
     <div id="mano-list"></div>
   </div>
+
+  <!-- SOUS-TRAITANTS / FOURNISSEURS -->
+  <div class="tab-panel" id="tab-st"><div class="card" id="st-list"></div></div>
+  <div class="tab-panel" id="tab-four"><div class="card" id="four-list"></div></div>
 
   <!-- TOTAL -->
   <div class="tab-panel" id="tab-total">
@@ -941,6 +955,12 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 </div></div>
 
 <!-- MANUAL -->
+<input type="file" id="fi-dp" accept="image/*,.pdf" style="display:none">
+<div class="mbg" id="m-dp"><div class="modal">
+  <div class="modal-title" id="dp-title"></div>
+  <div id="dp-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-dp')">Annuler</button><button class="btn btn-p" onclick="dpSaveAny()">Enregistrer</button></div>
+</div></div>
 <div class="mbg" id="m-man"><div class="modal">
   <div class="modal-title" id="m-man-title">Ajout manuel</div>
   <div id="m-man-body"></div>
@@ -1172,7 +1192,7 @@ ${tab('Descriptif et notes',['Date','Note'],(c.notes||[]).map(n=>[new Date(n.at)
 ${tab('Totaux',['',''],[['Devis du chantier',fmt(dv)],['Matériaux',fmt(mat)],['Main d’œuvre',fmt(mo)],['Total des dépenses',fmt(mat+mo)],['Encaissements',fmt(pay)]])}
 ${tab('Postes du devis',['Poste','Montant'],c.dvPostes.map(p=>[p.name,fmt(p.montant)]))}
 ${tab('Matériaux',['Rubrique','Description','Date','Source','Montant','Note'],c.postes.flatMap(p=>p.lignes.map(l=>[p.name,l.desc,l.date||'',l.source||'',fmt(l.montant),l.note||''])))}
-${tab('Main d’œuvre',['Description','Date','Source','Montant','Note'],c.mano.map(l=>[l.desc,l.date||'',l.source||'',fmt(l.montant),l.note||'']))}
+${tab('Main d’œuvre, sous-traitants et fournisseurs',['Description','Date','Source','Montant','Note'],c.mano.map(l=>[(l.kind?dpCat(l)+' — ':'')+l.desc,l.date||'',[l.source,l.metier,l.forme].filter(Boolean).join(', '),fmt(l.montant),l.note||'']))}
 ${tab('Encaissements',['Date','Type','Mode','Montant','Note'],(c.paiements||[]).map(p=>[p.date||'',p.type||'',p.mode||'',fmt(p.montant),p.note||'']))}
 ${tab('Devis et factures liés',['Document','Numéro','Objet'],[...D.map(d=>['Devis',d.num,d.titre||'']),...F.map(f=>['Facture',f.num,fmt(f.net)])])}
 ${tab('Tâches',['Date','Tâche','État'],(c.tasks||[]).map(t=>[t.date||'',t.desc,t.done?'Faite':'À faire']))}
@@ -1229,7 +1249,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderDep();renderPay();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();renderTotal();renderNotes(c);
+  renderDVView();renderDep();renderPay();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();dpRender();renderTotal();renderNotes(c);
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1241,7 +1261,7 @@ function renderDVView(){
   const el=document.getElementById('dv-postes-view');
   if(!c.dvPostes.length){el.innerHTML=`<p style="color:var(--mut);font-size:12px;text-align:center;padding:10px">Aucun poste de devis — cliquez sur "Modifier le devis" ou "Charger un PDF"</p>`;return;}
   const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
-  const mn=c.mano.reduce((s,l)=>s+l.montant,0);
+  const mn=c.mano.filter(l=>l.kind!=='four').reduce((s,l)=>s+l.montant,0);
   // Map devis postes to actual spending
   el.innerHTML=`<div class="tbl-scroll"><table class="tbl">
     <thead><tr><th>Poste</th><th class="r">Devis TTC</th><th class="r">Dépensé</th><th class="r">Restant</th></tr></thead>
@@ -1361,7 +1381,7 @@ Règles :
 
 // ═══ TABS ═══
 function swTab(name){
-  const names=['mat','mano','total','cal'];
+  const names=['mat','mano','st','four','total','cal'];
   document.querySelectorAll('.tabs .tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
@@ -1429,9 +1449,9 @@ async function delP(pid){if(!await uiConfirm('Supprimer ce poste ?'))return;cons
 // ═══ MANO ═══
 function renderMano(){
   const c=getC();if(!c)return;
-  const el=document.getElementById('mano-list');
-  if(!c.mano.length){el.innerHTML=`<div class="empty"><div class="ei">👷</div><div class="et">Aucune prestation</div><p>Analysez une facture ou ajoutez manuellement</p></div>`;return;}
-  const tot=c.mano.reduce((s,l)=>s+l.montant,0);
+  const el=document.getElementById('mano-list');const M=c.mano.filter(l=>!l.kind);
+  if(!M.length){el.innerHTML=`<div class="empty"><div class="ei">👷</div><div class="et">Aucune prestation</div><p>Analysez une facture ou ajoutez manuellement</p></div>`;return;}
+  const tot=M.reduce((s,l)=>s+l.montant,0);
   const dvMano=c.dvPostes.filter(p=>p.type==='mano'||p.type==='mixed').reduce((s,p)=>s+p.montant,0);
   el.innerHTML=`<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1440,7 +1460,7 @@ function renderMano(){
     </div>
     ${dvMano?`<div class="pbar" style="margin-bottom:12px"><div class="pb ${tot>dvMano?'over':''}" style="width:${Math.min(tot/dvMano*100,100)}%"></div></div>`:''}
     <div class="tbl-scroll"><table class="tbl tbl-dep tbl-mano"><thead><tr><th>Date</th><th>Prestation</th><th>Entreprise</th><th class="r">Montant</th><th></th></tr></thead>
-    <tbody>${[...c.mano].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(l=>`<tr>
+    <tbody>${[...M].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(l=>`<tr>
       <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
       <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
       <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
@@ -1748,10 +1768,12 @@ function renderTotal(){
   // Mano rows
   var manoRows='';
   if(c.mano.length){
-    c.mano.forEach(function(l){
+    ['','st','four'].forEach(function(k){var L=c.mano.filter(function(l){return (l.kind||'')===k;});if(!L.length)return;
+    manoRows+=R('<strong>'+{'':'👷 Main d\'œuvre',st:'🤝 Sous-traitants',four:'🏬 Fournisseurs'}[k]+'</strong>','<strong>'+fmt(L.reduce(function(s,l){return s+l.montant;},0))+'</strong>');
+    L.forEach(function(l){
       manoRows+=R((l.source?'🧾 '+l.source+' — ':'')+l.desc+(l.date?' ('+l.date+')':''),fmt(l.montant));
     });
-    manoRows+=R("<strong>Sous-total main d'oeuvre</strong>",'<strong>'+fmt(mn)+'</strong>');
+    });manoRows+=R('<strong>Sous-total hors matériaux</strong>','<strong>'+fmt(mn)+'</strong>');
   } else {
     manoRows=R('Aucune prestation','—');
   }
@@ -1860,7 +1882,7 @@ function exportCSV(){
   // Mano
   rows.push(['MAIN OEUVRE','','','','','','','','']);
   const dvMano=c.dvPostes.reduce((s,p)=>s+p.montant,0);const mnTot=c.mano.reduce((s,l)=>s+l.montant,0);
-  c.mano.forEach((l,i)=>rows.push(['Main oeuvre','',l.desc,l.date||'',l.source||'',(l.montant||0).toFixed(2).replace('.',','),l.note||'',i===0&&dvMano?dvMano.toFixed(2).replace('.',','):'',i===0&&dvMano?(dvMano-mnTot).toFixed(2).replace('.',','): '']));
+  c.mano.forEach((l,i)=>rows.push([l.kind==='st'?'Sous-traitant':l.kind==='four'?'Fournisseur':'Main oeuvre',l.metier||'',l.desc,l.date||'',l.source||'',(l.montant||0).toFixed(2).replace('.',','),l.note||'',i===0&&dvMano?dvMano.toFixed(2).replace('.',','):'',i===0&&dvMano?(dvMano-mnTot).toFixed(2).replace('.',','): '']));
   rows.push([]);
   const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
   const tot=mt+mnTot;const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);
@@ -2330,7 +2352,7 @@ const tvaIn=(ttc,t)=>t>0?Math.round(ttc*t/(100+t)*100)/100:0;
 const tvaTx=r=>String(r).replace('.',',')+' %';
 function tvaData(c){const t=tvaRate();
   const enc=(c.paiements||[]).map(p=>{const tx=p.tva??t;return{...p,tx,tvaM:tvaIn(p.montant,tx),cn:c.name,cid:c.id,k:'pay'};});
-  const ach=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,k:'mat',pid:p.id,cat:'🧱 '+p.name,def:20}))),...c.mano.filter(l=>!l.ouvrierId).map(l=>({...l,k:'mano',pid:'',cat:'👷 Prestataire',def:0}))]
+  const ach=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,k:'mat',pid:p.id,cat:'🧱 '+p.name,def:20}))),...c.mano.filter(l=>!l.ouvrierId).map(l=>({...l,k:'mano',pid:'',cat:dpCat(l),def:0}))]
     .map(l=>{const tx=l.tva??l.def;return{...l,tx,tvaM:tvaIn(l.montant,tx),cn:c.name,cid:c.id};});
   return{enc,ach};}
 function tvaSet(k,pid,id,v){const c=getC();if(!c)return;let l;
@@ -2387,13 +2409,13 @@ async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet 
 
 // ═══ DÉPENSES (vue d'ensemble) ═══
 function renderDep(){const c=getC();if(!c)return;renderTva();
-  const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
-  const tot=mat+eq+st,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
+  const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>l.kind==='st').reduce((s,l)=>s+l.montant,0),fo=c.mano.filter(l=>l.kind==='four').reduce((s,l)=>s+l.montant,0),mo=c.mano.filter(l=>!l.kind&&!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
+  const tot=mat+eq+mo+st+fo,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
   document.getElementById('dep-total-hdr').textContent=fmt(tot);
   const b=document.getElementById('dep-badge');if(!dv){b.textContent=tot?'Pas de devis':'Aucune dépense';b.className='badge b-neu';}else{const pc=Math.round(tot/dv*100);b.textContent=pc+' % du devis';b.className='badge '+(tot>dv?'b-over':'b-ok');}
-  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Équipe (journées)<b>${fmt(eq)}</b></div><div>Prestataires<b>${fmt(st)}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;
-  const L=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,cat:'🧱 '+p.name}))),...c.mano.map(l=>({...l,cat:l.ouvrierId?'👷 Équipe':'👷 Main d\'œuvre'}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
-  document.getElementById('dep-last').innerHTML=L.length?`<div style="font-size:11px;color:var(--mut);margin-bottom:2px">Dernières dépenses</div>`+L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1">${esc(l.desc)} <span style="color:var(--mut)">· ${esc(l.cat)}</span></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucune dépense. Ajoutez vos tickets de matériaux et la main d'œuvre.</p>`;}
+  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Main d'œuvre<b>${fmt(eq+mo)}</b></div><div>Sous-traitants<b>${fmt(st)}</b></div><div>Fournisseurs<b>${fmt(fo)}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;
+  const L=[...c.postes.flatMap(p=>p.lignes.map(l=>({...l,cat:'🧱 '+p.name}))),...c.mano.map(l=>({...l,cat:dpCat(l)}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  document.getElementById('dep-last').innerHTML=L.length?`<div style="font-size:11px;color:var(--mut);margin-bottom:2px">Dernières dépenses</div>`+L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1">${esc(l.desc)} <span style="color:var(--mut)">· ${esc(l.cat)}</span></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucune dépense. Ajoutez vos tickets, la main d'œuvre, les sous-traitants et les factures fournisseurs.</p>`;}
 function depGo(t){swTab(t);const el=document.querySelector('.tabs');if(el)el.scrollIntoView({behavior:'smooth'});}
 
 // ═══ FACTURES ═══
@@ -2604,6 +2626,74 @@ async function eqDel(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);co
   if(!await uiConfirm('Retirer '+o.nom+' de l\'équipe ?'+(n?'\n\nSes '+n+' journée(s) déjà saisie(s) restent dans les dépenses de main d\'œuvre.':'')))return;
   c.mano.filter(l=>l.ouvrierId===id).forEach(l=>delete l.ouvrierId);c.ouvriers=c.ouvriers.filter(x=>x.id!==id);eqOpen=null;sv();renderDetail();}
 
+// ═══ SOUS-TRAITANTS, FOURNISSEURS ET RÉPERTOIRE ═══
+// Leurs dépenses sont des lignes de c.mano marquées kind:'st' ou 'four' : elles entrent ainsi dans tous les totaux.
+const METIERS=['Maçon','Plombier-chauffagiste','Électricien','Carreleur','Peintre','Menuisier','Plaquiste','Couvreur','Charpentier','Façadier','Étanchéiste','Serrurier-métallier','Vitrier','Solier (sols souples)','Climaticien','Cuisiniste','Terrassier','Démolisseur','Paysagiste','Nettoyage','Décorateur','Architecte d\'intérieur','Architecte','Maître d\'œuvre','Diagnostiqueur','Transport / livraison','Location de matériel','Négoce de matériaux','Autre'];
+const FORMES=['Auto-entrepreneur','Entreprise individuelle (EI)','EURL','SARL','SASU','SAS','SA','Profession libérale','Association','Autre'];
+const DP_ST='display:block;width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin:3px 0 9px;background:var(--bg)';
+const dpCat=l=>l.kind==='st'?'🤝 Sous-traitant':l.kind==='four'?'🏬 Fournisseur':l.ouvrierId?'👷 Équipe':'👷 Main d\'œuvre';
+const fIn=(id,lab,v,type,extra)=>`<label style="display:block;font-size:12px">${lab}<input id="${id}" type="${type||'text'}" value="${esc(v??'')}" ${extra||''} style="${DP_ST}"></label>`;
+const fSel=(id,lab,opts,v)=>`<label style="display:block;font-size:12px">${lab}<select id="${id}" style="${DP_ST}"><option value="">— Choisir —</option>${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+const gv=id=>(document.getElementById(id)?.value||'').trim();
+function ctList(){return db.contacts=db.contacts||[];}
+let dpCtx=null;
+function dpOpen(kind,id){const c=getC();if(!c)return;const l=id?c.mano.find(x=>x.id===id):null;dpCtx={kind,id:l?l.id:null};const v=l||{};
+  const nom=kind==='st'?'Nom du sous-traitant':'Nom du fournisseur';
+  const contacts=ctList().filter(x=>x.type===(kind==='st'?'art':'four'));
+  document.getElementById('dp-title').textContent=(l?'Modifier':'Ajouter')+(kind==='st'?' un sous-traitant':' une facture fournisseur');
+  document.getElementById('dp-body').innerHTML=
+    `<button class="btn btn-s btn-sm" style="margin-bottom:10px" onclick="document.getElementById('fi-dp').click()">📷 Lire la facture (photo ou PDF)</button><div id="dp-st" class="dq-mut"></div>`
+    +(contacts.length?`<label style="display:block;font-size:12px">Depuis mon répertoire<select id="dp-ct" onchange="dpFromCt(this.value)" style="${DP_ST}"><option value="">— Choisir —</option>${contacts.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label>`:'')
+    +fIn('dp-nom',nom,v.source)
+    +(kind==='st'?fSel('dp-metier','Activité',METIERS,v.metier)+fSel('dp-forme','Type de société',FORMES,v.forme):'')
+    +fIn('dp-desc',kind==='st'?'Prestation':'N° de facture ou contenu',v.desc)
+    +fIn('dp-mt','Montant payé, TTC (€)',v.montant,'number','min="0" step="0.01" inputmode="decimal"')
+    +fIn('dp-date','Date',v.date||tod(),'date')
+    +`<label style="display:block;font-size:12px">TVA sur la facture<select id="dp-tva" style="${DP_ST}">${[[0,'Pas de TVA'],[5.5,'5,5 %'],[10,'10 %'],[20,'20 %']].map(([x,t])=>`<option value="${x}" ${(v.tva??(kind==='st'?0:20))===x?'selected':''}>${t}</option>`).join('')}</select></label>`
+    +`<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dp-rep" ${l?'':'checked'}> Garder dans mon répertoire</label>`;
+  oM('m-dp');}
+function dpFromCt(id){const x=ctList().find(y=>y.id===id);if(!x)return;document.getElementById('dp-nom').value=x.nom;if(dpCtx.kind==='st'){document.getElementById('dp-metier').value=x.metier||'';document.getElementById('dp-forme').value=x.forme||'';}}
+function dpSave(){const c=getC(),nom=gv('dp-nom'),mt=toNum(gv('dp-mt'));if(!nom){notif('⚠️ Indiquez le nom');return;}if(!(mt>0)){notif('⚠️ Indiquez le montant');return;}
+  const k=dpCtx.kind,metier=k==='st'?gv('dp-metier'):'',forme=k==='st'?gv('dp-forme'):'';
+  const v={kind:k,type:'mano',source:nom,metier,forme,desc:gv('dp-desc')||(k==='st'?metier||'Prestation':'Facture'),montant:r2(mt),date:gv('dp-date')||tod(),tva:toNum(gv('dp-tva'))};
+  const old=dpCtx.id&&c.mano.find(x=>x.id===dpCtx.id);if(old)Object.assign(old,v);else c.mano.push({id:uid(),note:'',...v});
+  if(document.getElementById('dp-rep').checked){const type=k==='st'?'art':'four';if(!ctList().some(x=>x.type===type&&x.nom.toLowerCase()===nom.toLowerCase()))ctList().push({id:uid(),type,nom,metier,forme});}
+  sv();cM('m-dp');renderDetail();notif('✅ Dépense enregistrée');}
+async function dpRead(f){if(!f)return;const st=document.getElementById('dp-st');st.textContent='Lecture de la facture…';
+  try{const mime=mtype(f);const src=mime==='application/pdf'?{type:'document',source:{type:'base64',media_type:mime,data:await b64f(f)}}:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await shrink(f)}};
+    const prompt='Lis cette facture. Réponds UNIQUEMENT en JSON valide sans backticks : {"nom":"entreprise émettrice","numero":"","description":"objet en quelques mots","date":"AAAA-MM-JJ ou null","montant_ttc":0,"taux_tva":0}. taux_tva vaut 0, 5.5, 10 ou 20.';
+    const r=parseAIJSON(await apiCall([{role:'user',content:[src,{type:'text',text:prompt}]}]));
+    const set=(id,v)=>{const e=document.getElementById(id);if(e&&v)e.value=v;};
+    set('dp-nom',r.nom);set('dp-desc',[r.numero,r.description].filter(Boolean).join(' · '));set('dp-mt',toNum(r.montant_ttc));if(/^\d{4}-\d\d-\d\d$/.test(r.date||''))set('dp-date',r.date);
+    if([0,5.5,10,20].includes(toNum(r.taux_tva)))document.getElementById('dp-tva').value=String(toNum(r.taux_tva));
+    st.textContent='Vérifiez les champs avant d\'enregistrer.';
+  }catch(e){st.textContent='❌ '+e.message;}}
+function dpRender(){const c=getC();if(!c)return;
+  ['st','four'].forEach(k=>{const L=c.mano.filter(l=>l.kind===k).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),tot=L.reduce((s,l)=>s+l.montant,0);
+    document.getElementById(k+'-list').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div class="card-title" style="margin:0">${k==='st'?'🤝 Sous-traitants':'🏬 Factures fournisseurs'}</div><div class="amt actual">${fmt(tot)}</div></div>
+      <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button>`
+      +(L.length?L.map(l=>`<div class="pay-row"><span style="flex:1;min-width:0"><strong>${esc(l.source)}</strong><div class="dq-mut">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.metier,l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><button class="ib" title="Modifier" onclick="dpOpen('${k}','${l.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delL('mano',null,'${l.id}')">✕</button></div>`).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
+function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';
+  document.getElementById('gt-p').className='btn btn-sm '+(t==='p'?'btn-p':'btn-s');document.getElementById('gt-r').className='btn btn-sm '+(t==='r'?'btn-p':'btn-s');if(t==='r')ctRender();}
+function ctRender(){const q=shKey(gv('ct-q')),L=ctList().filter(x=>!q||shKey([x.nom,x.metier].join(' ')).includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
+  document.getElementById('ct-list').innerHTML=L.length?L.map(x=>`<div class="pay-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><strong>${x.type==='four'?'🏬':'🤝'} ${esc(x.nom)}</strong>
+    <div class="dq-mut">${[x.metier,x.forme].filter(Boolean).map(esc).join(' · ')}</div>
+    <div style="font-size:12px">${x.tel?`📞 <a href="tel:${esc(x.tel.replace(/[^+\d]/g,''))}">${esc(x.tel)}</a> `:''}${x.mail?`✉️ <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</div>
+    ${x.adresse?`<div class="dq-mut">${esc(x.adresse)}</div>`:''}${x.tarifs?`<div style="font-size:12px;white-space:pre-line">💶 ${esc(x.tarifs)}</div>`:''}</span><button class="ib" title="Modifier" onclick="ctOpen('${x.type}','${x.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="ctDel('${x.id}')">✕</button></div>`).join(''):'<p class="dq-mut">Aucune fiche pour l\'instant.</p>';}
+function ctOpen(type,id){const x=id?ctList().find(y=>y.id===id):{};dpCtx={contact:true,type,id:id||null};
+  document.getElementById('dp-title').textContent=(id?'Modifier':'Ajouter')+(type==='four'?' un fournisseur':' un artisan');
+  document.getElementById('dp-body').innerHTML=fIn('ct-nom','Nom',x.nom)+fSel('ct-metier','Activité',METIERS,x.metier)+fSel('ct-forme','Type de société',FORMES,x.forme)
+    +fIn('ct-tel','Téléphone',x.tel,'tel')+fIn('ct-mail','E-mail',x.mail,'email')+fIn('ct-adresse','Adresse',x.adresse)+fIn('ct-siret','SIRET',x.siret)+fIn('ct-ass','Assurance décennale (assureur, n°, échéance)',x.ass)
+    +`<label style="display:block;font-size:12px">Tarifs<textarea id="ct-tarifs" rows="3" placeholder="ex. journée 280 €, pose carrelage 40 € le m²" style="${DP_ST}">${esc(x.tarifs||'')}</textarea></label>`;
+  oM('m-dp');}
+function ctSave(){const nom=gv('ct-nom');if(!nom){notif('⚠️ Indiquez le nom');return;}
+  const v={type:dpCtx.type,nom};['metier','forme','tel','mail','adresse','siret','ass','tarifs'].forEach(k=>v[k]=gv('ct-'+k));
+  const old=dpCtx.id&&ctList().find(x=>x.id===dpCtx.id);if(old)Object.assign(old,v);else ctList().push({id:uid(),...v});
+  sv();cM('m-dp');ctRender();notif('✅ Fiche enregistrée');}
+async function ctDel(id){if(!await uiConfirm('Supprimer cette fiche ?'))return;db.contacts=ctList().filter(x=>x.id!==id);sv();ctRender();}
+document.getElementById('fi-dp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';dpRead(f);});
+const dpSaveAny=()=>dpCtx.contact?ctSave():dpSave();
+Object.assign(window,{dpOpen,dpFromCt,dpSaveAny,gtTab,ctRender,ctOpen,ctDel});
 // ═══ GRILLE DE PRIX ═══
 // Prix HT de départ (France, hors Île-de-France), à ajuster par l'artisan. Sources : guides de prix 2026
 // (travaux.com, Obat, abctravaux, La Maison Saint-Gobain, Habitatpresto). mo/fo = [éco, standard, premium].
