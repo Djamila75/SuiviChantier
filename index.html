@@ -337,6 +337,23 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .attache svg{position:absolute;left:calc(50% - 96px);top:31px;width:192px;height:18px}
 #page-list .empty{padding:32px 0 24px}
 #page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
+.tbl-dep .act{white-space:nowrap}.tbl-dep .act span{display:none}
+@media screen and (max-width:600px){
+  .tbl-dep,.tbl-dep tbody{display:block}.tbl-dep thead{display:none}
+  .tbl-dep tr{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:8px;row-gap:4px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr)}
+  .tbl.tbl-dep td{border:none;padding:0}
+  .tbl-dep td:nth-child(2){grid-row:1;grid-column:1/-1;font-size:13px}
+  .tbl-dep td:nth-child(1){grid-row:2;grid-column:1}
+  .tbl-dep td:nth-child(3){grid-row:2;grid-column:2}
+  .tbl-dep td:nth-child(4){grid-row:2;grid-column:3}
+  .tbl-dep td:nth-child(5){grid-row:2;grid-column:4;font-size:13px;text-align:right}
+  .tbl-dep.tbl-mano td:nth-child(3){grid-column:2/4}
+  .tbl-dep.tbl-mano td:nth-child(4){grid-column:4;text-align:right;font-size:13px}
+  .tbl-dep td.act{grid-row:3;grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+  .tbl-dep .act span{display:inline}
+  .tbl-dep .act .ib{font-size:12px;font-weight:600;border:1px solid var(--bdr);padding:6px 10px}
+  .tbl-dep .act .ib.del{color:var(--red);background:var(--rl);border-color:var(--rl)}
+}
 </style>
 </head>
 <body>
@@ -1271,19 +1288,19 @@ function renderPostes(){
       </div>
       <div class="pi-body" id="pb-${p.id}">
         ${p.budget?`<div class="pbar" style="margin-bottom:10px"><div class="pb ${over?'over':''}" style="width:${pct}%"></div></div>`:''}
-        ${p.lignes.length?`<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Source</th><th class="r">Montant</th><th></th></tr></thead><tbody>
+        ${p.lignes.length?`<div class="tbl-scroll"><table class="tbl tbl-dep"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Source</th><th class="r">Montant</th><th></th></tr></thead><tbody>
         ${p.lignes.map(l=>`<tr>
           <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
           <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
           <td><span class="tag tag-${l.type||'achat'}">${l.type||'achat'}</span></td>
           <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
           <td class="mono r">${fmt(l.montant)}</td>
-          <td style="white-space:nowrap"><button class="ib" onclick="openEL('mat','${p.id}','${l.id}')">✏️</button><button class="ib del" onclick="delL('mat','${p.id}','${l.id}')">✕</button></td>
+          <td class="act"><button class="ib" onclick="openEL('mat','${p.id}','${l.id}')">✏️<span> Modifier</span></button><button class="ib del" onclick="delL('mat','${p.id}','${l.id}')">✕<span> Supprimer</span></button></td>
         </tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--mut);font-size:12px;text-align:center;padding:10px">Aucune dépense</p>`}
         <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
           <button class="btn btn-sm btn-s" onclick="openManual('mat','${p.id}')">+ Ajouter</button>
-          <button class="btn btn-sm btn-s" onclick="openEP('${p.id}')">✏️ Poste</button>
-          <button class="btn btn-sm btn-d" onclick="delP('${p.id}')">Supprimer</button>
+          <button class="btn btn-sm btn-s" onclick="openEP('${p.id}')">✏️ Modifier la rubrique</button>
+          <button class="btn btn-sm btn-d" onclick="delP('${p.id}')">Supprimer la rubrique</button>
         </div>
       </div>
     </div>`;
@@ -1324,13 +1341,13 @@ function renderMano(){
       <div class="amt actual ${dvMano&&tot>dvMano?'over':tot>0?'ok':''}">${fmt(tot)}${dvMano?' / '+fmt(dvMano):''}</div>
     </div>
     ${dvMano?`<div class="pbar" style="margin-bottom:12px"><div class="pb ${tot>dvMano?'over':''}" style="width:${Math.min(tot/dvMano*100,100)}%"></div></div>`:''}
-    <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th><th>Prestation</th><th>Entreprise</th><th class="r">Montant</th><th></th></tr></thead>
+    <div class="tbl-scroll"><table class="tbl tbl-dep tbl-mano"><thead><tr><th>Date</th><th>Prestation</th><th>Entreprise</th><th class="r">Montant</th><th></th></tr></thead>
     <tbody>${[...c.mano].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(l=>`<tr>
       <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
       <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
       <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
       <td class="mono r">${fmt(l.montant)}</td>
-      <td style="white-space:nowrap"><button class="ib" onclick="openEL('mano',null,'${l.id}')">✏️</button><button class="ib del" onclick="delL('mano',null,'${l.id}')">✕</button></td>
+      <td class="act"><button class="ib" onclick="openEL('mano',null,'${l.id}')">✏️<span> Modifier</span></button><button class="ib del" onclick="delL('mano',null,'${l.id}')">✕<span> Supprimer</span></button></td>
     </tr>`).join('')}</tbody></table></div>
   </div>`;
 }
