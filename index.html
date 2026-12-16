@@ -620,7 +620,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div id="dep-sum" class="pay-sum"></div>
         <div id="dep-last"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn btn-p btn-sm" onclick="depGo('mat')">🧱 + Matériaux</button>
+          <button class="btn btn-p btn-sm" onclick="depGo('mat')">🧾 + Ticket de caisse / matériaux</button>
           <button class="btn btn-p btn-sm" onclick="depGo('mano')">👷 + Main d'œuvre</button>
         </div>
       </div>
@@ -718,16 +718,17 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <!-- MAT -->
   <div class="tab-panel active" id="tab-mat">
     <div class="card">
-      <div class="card-title">🤖 Analyser un document</div>
-      <p style="color:var(--mut);font-size:12px;margin-bottom:12px">Tickets et factures de matériaux — une page à la fois.</p>
+      <div class="card-title">🧾 Ajouter un ticket de caisse ou une facture</div>
+      <p style="color:var(--mut);font-size:12px;margin-bottom:12px">Matériaux et fournitures — une page à la fois.</p>
       <div class="dz" id="dz-mat" onclick="document.getElementById('fi-mat').click()">
-        <div style="font-size:26px;margin-bottom:6px">📄</div>
-        <div class="dz-sub">JPG, PNG ou PDF (une page)</div>
+        <div style="font-size:26px;margin-bottom:6px">📷</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:3px">Photographier ou choisir le ticket de caisse</div>
+        <div class="dz-sub">Facture fournisseur aussi — JPG, PNG ou PDF (une page)</div>
       </div>
       <input type="file" id="fi-mat" accept="image/*,.pdf" multiple>
       <div id="fp-mat"></div>
       <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn btn-p" id="btn-mat" onclick="analyzeDoc('mat')" disabled>🤖 Analyser</button>
+        <button class="btn btn-p" id="btn-mat" onclick="analyzeDoc('mat')" disabled>🤖 Lire le ticket</button>
         <button class="btn btn-s" onclick="openManual('mat')">✏️ Saisie manuelle</button>
       </div>
     </div>
