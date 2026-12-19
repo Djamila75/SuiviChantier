@@ -3787,7 +3787,7 @@ function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}
   if(!L.length){el.innerHTML='<div class="dq-mut">Aucun produit enregistré.</div>';return;}
   const dqOk=!!(dq&&dq.lignes),dc=dq&&dq.chantierId&&db.chantiers.some(c=>c.id===dq.chantierId)?dq.chantierId:(shData().lastCh&&db.chantiers.some(c=>c.id===shData().lastCh)?shData().lastCh:(db.chantiers.length===1?db.chantiers[0].id:''));
   const chs='<option value="">— Chantier —</option>'+db.chantiers.map(c=>`<option value="${c.id}" ${c.id===dc?'selected':''}>${esc(c.name)}</option>`).join('');
-  el.innerHTML=`<p class="reg-h" style="margin:0 0 4px">Cochez <b>📝 Devis</b> (ligne ajoutée au devis ouvert), <b>🧾 Facture</b> (achat enregistré dans les dépenses du chantier), ou les deux. Un produit déjà enregistré n'est pas ajouté deux fois : son prix est simplement mis à jour.</p>`
+  el.innerHTML=`<p class="reg-h" style="margin:0 0 4px">Cochez <b>📝 Devis (matériaux)</b> (ligne ajoutée au devis ouvert), <b>🧾 Dépenses du chantier</b> (achat enregistré dans les dépenses), ou les deux. Un produit déjà enregistré n'est pas ajouté deux fois : son prix est simplement mis à jour.</p>`
   +L.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
     <div style="display:flex;gap:10px;align-items:flex-start">${p.img?`<img class="dq-th" src="data:image/jpeg;base64,${p.img}" alt="" onclick="this.classList.toggle('big')">`:''}<div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.nom)}</div>
     <div style="font-size:11px;color:var(--mut)">${esc([p.fournisseur,p.ref?'réf. '+p.ref:'',p.src==='ticket'?'🧾 ticket du '+D8(p.date):''].filter(Boolean).join(' · '))}</div>
@@ -3798,8 +3798,8 @@ function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}
       <label style="font-size:11px;color:var(--mut);display:flex;gap:4px;align-items:center">📦 Achat ou livraison prévu <input id="ld-${p.id}" type="date" style="padding:5px;border:1px solid var(--bdr);border-radius:6px"></label>
       <select id="ch-${p.id}" onchange="shRef('${p.id}')" style="flex:1;min-width:130px;padding:6px;border:1px solid var(--bdr);border-radius:6px">${chs}</select></div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;font-size:13px">
-      <label style="display:flex;gap:5px;align-items:center;${dqOk?'':'opacity:.5'}"><input type="checkbox" id="kd-${p.id}" ${dqOk?'':'disabled'} onchange="shRef('${p.id}')"> 📝 Devis${dqOk?'':' <small>(aucun devis ouvert)</small>'}</label>
-      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="kf-${p.id}"> 🧾 Facture</label></div>
+      <label style="display:flex;gap:5px;align-items:center;${dqOk?'':'opacity:.5'}"><input type="checkbox" id="kd-${p.id}" ${dqOk?'':'disabled'} onchange="shRef('${p.id}')"> 📝 Devis (matériaux)${dqOk?'':' <small>(aucun devis ouvert)</small>'}</label>
+      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="kf-${p.id}"> 🧾 Dépenses du chantier</label></div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <select id="t-${p.id}" aria-label="Poste" style="flex:1;min-width:130px;padding:6px;border:1px solid var(--bdr);border-radius:6px"></select>
       <button class="btn btn-p btn-sm" onclick="shUse('${p.id}')">Ajouter</button>
@@ -3809,7 +3809,7 @@ function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}
   L.forEach(p=>shRef(p.id));}
 async function shUse(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);
   const q=toNum(g('q').value),dv=g('kd').checked,fa=g('kf').checked,cid=g('ch').value,po=g('t').value;
-  if(!dv&&!fa){notif('⚠️ Cochez Devis, Facture ou les deux');return;}
+  if(!dv&&!fa){notif('⚠️ Cochez Devis (matériaux), Dépenses du chantier, ou les deux');return;}
   if(!(q>0)){notif('⚠️ Indiquez la quantité');return;}
   if(fa&&!cid){notif('⚠️ Choisissez le chantier');return;}
   if(!po){notif('⚠️ Choisissez le poste');return;}
