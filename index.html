@@ -868,6 +868,11 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <button class="btn btn-p btn-sm" style="margin-top:8px" onclick="cmNew()">📦 Créer la commande avec la sélection</button>
         <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">🚚 COMMANDES ET LIVRAISONS</div>
         <div id="cm-orders"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">🎤 DICTER UNE LIVRAISON</div>
+        <p class="dq-mut" style="margin-bottom:6px">Ex. « J’ai commandé le carrelage chez Point P, livraison jeudi matin par le magasin, 45 € de port, j’ai versé 200 € d’acompte, le solde sera payé le 10 janvier. » L’IA relie ce que vous dites aux articles de la liste. Vous vérifiez avant d’appliquer.</p>
+        <textarea id="cm-dic" rows="3" placeholder="Dictez ou écrivez ici" style="width:100%"></textarea>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('cm-dic',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="cmDicGo()">🤖 Analyser</button></div>
+        <div id="cm-dst" class="dq-mut" style="margin-top:6px"></div><div id="cm-dres"></div>
       </div>
     </div>
 
@@ -1160,6 +1165,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px"><button type="button" class="btn btn-s btn-sm" onclick="cmSlot('08:00','12:00')">Matin</button><button type="button" class="btn btn-s btn-sm" onclick="cmSlot('13:00','18:00')">Après-midi</button><button type="button" class="btn btn-s btn-sm" onclick="cmSlot('08:00','18:00')">Journée</button></div>
   <div class="fg"><label>Transporteur</label><input type="text" id="cm-tr" list="cm-trl" placeholder="Le magasin, un transporteur, ou retrait par vous"><datalist id="cm-trl"></datalist></div>
   <div class="fr"><div class="fg"><label>Frais de livraison €</label><input type="number" id="cm-fr" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Lieu de livraison</label><input type="text" id="cm-lieu"></div></div>
+  <div class="fr"><div class="fg"><label>Montant total de la commande €</label><input type="number" id="cm-tot" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Date du paiement du solde</label><input type="date" id="cm-sd"></div></div>
+  <div class="fr" id="cm-apw"><div class="fg"><label>Acompte déjà versé €</label><input type="number" id="cm-ap" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Versé le</label><input type="date" id="cm-ad"></div></div>
   <label class="eq-l" style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:500;margin-bottom:8px"><input type="checkbox" id="cm-dep" checked style="width:auto;margin-top:2px"><span>Ajouter les frais de livraison aux dépenses du chantier</span></label>
   <div class="fg"><label>Note</label><input type="text" id="cm-nt" placeholder="Ex. appeler 30 min avant, accès par la cour"></div>
   <details style="margin:8px 0"><summary style="font-weight:600;font-size:13px;cursor:pointer">⚖️ Comparer des offres de livraison</summary>
@@ -1167,6 +1174,14 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div id="cm-offs"></div>
   </details>
   <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-cmd')">Annuler</button><button class="btn btn-p" onclick="cmSave()">✅ Enregistrer</button></div>
+</div></div>
+<div class="mbg" id="m-cpay"><div class="modal">
+  <div class="modal-title">Paiement de la commande</div>
+  <p class="dq-mut" id="cp-i" style="margin-bottom:8px"></p>
+  <div class="fr"><div class="fg"><label>Montant payé €</label><input type="number" id="cp-mt" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Payé le</label><input type="date" id="cp-dt"></div></div>
+  <div class="fg"><label>Note</label><input type="text" id="cp-nt" placeholder="Ex. carte bancaire, acompte 30 %"></div>
+  <div class="fr"><div class="fg"><label>Total de la commande €</label><input type="number" id="cp-tot" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Date du solde</label><input type="date" id="cp-sd"></div></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-cpay')">Annuler</button><button class="btn btn-p" onclick="cmPaySave()">✅ Enregistrer</button></div>
 </div></div>
 <div class="mbg" id="m-rc"><div class="modal">
   <div class="modal-title" id="rc-t">Acompte reçu</div>
@@ -2647,14 +2662,17 @@ function cmHr(t){return t?t.replace(':','h'):'';}
 function cmSlotTxt(o){return o.h1&&o.h2?cmHr(o.h1)+'–'+cmHr(o.h2):o.h1?'vers '+cmHr(o.h1):'';}
 function cmEvents(c){const m=c.cmd;if(!m)return[];const E=[];
   (m.orders||[]).forEach(o=>{const its=m.items.filter(i=>i.orderId===o.id).map(i=>i.nom).join(', ');
+    (o.pays||[]).forEach(p=>E.push({date:p.date,ico:'💶',txt:'Paiement '+esc(o.mag||'')+' : '+fmt(p.montant)}));
+    {const r=cmReste(o);if(r>0&&o.sd)E.push({date:o.sd,ico:'💶',txt:'Solde à payer '+esc(o.mag||'')+' : '+fmt(r)});}
     if(o.dc)E.push({date:o.dc,ico:'🛒',txt:'Commande '+esc(o.mag||'')+(its?' : '+esc(its):'')});
     if(o.dl)E.push({date:o.dl,ico:o.statut==='livree'?'✅':'🚚',txt:(o.statut==='livree'?'Livré':'Livraison')+' '+esc(o.mag||'')+(cmSlotTxt(o)?' · '+cmSlotTxt(o)+'':'')+(o.tr?' · '+esc(o.tr):'')+(o.fr>0?' · frais '+fmt(o.fr):'')+(its?'<br><span style="font-size:11px;color:var(--mut)">'+esc(its)+'</span>':'')});});
   m.items.forEach(i=>{if(!i.orderId&&i.date)E.push({date:i.date,ico:'📅',txt:'À commander ou livrer : '+esc(i.nom)});});
   return E;}
 function cmRappelsHtml(){const out=[];const t=tod(),dem=vdAdd(t,1);
-  db.chantiers.forEach(c=>((c.cmd&&c.cmd.orders)||[]).forEach(o=>{if(o.statut==='livree'||!o.dl||(o.dl!==t&&o.dl!==dem))return;
+  db.chantiers.forEach(c=>((c.cmd&&c.cmd.orders)||[]).forEach(o=>{const r=cmReste(o);if(r>0&&o.sd&&o.sd<=dem){const j=dJ(o.sd);out.push(`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>💶 <b>${j<0?'Solde en retard de '+(-j)+' j':j===0?'Solde à payer aujourd’hui':'Solde à payer demain'}</b> · ${esc(c.client||c.name)} · ${esc(o.mag||'')} · ${fmt(r)}</span><button class="btn btn-s btn-sm" onclick="openC('${c.id}')">Ouvrir</button></div>`);}
+    if(o.statut==='livree'||!o.dl||(o.dl!==t&&o.dl!==dem))return;
     out.push(`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>🚚 <b>${o.dl===t?'Aujourd’hui':'Demain'}</b> · ${esc(c.client||c.name)} · ${esc(o.mag||'')} ${cmSlotTxt(o)}${o.tr?' · '+esc(o.tr):''}</span><button class="btn btn-s btn-sm" onclick="openC('${c.id}')">Ouvrir</button></div>`);}));
-  return out.length?`<div class="dq-warn" style="margin-bottom:12px"><b>📦 Livraisons à venir</b>${out.join('')}</div>`:'';}
+  return out.length?`<div class="dq-warn" style="margin-bottom:12px"><b>📦 Commandes : livraisons et paiements</b>${out.join('')}</div>`:'';}
 function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);
   const stI=i=>{const o=m.orders.find(x=>x.id===i.orderId);return o?(o.statut==='livree'?{t:'Livré',c:'b-ok'}:{t:'Commandé'+(o.dl?' · livraison '+D8(o.dl):''),c:'b-neu'}):{t:'À commander'+(i.date?' pour le '+D8(i.date):''),c:'b-over'};};
   const el=document.getElementById('cm-items');if(!el)return;
@@ -2663,13 +2681,14 @@ function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);
   document.getElementById('cm-orders').innerHTML=O.length?O.map(o=>{const its=m.items.filter(i=>i.orderId===o.id);const done=o.statut==='livree';
     return`<div class="pay-row" style="align-items:flex-start"><span style="flex:1"><b>${esc(o.mag||'Commande')}</b> ${done?'<span class="badge b-ok">Livrée</span>':'<span class="badge b-neu">Commandée</span>'}
       <div class="dq-mut">🛒 commandée le ${D8(o.dc)}${o.dl?' · 🚚 '+D8(o.dl)+(cmSlotTxt(o)?' · '+cmSlotTxt(o):''):''}</div>
-      <div class="dq-mut">${o.tr?'Transporteur : '+esc(o.tr)+' · ':''}${o.fr>0?'frais '+fmt(o.fr):'frais non renseignés'}${o.lieu?' · '+esc(o.lieu):''}</div>
+      <div class="dq-mut">${o.tr?'Transporteur : '+esc(o.tr)+' · ':''}${o.fr>0?'frais '+fmt(o.fr):'frais non renseignés'}${o.lieu?' · '+esc(o.lieu):''}</div>${cmPayHtml(o)}
       <div style="font-size:12px;margin-top:3px">${its.map(i=>esc(i.nom)+(i.qty?' ('+esc(i.qty)+')':'')).join(', ')}</div>${o.nt?`<div class="dq-mut">📝 ${esc(o.nt)}</div>`:''}</span>
-      <span style="display:flex;flex-direction:column;gap:4px">${done?`<button class="ib" title="Remettre en commandée" onclick="cmLiv('${o.id}')">↩</button>`:`<button class="btn btn-s btn-sm" onclick="cmLiv('${o.id}')">✅ Livrée</button>`}<button class="btn btn-s btn-sm" onclick="cmOpen('${o.id}')">✏️</button><button class="ib del" onclick="cmDel('${o.id}')">✕</button></span></div>`;}).join(''):'<div class="dq-mut">Aucune commande.</div>';
+      <span style="display:flex;flex-direction:column;gap:4px">${done?`<button class="ib" title="Remettre en commandée" onclick="cmLiv('${o.id}')">↩</button>`:`<button class="btn btn-s btn-sm" onclick="cmLiv('${o.id}')">✅ Livrée</button>`}<button class="btn btn-s btn-sm" onclick="cmPayOpen('${o.id}')">💶 Paiement</button><button class="btn btn-s btn-sm" onclick="cmOpen('${o.id}')">✏️</button><button class="ib del" onclick="cmDel('${o.id}')">✕</button></span></div>`;}).join(''):'<div class="dq-mut">Aucune commande.</div>';
   const nx=O.filter(o=>o.statut!=='livree'&&o.dl&&o.dl>=tod());
   document.getElementById('cm-next').innerHTML=nx.length?`<div class="dq-warn"><b>🚚 Prochaines livraisons</b>${nx.map(o=>`<div style="margin-top:4px">${D8(o.dl)} ${cmSlotTxt(o)} · ${esc(o.mag||'')}${o.tr?' · '+esc(o.tr):''}${o.fr>0?' · '+fmt(o.fr):''}</div>`).join('')}</div>`:'';
   const a=m.items.filter(i=>!i.orderId).length,b=document.getElementById('cm-badge');
-  if(b){b.textContent=nx.length?'Livraison '+D8(nx[0].dl):a?a+' à commander':m.orders.length?'À jour':'—';b.className='badge '+(nx.length||a?'b-over':m.orders.length?'b-ok':'b-neu');}}
+  const late=m.orders.filter(o=>cmReste(o)>0&&o.sd&&dJ(o.sd)<0).length;
+  if(b){b.textContent=late?late+' solde en retard':nx.length?'Livraison '+D8(nx[0].dl):a?a+' à commander':m.orders.length?'À jour':'—';b.className='badge '+(late||nx.length||a?'b-over':m.orders.length?'b-ok':'b-neu');}}
 function cmTick(id,on){cmSel=cmSel.filter(x=>x!==id);if(on)cmSel.push(id);}
 function cmAddItem(){const c=getC();if(!c)return;const nom=document.getElementById('cm-an').value.trim();if(!nom){notif('⚠️ Nom de l’article requis');return;}
   cmGet(c).items.push({id:uid(),key:'man:'+uid(),nom,qty:document.getElementById('cm-aq').value.trim(),mag:document.getElementById('cm-am').value.trim(),src:'man',date:'',orderId:''});
@@ -2689,7 +2708,7 @@ function cmOpen(oid,ids){const c=getC();if(!c)return;const m=cmGet(c);cmEditId=o
   const dm=its.map(i=>i.mag).filter(Boolean),dd=its.map(i=>i.date).filter(Boolean).sort()[0]||'';
   const v=(id,x)=>document.getElementById(id).value=x||'';
   v('cm-mag',o?o.mag:(dm.length&&dm.every(x=>x===dm[0])?dm[0]:''));v('cm-dc',o?o.dc:tod());v('cm-dl',o?o.dl:dd);v('cm-h1',o&&o.h1);v('cm-h2',o&&o.h2);
-  v('cm-tr',o&&o.tr);v('cm-fr',o&&o.fr);v('cm-lieu',o?o.lieu:c.addr);v('cm-nt',o&&o.nt);document.getElementById('cm-dep').checked=o?!!o.expId||!(o.fr>0):true;
+  v('cm-tot',o&&o.tot);v('cm-sd',o&&o.sd);v('cm-ap','');v('cm-ad',tod());document.getElementById('cm-apw').style.display=o?'none':'flex';v('cm-tr',o&&o.tr);v('cm-fr',o&&o.fr);v('cm-lieu',o?o.lieu:c.addr);v('cm-nt',o&&o.nt);document.getElementById('cm-dep').checked=o?!!o.expId||!(o.fr>0):true;
   const of=(o&&o.offres)||[];
   document.getElementById('cm-offs').innerHTML=[0,1,2].map(i=>{const x=of[i]||{};return`<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px;flex-wrap:wrap"><input type="text" id="cm-on${i}" placeholder="Transporteur ${i+1}" value="${esc(x.n||'')}" oninput="cmCmp()" style="flex:2;min-width:110px"><input type="number" id="cm-op${i}" placeholder="Prix €" value="${x.p||''}" oninput="cmCmp()" style="flex:1;min-width:70px" inputmode="decimal"><input type="number" id="cm-oj${i}" placeholder="Délai (jours)" value="${x.j||''}" oninput="cmCmp()" style="flex:1;min-width:70px" inputmode="numeric"><button type="button" class="btn btn-s btn-sm" onclick="cmPick(${i})">Choisir</button><span id="cm-ob${i}" style="font-size:11px;width:100%"></span></div>`;}).join('');
   cmCmp();oM('m-cmd');}
@@ -2711,7 +2730,8 @@ async function cmSave(){const c=getC();if(!c)return;const m=cmGet(c);const g=id=
   if(!mag){notif('⚠️ Indiquez le magasin ou le fournisseur');return;}if(!dc){notif('⚠️ Date de commande requise');return;}
   if(dl&&dl<dc&&!await uiConfirm('La livraison est avant la date de commande. Enregistrer quand même ?'))return;
   let o=cmEditId?m.orders.find(x=>x.id===cmEditId):null;if(!o){o={id:uid(),statut:'commandee',expId:''};m.orders.push(o);}
-  Object.assign(o,{mag,dc,dl,h1:g('cm-h1'),h2:g('cm-h2'),tr:g('cm-tr').trim(),fr:toNum(g('cm-fr')),lieu:g('cm-lieu').trim(),nt:g('cm-nt').trim(),offres:cmOff().filter(x=>x.n)});
+  o.pays=o.pays||[];{const ap=toNum(g('cm-ap'));if(!cmEditId&&ap>0)o.pays.push({id:uid(),date:g('cm-ad')||tod(),montant:ap,nt:'Acompte'});}
+  Object.assign(o,{tot:toNum(g('cm-tot')),sd:g('cm-sd'),mag,dc,dl,h1:g('cm-h1'),h2:g('cm-h2'),tr:g('cm-tr').trim(),fr:toNum(g('cm-fr')),lieu:g('cm-lieu').trim(),nt:g('cm-nt').trim(),offres:cmOff().filter(x=>x.n)});
   if(o.tr&&!/^(Livraison par le magasin|Retrait par moi)$/.test(o.tr)){const L=cmTrList();if(!L.some(x=>shKey(x)===shKey(o.tr)))L.push(o.tr);}
   (cmOpen.ids||[]).forEach(id=>{const i=m.items.find(x=>x.id===id);if(i){i.orderId=o.id;if(!i.mag)i.mag=mag;}});cmSel=[];
   cmExp(c,o,document.getElementById('cm-dep').checked);
@@ -2722,6 +2742,55 @@ async function cmDel(id){const c=getC();if(!c)return;const m=cmGet(c),o=m.orders
 function cmShopItem(c,p,q,date){const m=cmSync(c),k=cmNomKey(p.nom);let it=m.items.find(i=>!i.orderId&&cmNomKey(i.nom)===k);
   if(it){if(date)it.date=date;if(q)it.qty=String(q).replace('.',',');if(!it.mag)it.mag=p.fournisseur||'';}
   else m.items.push({id:uid(),key:'pr:'+p.id,nom:p.nom,qty:String(q||'').replace('.',','),mag:p.fournisseur||'',src:'pr',date:date||'',orderId:''});}
+// ── Paiements des commandes ──
+function cmPaid(o){return Math.round((o.pays||[]).reduce((s,p)=>s+toNum(p.montant),0)*100)/100;}
+function cmReste(o){return o.tot>0?Math.round((o.tot-cmPaid(o))*100)/100:null;}
+function cmPayHtml(o,cid){const pays=o.pays||[],paid=cmPaid(o),r=cmReste(o);
+  if(!(o.tot>0)&&!pays.length)return'<div class="dq-mut">💶 Paiement non suivi</div>';
+  let b='';if(r!==null){if(r<=0.004)b='<span class="badge b-ok">Soldée</span>';else if(o.sd){const j=dJ(o.sd);b=j<0?`<span class="badge b-over">Solde en retard de ${-j} j</span>`:`<span class="badge b-neu">Reste ${fmt(r)} · solde le ${D8(o.sd)}</span>`;}else b=`<span class="badge b-over">Reste ${fmt(r)} · date du solde à indiquer</span>`;}
+  return`<div style="font-size:12px;margin-top:3px">💶 Payé <b>${fmt(paid)}</b>${o.tot>0?' sur '+fmt(o.tot):''} ${b}</div>`+pays.map(p=>`<div class="dq-mut" style="display:flex;gap:6px;align-items:center">· ${D8(p.date)} · ${fmt(p.montant)}${p.nt?' · '+esc(p.nt):''}<button class="ib del" style="padding:0 4px" onclick="cmPayDel('${o.id}','${p.id}')">✕</button></div>`).join('');}
+function cmPayOpen(oid){const c=getC();if(!c)return;const o=cmGet(c).orders.find(x=>x.id===oid);if(!o)return;cmPayOpen.id=oid;
+  const v=(id,x)=>document.getElementById(id).value=x||'';
+  document.getElementById('cp-i').textContent=(o.mag||'Commande')+(cmReste(o)>0?' · reste à payer '+fmt(cmReste(o)):'');
+  v('cp-mt','');v('cp-dt',tod());v('cp-nt','');v('cp-tot',o.tot);v('cp-sd',o.sd);oM('m-cpay');}
+function cmPaySave(){const c=getC();if(!c)return;const o=cmGet(c).orders.find(x=>x.id===cmPayOpen.id);if(!o)return;const g=id=>document.getElementById(id).value;
+  const m=toNum(g('cp-mt'));const tot=toNum(g('cp-tot'));if(tot>0)o.tot=tot;o.sd=g('cp-sd');
+  if(m>0){(o.pays=o.pays||[]).push({id:uid(),date:g('cp-dt')||tod(),montant:Math.round(m*100)/100,nt:g('cp-nt').trim()});}
+  else if(!(tot>0)&&!o.sd){notif('⚠️ Indiquez un montant payé ou le total');return;}
+  const r=cmReste(o);sv();cM('m-cpay');renderCmd();renderCal();renderDayT();notif(r!==null&&r<=0.004?'✅ Commande soldée':'✅ Paiement enregistré'+(r>0&&!o.sd?' · indiquez la date du solde pour être alerté':''));}
+async function cmPayDel(oid,pid){const c=getC();if(!c)return;const o=cmGet(c).orders.find(x=>x.id===oid);if(!o||!await uiConfirm('Supprimer ce paiement ?'))return;o.pays=(o.pays||[]).filter(p=>p.id!==pid);sv();renderCmd();renderCal();}
+
+// ── Dictée des livraisons ──
+let cmProp=null;
+async function cmDicGo(){const c=getC();if(!c)return;dictStop();const txt=document.getElementById('cm-dic').value.trim();if(!txt){notif('⚠️ Dictez ou écrivez d’abord');return;}
+  const m=cmSync(c),st=document.getElementById('cm-dst');st.textContent='Analyse…';
+  const it=m.items.map(i=>`${i.id} | ${i.nom} | ${i.qty||''} | ${i.mag||''} | ${i.orderId?'déjà commandé':'à commander'}`).join('\n')||'(liste vide)';
+  const od=m.orders.map(o=>`${o.id} | ${o.mag} | commande ${o.dc} | livraison ${o.dl||'?'} | total ${o.tot||'?'} | payé ${cmPaid(o)}`).join('\n')||'(aucune)';
+  const wd=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][new Date(tod()+'T12:00:00').getDay()];
+  const prompt=`Aujourd'hui : ${tod()} (${wd}).\nArticles du chantier (id | nom | quantité | magasin | état) :\n${it}\n\nCommandes existantes (id | magasin | dates | total | payé) :\n${od}\n\nLe professionnel a dicté : « ${txt} »\n\nRéponds UNIQUEMENT en JSON valide sans backticks : {"commandes":[{"commande_id":null,"articles_ids":[],"nouveaux_articles":[],"magasin":null,"date_commande":null,"date_livraison":null,"heure_debut":null,"heure_fin":null,"transporteur":null,"frais_livraison":null,"montant_total":null,"paiements":[{"date":"AAAA-MM-JJ","montant":0}],"date_solde":null,"note":null}],"questions":[]}\nRègles : relie chaque article dicté à l'id de la liste le plus proche (nature, marque, dimension) ; commande_id seulement si la dictée concerne une commande existante ; articles_ids uniquement des ids de la liste ; nouveaux_articles pour ce qui n'est pas dans la liste ; dates au format AAAA-MM-JJ, calculées depuis aujourd'hui ; heures au format HH:MM, matin = 08:00 à 12:00, après-midi = 13:00 à 18:00 ; mets null pour tout ce qui n'est pas dit, n'invente rien ; une ligne de "questions" pour chaque point flou.`;
+  try{const r=parseAIJSON(await apiCall([{role:'user',content:prompt}]));cmProp=(r.commandes||[]).filter(x=>x);
+    const nm=id=>{const i=m.items.find(x=>x.id===id);return i?i.nom:null;};
+    if(!cmProp.length){st.textContent='Je n’ai rien compris à appliquer.'+((r.questions||[]).length?' '+r.questions.join(' '):'');document.getElementById('cm-dres').innerHTML='';return;}
+    st.textContent='Vérifiez, puis appliquez.';
+    document.getElementById('cm-dres').innerHTML=cmProp.map((x,k)=>{const names=(x.articles_ids||[]).map(nm).filter(Boolean).concat(x.nouveaux_articles||[]);const o=x.commande_id&&m.orders.find(y=>y.id===x.commande_id);
+      const L=[names.length&&'📦 '+names.map(esc).join(', '),x.magasin&&'🏬 '+esc(x.magasin),x.date_commande&&'🛒 commandé le '+D8(x.date_commande),x.date_livraison&&'🚚 livraison le '+D8(x.date_livraison)+(x.heure_debut?' '+cmHr(x.heure_debut)+(x.heure_fin?'–'+cmHr(x.heure_fin):''):''),x.transporteur&&'🚛 '+esc(x.transporteur),x.frais_livraison>0&&'frais '+fmt(x.frais_livraison),x.montant_total>0&&'total '+fmt(x.montant_total),...(x.paiements||[]).filter(p=>toNum(p.montant)>0).map(p=>'💶 payé '+fmt(p.montant)+(p.date?' le '+D8(p.date):'')),x.date_solde&&'💶 solde le '+D8(x.date_solde),x.note&&'📝 '+esc(x.note)].filter(Boolean);
+      return`<div class="dq-warn" style="margin-top:8px"><b>${o?'Mise à jour de la commande '+esc(o.mag||''):'Nouvelle commande'}</b><br>${L.join('<br>')}</div>`;}).join('')+((r.questions||[]).length?`<div class="dq-mut" style="margin-top:6px">❓ ${r.questions.map(esc).join('<br>❓ ')}</div>`:'')+`<div style="display:flex;gap:7px;margin-top:8px"><button class="btn btn-p btn-sm" onclick="cmDicApply()">✅ Appliquer et mettre à jour le calendrier</button><button class="btn btn-s btn-sm" onclick="cmProp=null;document.getElementById('cm-dres').innerHTML='';document.getElementById('cm-dst').textContent=''">Annuler</button></div>`;
+  }catch(e){st.textContent='❌ '+e.message;}}
+function cmDicApply(){const c=getC();if(!c||!cmProp)return;const m=cmGet(c),dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'',hr=x=>/^\d\d:\d\d$/.test(x||'')?x:'';let n=0;
+  cmProp.forEach(x=>{let o=x.commande_id&&m.orders.find(y=>y.id===x.commande_id),nw=false;
+    const ids=(x.articles_ids||[]).filter(id=>m.items.some(i=>i.id===id&&(!i.orderId||(o&&i.orderId===o.id))));
+    (x.nouveaux_articles||[]).forEach(nom=>{if(String(nom).trim()){const it={id:uid(),key:'man:'+uid(),nom:String(nom).trim(),qty:'',mag:x.magasin||'',src:'man',date:'',orderId:''};m.items.push(it);ids.push(it.id);}});
+    if(!o){nw=true;const mg=x.magasin||(ids.map(id=>m.items.find(i=>i.id===id).mag).find(Boolean))||'Commande';o={id:uid(),statut:'commandee',expId:'',pays:[],mag:mg,dc:dt(x.date_commande)||tod(),dl:'',h1:'',h2:'',tr:'',fr:0,lieu:c.addr||'',nt:'',offres:[]};m.orders.push(o);}
+    if(!nw){if(x.magasin)o.mag=x.magasin;if(dt(x.date_commande))o.dc=dt(x.date_commande);}
+    if(dt(x.date_livraison))o.dl=dt(x.date_livraison);if(hr(x.heure_debut))o.h1=hr(x.heure_debut);if(hr(x.heure_fin))o.h2=hr(x.heure_fin);
+    if(x.transporteur){o.tr=String(x.transporteur);const L=cmTrList();if(!L.some(y=>shKey(y)===shKey(o.tr)))L.push(o.tr);}
+    if(toNum(x.frais_livraison)>0){o.fr=toNum(x.frais_livraison);cmExp(c,o,true);}
+    if(toNum(x.montant_total)>0)o.tot=toNum(x.montant_total);if(dt(x.date_solde))o.sd=dt(x.date_solde);
+    if(x.note)o.nt=[o.nt,x.note].filter(Boolean).join(' · ');
+    o.pays=o.pays||[];(x.paiements||[]).forEach(p=>{const mt=toNum(p.montant);if(mt>0&&!o.pays.some(q=>q.montant===mt&&q.date===(dt(p.date)||tod())))o.pays.push({id:uid(),date:dt(p.date)||tod(),montant:mt,nt:''});});
+    ids.forEach(id=>{const i=m.items.find(y=>y.id===id);if(i){i.orderId=o.id;if(!i.mag)i.mag=o.mag;}});n++;});
+  cmProp=null;document.getElementById('cm-dres').innerHTML='';document.getElementById('cm-dst').textContent='';document.getElementById('cm-dic').value='';
+  sv();renderCmd();renderCal();renderDayT();renderDetail();notif('✅ '+n+' commande(s) mise(s) à jour, calendrier à jour');}
 function rappelsDus(){const R=[];db.chantiers.forEach(c=>(c.echeances||[]).forEach(e=>{if(!e.recu&&dJ(e.date)<=2)R.push({c,e});}));return R.sort((a,b)=>a.e.date.localeCompare(b.e.date));}
 function rappelsHtml(){const R=rappelsDus();const vdh=vdRappelsHtml()+cmRappelsHtml();if(!R.length)return vdh;return vdh+`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
 // ═══ MESSAGE PRÉPARÉ (aucun envoi automatique : l'artisan l'envoie depuis sa messagerie) ═══
