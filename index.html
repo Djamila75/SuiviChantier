@@ -3686,9 +3686,9 @@ function shChantiers(){const el=document.getElementById('sh-ch'),v=el.value;
   el.value=db.chantiers.some(c=>c.id===v)?v:'';shPostes();}
 function shPostes(){const c=db.chantiers.find(x=>x.id===document.getElementById('sh-ch').value),el=document.getElementById('sh-po');
   document.getElementById('sh-chx').style.display=c?'':'none';delete el.dataset.man;
-  el.innerHTML=c?'<option value="">— Choisir —</option>'+c.postes.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')+'<option value="new">+ Nouvelle rubrique « Fournitures »</option>':'';shGuess();}
+  el.innerHTML=c?'<option value="">— Choisir —</option>'+c.postes.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')+(c.dvPostes||[]).filter(d=>d.name&&!c.postes.some(p=>shKey(p.name)===shKey(d.name))).map(d=>`<option value="n:${esc(d.name)}">${esc(d.name)} (poste du devis)</option>`).join('')+'<option value="new">+ Autre rubrique (je tape le nom)</option>':'';shGuess();}
 function shGuess(){const c=db.chantiers.find(x=>x.id===document.getElementById('sh-ch').value),el=document.getElementById('sh-po');
-  if(!c||el.dataset.man)return;const p=shMatch(document.getElementById('sh-pn').value,c.postes);el.value=p?p.id:'';}
+  if(!c||el.dataset.man)return;const nm=document.getElementById('sh-pn').value;let p=shMatch(nm,c.postes);if(p){el.value=p.id;return;}const d=shMatch(nm,(c.dvPostes||[]).filter(x=>x.name&&!c.postes.some(q=>shKey(q.name)===shKey(x.name))));el.value=d?'n:'+d.name:'';}
 // Ajoute l'achat dans le chantier (par nom de poste). Si le produit y est déjà, on met à jour la ligne au lieu d'en ajouter une autre.
 async function shAdd(p,cid,pname,q){const c=db.chantiers.find(x=>x.id===cid);if(!c)return null;
   const desc=p.nom+(q!==1?' × '+String(q).replace('.',','):''),montant=Math.round(p.ttc*q*100)/100;let hit=null;
@@ -3731,7 +3731,7 @@ async function shSaveProd(){const g=k=>document.getElementById('sh-'+k).value.tr
   if(old){const chg=Math.abs(old.ttc-pr.ttc)>0.004||Math.abs(old.ht-pr.ht)>0.004;const was=old.ttc;Object.assign(old,{ht:pr.ht,ttc:pr.ttc,tva:pr.tva,unite:pr.unite});if(pr.url)old.url=pr.url;if(pr.ref&&!old.ref)old.ref=pr.ref;if(pr.img)old.img=pr.img;pr=old;
     msg=chg?'🔄 Produit déjà enregistré : prix mis à jour ('+fmt(was)+' → '+fmt(old.ttc)+' TTC)':'ℹ️ Ce produit est déjà enregistré, rien à changer';}
   else{shData().prods.unshift(pr);msg='✅ Produit enregistré';}
-  let ou=null;if(cid){const c=db.chantiers.find(x=>x.id===cid),po=c.postes.find(x=>x.id===pid);ou=await shAdd(pr,cid,po?po.name:'Fournitures',q);}
+  let ou=null;if(cid){const c=db.chantiers.find(x=>x.id===cid),po=c.postes.find(x=>x.id===pid);let pn=po?po.name:'Fournitures';if(pid.indexOf('n:')===0)pn=pid.slice(2);else if(pid==='new'){const t=await uiPrompt('Nom de la rubrique','Fournitures');if(t===null||!String(t).trim())return;pn=String(t).trim();}ou=await shAdd(pr,cid,pn,q);}
   shImgTmp=null;sv();['pn','pr','ht','ttc','pl'].forEach(k=>document.getElementById('sh-'+k).value='');document.getElementById('sh-qt').value='1';shPostes();shList();
   document.getElementById('sh-ai').textContent=ou?'✅ Ajouté au chantier '+ou+'.':'';notif(ou?'✅ Produit ajouté au chantier':msg);}
 function shImgPick(id){shImgFor=id;document.getElementById('fi-shimg').click();}
