@@ -879,7 +879,9 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div id="cm-next"></div>
         <div style="font-size:11px;font-weight:700;color:var(--mut);margin:8px 0 4px">🧰 FOURNITURES DU CHANTIER · cochez puis créez une commande</div>
         <p class="dq-mut" style="margin-bottom:6px">La liste reprend les fournitures du devis et les produits de Shopping pro. Vous pouvez aussi ajouter un article.</p>
+        <datalist id="cm-mags"></datalist>
         <div id="cm-items"></div>
+        <button class="btn btn-s btn-sm" style="margin-top:8px" onclick="cmPdf()">📄 Liste d'achat en PDF (par magasin)</button>
         <div class="pay-form">
           <input type="text" id="cm-an" placeholder="Article (ex. colle carrelage)">
           <input type="text" id="cm-aq" placeholder="Quantité" inputmode="decimal">
@@ -2856,10 +2858,11 @@ function cmGet(c){const m=c.cmd=c.cmd||{};m.items=m.items||[];m.orders=m.orders|
 const cmNomKey=n=>shKey(String(n||'').replace(/\s×\s[\d.,]+$/,''));
 function cmSync(c){const m=cmGet(c),src=[];
   const d=dvOfC(c);
-  if(d){const g=d.gammeChoisie||'std';(d.lignes||[]).map(normL).forEach(l=>{if(l.on&&l.fourni&&l.fo&&toNum(l.fo[g])>0&&!l.hon)src.push({key:'dv:'+l.id,nom:(l.produit&&l.produit.nom)||l.designation,qty:String(foQ(l)||'')+(foU(l)&&foU(l)!=='u'?' '+foU(l):''),mag:(l.produit&&l.produit.fournisseur)||'',src:'dv'});});}
-  (c.postes||[]).forEach(po=>(po.lignes||[]).forEach(l=>{if(l.prodId)src.push({key:'sh:'+l.id,nom:String(l.desc||'').replace(/\s×\s[\d.,]+$/,''),qty:((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||'',mag:l.source||'',src:'sh'});}));
+  if(d){const g=d.gammeChoisie||'std';(d.lignes||[]).map(normL).forEach(l=>{if(l.on&&l.fourni&&l.fo&&toNum(l.fo[g])>0&&!l.hon)src.push({key:'dv:'+l.id,nom:(l.produit&&l.produit.nom)||l.designation,qty:String(foQ(l)||'')+(foU(l)&&foU(l)!=='u'?' '+foU(l):''),mag:(l.produit&&l.produit.fournisseur)||'',ref:(l.produit&&l.produit.ref)||'',pu:toNum(l.fo[g]),n:toNum(foQ(l)),src:'dv'});});}
+  (c.postes||[]).forEach(po=>(po.lignes||[]).forEach(l=>{if(l.prodId)src.push({key:'sh:'+l.id,nom:String(l.desc||'').replace(/\s×\s[\d.,]+$/,''),qty:((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||'',mag:l.source||'',ref:((String(l.note||'').match(/r[ée]f\.?\s*(.+)$/i)||[])[1]||'').trim(),pu:(()=>{const q=toNum(((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||0);return q>0?r2(toNum(l.montant)/q):toNum(l.montant);})(),n:toNum(((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||1)||1,src:'sh'});}));
   const seen=new Set(m.items.map(i=>cmNomKey(i.nom)));
-  src.forEach(s=>{if(m.items.some(i=>i.key===s.key))return;const k=cmNomKey(s.nom);if(seen.has(k))return;seen.add(k);m.items.push({id:uid(),key:s.key,nom:s.nom,qty:s.qty,mag:s.mag,src:s.src,date:'',orderId:''});});
+  src.forEach(s=>{if(m.items.some(i=>i.key===s.key))return;const k=cmNomKey(s.nom);if(seen.has(k))return;seen.add(k);m.items.push({id:uid(),key:s.key,nom:s.nom,qty:s.qty,mag:s.mag,ref:s.ref||'',pu:s.pu||0,n:s.n||0,src:s.src,date:'',orderId:''});});
+  src.forEach(s=>{const i=m.items.find(x=>x.key===s.key);if(i){if(!i.ref&&s.ref)i.ref=s.ref;if(!(i.pu>0)&&s.pu>0){i.pu=s.pu;i.n=s.n;}if(!i.mag&&s.mag)i.mag=s.mag;}});
   const keys=new Set(src.map(s=>s.key));
   m.items=m.items.filter(i=>i.orderId||!/^(dv|sh):/.test(i.key||'')||keys.has(i.key));
   return m;}
@@ -2890,8 +2893,8 @@ function cmRappelsHtml(){const out=[];const t=tod(),dem=vdAdd(t,1);
   return out.length?`<div class="dq-warn" style="margin-bottom:12px"><b>📦 Commandes : livraisons et paiements</b>${out.join('')}</div>`:'';}
 function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);cmTaskSync(c);
   const stI=i=>{const o=m.orders.find(x=>x.id===i.orderId);return o?(o.statut==='livree'?{t:'Livré',c:'b-ok'}:{t:'Commandé'+(o.dl?' · livraison '+D8(o.dl):''),c:'b-neu'}):{t:'À commander'+(i.date?' pour le '+D8(i.date):''),c:'b-over'};};
-  const el=document.getElementById('cm-items');if(!el)return;
-  el.innerHTML=m.items.length?m.items.map(i=>{const s=stI(i);return`<div class="pay-row">${i.orderId?'<span style="width:20px"></span>':`<input type="checkbox" class="cm-ck" data-id="${i.id}" ${cmSel.includes(i.id)?'checked':''} onchange="cmTick('${i.id}',this.checked)" style="width:auto">`}<span style="flex:1">${esc(i.nom)}${i.qty?' · '+esc(i.qty):''}<div class="dq-mut">${esc(i.mag||'Magasin à préciser')}</div><div><span class="badge ${s.c}">${s.t}</span></div>${i.orderId?'':`<label class="dq-mut" style="display:flex;gap:6px;align-items:center;margin-top:4px">📅 À commander / livrer le <input type="date" value="${i.date||''}" onchange="cmItemDate('${i.id}',this.value)" style="padding:4px;border:1px solid var(--bdr);border-radius:6px"></label>`}</span>${!i.orderId&&/^(man|pr):/.test(i.key||'')?`<button class="ib del" onclick="cmDelItem('${i.id}')">✕</button>`:''}</div>`;}).join(''):'<div class="dq-mut">Aucune fourniture pour l’instant. Elles apparaissent depuis le devis et Shopping pro, ou ajoutez-les ci-dessous.</div>';
+  const el=document.getElementById('cm-items');if(!el)return;{const dl=document.getElementById('cm-mags');if(dl)dl.innerHTML=cmMagList(c).map(x=>`<option value="${esc(x)}">`).join('');}
+  el.innerHTML=m.items.length?m.items.map(i=>{const s=stI(i);return`<div class="pay-row">${i.orderId?'<span style="width:20px"></span>':`<input type="checkbox" class="cm-ck" data-id="${i.id}" ${cmSel.includes(i.id)?'checked':''} onchange="cmTick('${i.id}',this.checked)" style="width:auto">`}<span style="flex:1">${esc(i.nom)}${i.qty?' · '+esc(i.qty):''}${i.ref?`<div class="dq-mut">Réf. ${esc(i.ref)}${i.pu>0?' · '+fmt(i.pu)+' / unité':''}</div>`:i.pu>0?`<div class="dq-mut">${fmt(i.pu)} / unité</div>`:''}${i.orderId?`<div class="dq-mut">${esc(i.mag||'Magasin à préciser')}</div>`:`<div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap"><input type="text" list="cm-mags" value="${esc(i.mag||'')}" placeholder="🏬 Où l'acheter ?" onchange="cmItemMag('${i.id}',this.value)" style="flex:1;min-width:130px;padding:5px;border:1px solid var(--bdr);border-radius:6px;font:inherit"><label class="dq-mut" style="display:flex;gap:4px;align-items:center"><input type="checkbox" ${i.ok?'checked':''} onchange="cmItemOk('${i.id}',this.checked)" style="width:auto">OK / dispo</label></div>`}<div><span class="badge ${s.c}">${s.t}</span></div>${i.orderId?'':`<label class="dq-mut" style="display:flex;gap:6px;align-items:center;margin-top:4px">📅 À commander / livrer le <input type="date" value="${i.date||''}" onchange="cmItemDate('${i.id}',this.value)" style="padding:4px;border:1px solid var(--bdr);border-radius:6px"></label>`}</span>${!i.orderId&&/^(man|pr):/.test(i.key||'')?`<button class="ib del" onclick="cmDelItem('${i.id}')">✕</button>`:''}</div>`;}).join(''):'<div class="dq-mut">Aucune fourniture pour l’instant. Elles apparaissent depuis le devis et Shopping pro, ou ajoutez-les ci-dessous.</div>';
   const O=[...m.orders].sort((a,b)=>(a.dl||'9').localeCompare(b.dl||'9'));
   document.getElementById('cm-orders').innerHTML=O.length?O.map(o=>{const its=m.items.filter(i=>i.orderId===o.id);const done=o.statut==='livree';
     return`<div class="pay-row" style="align-items:flex-start"><span style="flex:1"><b>${esc(o.mag||'Commande')}</b> ${done?'<span class="badge b-ok">Livrée</span>':'<span class="badge b-neu">Commandée</span>'}
@@ -2904,6 +2907,22 @@ function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);cmTaskSync(c)
   const a=m.items.filter(i=>!i.orderId).length,b=document.getElementById('cm-badge');
   const late=m.orders.filter(o=>cmReste(o)>0&&o.sd&&dJ(o.sd)<0).length;
   if(b){b.textContent=late?late+' solde en retard':nx.length?'Livraison '+D8(nx[0].dl):a?a+' à commander':m.orders.length?'À jour':'—';b.className='badge '+(late||nx.length||a?'b-over':m.orders.length?'b-ok':'b-neu');}}
+function cmMagList(c){const S=new Set();cmGet(c).items.forEach(i=>i.mag&&S.add(i.mag));cmGet(c).orders.forEach(o=>o.mag&&S.add(o.mag));try{(typeof prixL==='function'?prixL():[]).forEach(p=>p.produit&&p.produit.fournisseur&&S.add(p.produit.fournisseur));}catch(e){}return[...S].sort((a,b)=>a.localeCompare(b,'fr'));}
+function cmItemMag(id,v){const c=getC();if(!c)return;const i=cmGet(c).items.find(x=>x.id===id);if(!i)return;i.mag=v.trim();sv();renderCmd();}
+function cmItemOk(id,on){const c=getC();if(!c)return;const i=cmGet(c).items.find(x=>x.id===id);if(!i)return;i.ok=on;sv();}
+function cmPdf(){const c=getC();if(!c)return;const m=cmSync(c),L=m.items.filter(i=>!i.orderId);if(!L.length){notif('⚠️ Aucun article à commander');return;}
+  const e=entGet(),G={};L.forEach(i=>{const k=i.mag||'Magasin à préciser';(G[k]=G[k]||[]).push(i);});
+  const keys=Object.keys(G).sort((a,b)=>a==='Magasin à préciser'?1:b==='Magasin à préciser'?-1:a.localeCompare(b,'fr'));let tot=0,rows='';
+  keys.forEach(k=>{rows+=`<tr class="p-lot"><td colspan="5">${esc(k)}</td></tr>`;G[k].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).forEach(i=>{const q=i.n>0?i.n:toNum(i.qty),t=i.pu>0&&q>0?r2(i.pu*q):0;tot+=t;const mt=String(i.qty||'').replace(/^[\d.,]+\s*/,'');
+    rows+=`<tr><td>${i.ok?'[x]':'[ ]'} ${esc(i.nom)}${i.ref?`<div class="p-gm">Réf. ${esc(i.ref)}</div>`:''}</td><td class="r">${esc(String(q>0?String(q).replace('.',','):i.qty||''))}</td><td>${esc(mt)}</td><td class="r">${i.pu>0?fmt(i.pu):''}</td><td class="r">${t>0?fmt(t):''}</td></tr>`;});});
+  document.getElementById('print-devis').innerHTML=`
+  <div class="p-head"><div><div class="p-ent">${esc(e.nm||'Mon entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div></div>
+    <div class="p-box"><div class="p-ti">LISTE D'ACHAT</div><div>Date : ${new Date().toLocaleDateString('fr-FR')}</div></div></div>
+  <div class="p-cl"><strong>Chantier :</strong> ${esc(c.name||'')}<br><strong>Adresse :</strong> ${esc(c.addr||'—')}</div>
+  <table class="p-t"><thead><tr><th>Article</th><th class="r">Qté</th><th>Unité</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="p-sum"><tr class="b"><td>Total estimé HT</td><td class="r">${fmt(r2(tot))}</td></tr></table>
+  <p class="p-m">[ ] à acheter · [x] confirmé disponible / prêt. Prix indicatifs issus du devis et de mes produits.</p>`;
+  pdfShow('Liste d\'achat','Liste-achat-'+tod());}
 function cmItemDate(id,v){const c=getC();if(!c)return;const i=cmGet(c).items.find(x=>x.id===id);if(!i)return;i.date=v||'';sv();renderCmd();renderCal();renderDayT();notif(v?'📅 Ajouté au calendrier le '+D8(v):'Date retirée du calendrier');}
 function cmTick(id,on){cmSel=cmSel.filter(x=>x!==id);if(on)cmSel.push(id);}
 function cmAddItem(){const c=getC();if(!c)return;const nom=document.getElementById('cm-an').value.trim();if(!nom){notif('⚠️ Nom de l’article requis');return;}
