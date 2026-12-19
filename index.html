@@ -401,6 +401,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .reg-d>summary::after{content:'▾';margin-left:auto}.reg-d[open]>summary::after{content:'▴'}.reg-d[open]>summary{margin-bottom:12px}
 .faq-g{border-top:1px solid var(--bdr);padding:10px 0}.faq-g>summary{cursor:pointer;font-weight:700}
 .faq-q{margin:8px 0 0 14px}.faq-q>summary{cursor:pointer}.faq-q p{margin:6px 0 0;color:var(--mut);line-height:1.5}
+.ivk{display:inline-block;font-size:9px;font-weight:800;line-height:1;padding:2px 4px;margin-right:4px;border-radius:4px;background:var(--c,#555);color:#fff;vertical-align:1px}.ivrow .ivk{background:#444}
 </style>
 </head>
 <body>
@@ -3248,13 +3249,14 @@ function ivList(c){c.couleurs=c.couleurs||{};const L=[];
 function ivPres(g,ds){if(g.kind==='four')return g.livs.includes(ds);const a=g.debut||g.fin,b=g.fin||g.debut;return !!a&&ds>=a&&ds<=b;}
 let calOnly=null;
 function calPick(k){calOnly=calOnly===k?null:k;renderCal();}
+function ivK(g){const t=g.kind==='eq'?'MO':g.kind==='st'?'A':'F';return `<b class="ivk">${t}</b>`;}
 function ivLeg(c){const L=ivList(c).filter(g=>g.debut||g.fin||g.livs.length);const el=document.getElementById('cal-leg');if(!el)return;
-  el.innerHTML=L.length?L.map(g=>`<button type="button" class="ivchip ${calOnly===g.key?'on':''}" style="--c:${g.couleur}" data-k="${esc(g.key)}" onclick="calPick(this.dataset.k)"><i></i>${ivEmoji(g.metier,g.kind)} ${esc(g.nom)}</button>`).join(''):'<p class="dq-mut" style="margin:0">Indiquez les dates de début et de fin d\'un ouvrier ou d\'un sous-traitant (onglet Dépenses) : ses jours apparaîtront ici en couleur.</p>';}
+  el.innerHTML=L.length?L.map(g=>`<button type="button" class="ivchip ${calOnly===g.key?'on':''}" style="--c:${g.couleur}" data-k="${esc(g.key)}" onclick="calPick(this.dataset.k)"><i></i>${ivK(g)}${ivEmoji(g.metier,g.kind)} ${esc(g.nom)}</button>`).join(''):'<p class="dq-mut" style="margin:0">Indiquez les dates de début et de fin d\'un ouvrier ou d\'un sous-traitant (onglet Dépenses) : ses jours apparaîtront ici en couleur.</p>';}
 function ivBands(c,ds,L){const P=L.filter(g=>(!calOnly||g.key===calOnly)&&ivPres(g,ds));const B=P.filter(g=>g.kind!=='four'),F=P.some(g=>g.kind==='four');
   return (F?'<span class="cdl">🚚</span>':'')+(B.length?`<div class="cbands">${B.slice(0,4).map(g=>`<i style="background:${g.couleur}"></i>`).join('')}${B.length>4?'<em>+'+(B.length-4)+'</em>':''}</div>`:'');}
 function ivDay(c,ds){const L=ivList(c).filter(g=>(!calOnly||g.key===calOnly)&&ivPres(g,ds));
   return L.length?`<div class="ivday">${L.map(g=>{const j=g.oid?c.mano.find(l=>l.ouvrierId===g.oid&&l.date===ds&&l.arrivee):null;
-    return `<div class="ivrow"><i style="background:${g.couleur}"></i><div>${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b> <span>${[g.metier,g.kind==='four'?'livraison':'',j?j.arrivee+' → '+j.depart:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`;}).join('')}</div>`:'';}
+    return `<div class="ivrow"><i style="background:${g.couleur}"></i><div>${ivK(g)}${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b> <span>${[g.metier,g.kind==='four'?'livraison':'',j?j.arrivee+' → '+j.depart:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`;}).join('')}</div>`:'';}
 function ivSwatches(id,val){return `<div class="ivsw" id="${id}" data-v="${val}">${IV_PAL.map(x=>`<button type="button" data-c="${x}" class="${x===val?'on':''}" style="background:${x}" onclick="ivSw('${id}','${x}')"></button>`).join('')}</div>`;}
 function ivSwAuto(id,metier){const e=document.getElementById(id);if(!e||e.dataset.t==='1')return;const v=ivAuto(getC(),metier);e.dataset.v=v;e.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===v));}
 function ivSw(id,v){const e=document.getElementById(id);e.dataset.v=v;e.dataset.t='1';e.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===v));}
@@ -3262,7 +3264,7 @@ function ivPostesBox(id,sel,bid){const c=getC();if(!c.dvPostes.length)return '<p
   return `<div class="ivpo" id="${id}">${c.dvPostes.map(p=>`<label><input type="checkbox" value="${p.id}" ${(sel||[]).includes(p.id)?'checked':''} onchange="ivPoChg('${id}','${bid||''}')"> ${esc((p.emoji||'🔨')+' '+p.name)}</label>`).join('')}</div>`;}
 function ivPoGet(id){return [...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);}
 function ivPoChg(id,bid){const b=bid&&document.getElementById(bid);if(!b)return;if(b.value===''||b.dataset.auto==='1'){const c=getC(),sel=ivPoGet(id);const t=c.dvPostes.filter(p=>sel.includes(p.id)&&(p.type==='mano'||p.type==='mixed')).reduce((a,p)=>a+p.montant,0);b.value=t?Math.round(t*100)/100:'';b.dataset.auto='1';}}
-function ivChips(c,p){const L=ivList(c).filter(g=>g.postes.includes(p.id));return L.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;padding:0 0 6px 22px">${L.map(g=>`<span class="ivtag" style="--c:${g.couleur}">${ivEmoji(g.metier,g.kind)} ${esc(g.nom)}</span>`).join('')}</div>`:'';}
+function ivChips(c,p){const L=ivList(c).filter(g=>g.postes.includes(p.id));return L.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;padding:0 0 6px 22px">${L.map(g=>`<span class="ivtag" style="--c:${g.couleur}">${ivK(g)}${ivEmoji(g.metier,g.kind)} ${esc(g.nom)}</span>`).join('')}</div>`:'';}
 function ivPoNames(c,ids){return (ids||[]).map(i=>c.dvPostes.find(p=>p.id===i)).filter(Boolean).map(p=>(p.emoji||'🔨')+' '+p.name);}
 
 // ═══ ÉQUIPE : ouvriers, budget alloué, journées pointées ═══
@@ -3294,7 +3296,7 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList
           <div style="font-size:11px;color:var(--mut)">${o.debut||o.fin?`📅 ${o.debut?'Début '+fmtD(o.debut):''}${o.debut&&o.fin?' · ':''}${o.fin?'Fin '+fmtD(o.fin):''}<br>`:''}${o.taux?fmt(o.taux)+' / jour · ':''}${o.horaire?fmt(o.horaire)+' / h · ':''}${nj} journée${nj>1?'s':''} saisie${nj>1?'s':''} ${eqOpen===o.id?'▴':'▾'}</div></div>
         <div class="mono" style="text-align:right;font-size:12px">${fmt(d)}${o.budget?` / ${fmt(o.budget)}<div style="font-size:11px;color:${r<0?'var(--red)':'var(--grn)'}">${r<0?'Dépassé de '+fmt(-r):'Reste '+fmt(r)}</div>`:''}</div></div>
       ${o.budget?`<div class="pbar" style="margin:6px 0"><div class="pb ${d>o.budget?'over':''}" style="width:${pct}%"></div></div>`:''}
-      <div class="eq-j" style="background:var(--bg2,#f6f1e7);border-radius:8px;padding:6px"><label class="eq-l">📅 Début sur le chantier<input type="date" id="eqdb-${o.id}" value="${o.debut||''}" onchange="eqDates('${o.id}')"></label><label class="eq-l">📅 Fin sur le chantier<input type="date" id="eqdf-${o.id}" value="${o.fin||''}" onchange="eqDates('${o.id}')"></label></div>
+      <div class="eq-j" style="background:var(--bg2,#f6f1e7);border-radius:8px;padding:6px"><label class="eq-l">📅 Début des travaux<input type="date" id="eqdb-${o.id}" value="${o.debut||''}" onchange="eqDates('${o.id}')"></label><label class="eq-l">📅 Fin des travaux<input type="date" id="eqdf-${o.id}" value="${o.fin||''}" onchange="eqDates('${o.id}')"></label></div>
       <div class="eq-j"><label class="eq-l" style="flex-basis:100%">Date<input type="date" id="eqd-${o.id}" value="${today}"></label><label class="eq-l">Arrivée<input type="time" id="eqa-${o.id}"></label><label class="eq-l">Départ<input type="time" id="eqp-${o.id}"></label></div>
       <div class="eq-j"><label class="eq-l">${o.horaire?'Montant € (vide = heures × '+fmt(o.horaire)+')':'Montant €'}<input type="number" id="eqm-${o.id}" value="${o.horaire?'':(o.taux||'')}" placeholder="${o.horaire?'calculé':'Montant €'}" min="0" step="0.01" inputmode="decimal"></label><label class="eq-l">Note<input type="text" id="eqn-${o.id}" placeholder="Demi-journée…"></label><button class="btn btn-p btn-sm" style="align-self:flex-end" onclick="eqJour('${o.id}')">+ Journée</button></div>
       ${eqOpen===o.id?`<div style="margin-top:8px">${L.length?L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1;color:var(--mut)">${l.arrivee&&l.depart?esc(l.arrivee)+' → '+esc(l.depart)+' ('+fmtH(eqH(l.arrivee,l.depart))+')'+(l.note?' · ':''):''}${esc(l.note||'')}</span><span class="mono">${fmt(l.montant)}</span><button class="ib del" onclick="eqDelJ('${l.id}')">✕</button></div>`).join(''):'<p style="font-size:12px;color:var(--mut)">Aucune journée saisie.</p>'}
@@ -3310,8 +3312,8 @@ function eqForm(id,keep){const c=getC();const o=id?c.ouvriers.find(x=>x.id===id)
     <div class="ivlab">Postes du devis (plusieurs possibles)</div><div style="flex-basis:100%">${ivPostesBox('eqf-po',o.postes,'eqf-bud')}</div>
     <label class="eq-l">Coût par jour €<input type="number" id="eqf-taux" placeholder="ex. 220" value="${o.taux||''}" min="0" step="0.01" inputmode="decimal"></label>
     <label class="eq-l">Coût horaire €/h<input type="number" id="eqf-hor" placeholder="ex. 28" value="${o.horaire||''}" min="0" step="0.01" inputmode="decimal"></label>
-    <label class="eq-l">Date de démarrage<input type="date" id="eqf-deb" value="${o.debut||''}"></label>
-    <label class="eq-l">Date de fin<input type="date" id="eqf-fin" value="${o.fin||''}"></label>
+    <label class="eq-l">Début des travaux (pour le calendrier)<input type="date" id="eqf-deb" value="${o.debut||''}"></label>
+    <label class="eq-l">Fin des travaux<input type="date" id="eqf-fin" value="${o.fin||''}"></label>
     <label class="eq-l" style="flex-basis:100%">Budget alloué sur le devis € (proposé d'après les postes cochés, à ajuster)<input type="number" id="eqf-bud" placeholder="Budget alloué €" value="${o.budget||''}" min="0" step="0.01" inputmode="decimal" oninput="this.dataset.auto=''"></label>
     <div style="display:flex;gap:6px;width:100%"><button class="btn btn-s btn-sm" onclick="eqEdit=null;renderEq()">Annuler</button><button class="btn btn-p btn-sm" onclick="eqSave('${id||''}')">Enregistrer</button></div></div>`;
   document.getElementById('eqf-role').onchange=function(){if(!id)ivSwAuto('eqf-col',this.value);};
