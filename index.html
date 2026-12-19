@@ -1272,6 +1272,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 </div></div>
 
 <!-- EDIT TASK -->
+<div class="mbg" id="m-td"><div class="modal"><div class="modal-title" id="td-t"></div><div id="td-b"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-s" onclick="cM('m-td')">Fermer</button></div></div></div>
 <div class="mbg" id="m-et"><div class="modal">
   <div class="modal-title">Modifier la tâche</div>
   <div class="fr"><div class="fg"><label>Description</label><input type="text" id="et-desc"></div></div>
@@ -2083,7 +2084,7 @@ function renderCal(){
   for(let d=1;d<=dim;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds)||vdEvents(c).some(e=>e.date===ds);
-    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" data-ds="${ds}" onclick="selD('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}${vdMark(c,ds)}</div>`;
+    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" data-ds="${ds}" onclick="calClick('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}${vdMark(c,ds)}</div>`;
   }
   if(selDate)renderDayT();
 }
@@ -2098,7 +2099,7 @@ function renderDayT(){
   if(!tasks.length){el.innerHTML=ecH||`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche ce jour</p>`;return;}
   el.innerHTML=ecH+tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
     <input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')">
-    <div class="tsk-txt">${t.time?`<span style="font-size:11px;font-weight:600;color:var(--mut)">${t.time} </span>`:''}${t.desc}${t.note?`<br><span style="font-size:11px;color:var(--mut)">${t.note}</span>`:''}</div>
+    <div class="tsk-txt" onclick="openTD('${t.id}')" style="cursor:pointer">${t.time?`<span style="font-size:11px;font-weight:600;color:var(--mut)">${t.time} </span>`:''}${t.desc}${t.note?`<br><span style="font-size:11px;color:var(--mut)">${t.note}</span>`:''}</div>
     <span class="tsk-cat ${t.cat}">${CATS[t.cat]||t.cat}</span>
     <button class="ib" onclick="openET('${t.id}')">✏️</button>
     <button class="ib del" onclick="delT('${t.id}')">✕</button>
@@ -2147,17 +2148,38 @@ let cvView='cal',matCat='all';
 const QUADS=[['ui','🔥 Urgent & important','Faire maintenant'],['ip','🎯 Important, pas urgent','Planifier'],['up','⚡ Urgent, pas important','Déléguer'],['pn','🗑️ Ni urgent ni important','Éliminer']];
 function setCv(v){cvView=v;document.getElementById('tab-cal').style.display=v==='cal'?'':'none';document.getElementById('mq-wrap').style.display=v==='mat'?'':'none';document.getElementById('cv-b-cal').classList.toggle('on',v==='cal');document.getElementById('cv-b-mat').classList.toggle('on',v==='mat');tqChip();if(v==='mat')renderMat();else renderCal();}
 function mqCat(k){matCat=k;renderMat();}
-function mqTask(t){return `<div class="mq-t" onclick="openET('${t.id}')"><input type="checkbox" onclick="event.stopPropagation()" onchange="togT('${t.id}')"><span>${t.time?`<b>${esc(t.time)}</b> `:''}${esc(t.desc)}</span></div>`;}
+// ═══ DÉTAIL : jour, tâche, case de la matrice ═══
+let tdMode=null;
+const tdFmt=d=>{const x=new Date(d+'T12:00:00');return x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});};
+function tdRow(t){const Q=QUADS.find(z=>z[0]===t.q),late=!t.done&&t.date<tqIso(new Date());
+  return `<div class="tsk ${t.cat} ${t.done?'done':''}" style="display:block;margin-bottom:8px"><div style="font-weight:600;white-space:normal;word-break:break-word;${t.done?'text-decoration:line-through':''}">${esc(t.desc)}</div>
+  <div class="dq-mut" style="margin-top:4px">${late?'<b style="color:var(--red)">En retard</b> · ':''}${tdFmt(t.date)}${t.time?' · '+esc(t.time):''} · ${esc(CATS[t.cat]||t.cat)}${Q?' · '+Q[1]:' · Non classée'}</div>${t.note?`<div style="margin-top:4px;white-space:pre-wrap;font-size:13px">${esc(t.note)}</div>`:''}
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="tdTog('${t.id}')">${t.done?'↩ Rouvrir':'✅ Fait'}</button><button class="btn btn-s btn-sm" onclick="cM('m-td');openET('${t.id}')">✏️ Modifier</button><button class="btn btn-s btn-sm" onclick="tdDel('${t.id}')">🗑️ Supprimer</button></div></div>`;}
+function tdShow(title,html){document.getElementById('td-t').textContent=title;document.getElementById('td-b').innerHTML=html;oM('m-td');}
+function tdRefresh(){if(!tdMode)return;if(tdMode[0]==='t')openTD(tdMode[1]);else if(tdMode[0]==='d')openDay(tdMode[1]);else if(tdMode[0]==='q')mqOpenQ(tdMode[1]);}
+function tdTog(id){togT(id);tdRefresh();}
+async function tdDel(id){cM('m-td');await delT(id);}
+function openTD(id){const c=getC();const t=c&&c.tasks.find(x=>x.id===id);if(!t)return;tdMode=['t',id];tdShow('Tâche',tdRow(t));}
+function openDay(ds){const c=getC();if(!c)return;tdMode=['d',ds];const T=(c.tasks||[]).filter(t=>t.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const ec=(c.echeances||[]).filter(e=>e.date===ds).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
+  const ev=vdDay(c,ds)+ivDay(c,ds)+ec;
+  tdShow(tdFmt(ds).replace(/^./,x=>x.toUpperCase()),(ev?`<div class="dq-mut" style="margin-bottom:4px"><b>Équipe, livraisons, paiements</b></div>${ev}`:'')+(T.length?`<div class="dq-mut" style="margin:8px 0 4px"><b>Tâches (${T.length})</b></div>${T.map(tdRow).join('')}`:'')+((ev||T.length)?'':'<p class="dq-mut" style="text-align:center;padding:14px">Rien de prévu ce jour.</p>')+`<button class="btn btn-p btn-sm" style="margin-top:8px" onclick="cM('m-td');selD('${ds}');openAT()">+ Ajouter une tâche ce jour</button>`);}
+function mqOpenQ(k){const c=getC();if(!c)return;tdMode=['q',k];const Q=QUADS.find(z=>z[0]===k);const L=(c.tasks||[]).filter(t=>t.q===k&&(matCat==='all'||t.cat===matCat)).sort((a,b)=>(a.done-b.done)||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  tdShow(Q[1]+' · '+Q[2],L.length?L.map(tdRow).join(''):'<p class="dq-mut" style="text-align:center;padding:14px">Aucune tâche dans cette case.</p>');}
+function mqSetQ(id,q){const c=getC();const t=c&&c.tasks.find(x=>x.id===id);if(!t)return;t.q=q;sv();renderMat();notif('Placée dans « '+QUADS.find(z=>z[0]===q)[1].replace(/^\S+\s/,'')+' »');}
+function mqTaskNc(t){return `<div class="mq-t" style="display:block"><div onclick="openTD('${t.id}')" style="white-space:normal;word-break:break-word">${t.time?`<b>${esc(t.time)}</b> `:''}${esc(t.desc)}<div class="dq-mut">${t.date.split('-').reverse().join('/')} · ${esc(CATS[t.cat]||t.cat)}</div></div><div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap">${QUADS.map(z=>`<button type="button" class="btn btn-s btn-sm" onclick="mqSetQ('${t.id}','${z[0]}')">${z[1].split(' ')[0]} ${z[1].replace(/^\S+\s/,'').replace('Urgent & important','Urgent + important').replace('Important, pas urgent','Important').replace('Urgent, pas important','Urgent').replace('Ni urgent ni important','Ni l’un ni l’autre')}</button>`).join('')}</div></div>`;}
+function calClick(ds){selD(ds);openDay(ds);}
+function mqTask(t){return `<div class="mq-t" onclick="openTD('${t.id}')"><input type="checkbox" onclick="event.stopPropagation()" onchange="togT('${t.id}')"><span>${t.time?`<b>${esc(t.time)}</b> `:''}${esc(t.desc)}</span></div>`;}
 function renderMat(){
   const g=document.getElementById('mq-g');if(!g)return;
   const c=getC();if(!c)return;if(!c.tasks)c.tasks=[];
   const f=document.getElementById('mq-f');
   f.innerHTML=[['all','Toutes'],...Object.entries(CATS)].map(([k,l])=>`<button type="button" class="${matCat===k?'on':''}" onclick="mqCat('${k}')">${esc(l)}</button>`).join('');
   const open=c.tasks.filter(t=>!t.done&&(matCat==='all'||t.cat===matCat)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  g.innerHTML=QUADS.map(([k,l,s])=>{const L=open.filter(t=>t.q===k);return `<div class="mq-q ${k}" data-q="${k}"><h4>${l}<small>${s} · ${L.length}</small></h4>${L.length?L.map(mqTask).join(''):'<div class="mq-e">—</div>'}</div>`;}).join('');
+  g.innerHTML=QUADS.map(([k,l,s])=>{const L=open.filter(t=>t.q===k);return `<div class="mq-q ${k}" data-q="${k}"><h4 onclick="mqOpenQ('${k}')" style="cursor:pointer">${l}<small>${s} · ${L.length} · voir le détail ›</small></h4>${L.length?L.map(mqTask).join(''):'<div class="mq-e">—</div>'}</div>`;}).join('');
   const nc=open.filter(t=>!['ui','ip','up','pn'].includes(t.q));
   mqList(c);
-  document.getElementById('mq-nc').innerHTML=nc.length?`<div class="mq-q nc"><h4>📥 À classer · ${nc.length}<small>Touchez une tâche pour choisir sa priorité</small></h4>${nc.map(mqTask).join('')}</div>`:'';
+  document.getElementById('mq-nc').innerHTML=nc.length?`<div class="mq-q nc"><h4>📥 À classer · ${nc.length}<small>Choisissez la case de chaque tâche</small></h4>${nc.map(mqTaskNc).join('')}</div>`:'';
 }
 
 
@@ -2273,7 +2295,7 @@ function mqList(c){const f=document.getElementById('mq-lf'),el=document.getEleme
   let L=(c.tasks||[]).filter(t=>matCat==='all'||t.cat===matCat);
   if(mqSc==='today')L=L.filter(t=>t.date===ts||(t.date<ts&&!t.done));
   L.sort((a,b)=>(a.done-b.done)||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  el.innerHTML=L.length?L.map(t=>{const late=!t.done&&t.date<ts;const Q=QUADS.find(z=>z[0]===t.q);return `<div class="mq-lr ${t.done?'done':''}"><input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')"><div style="flex:1;min-width:0"><span class="tx">${esc(t.desc)}</span><div class="d"><span class="${late?'late':''}">${late?'En retard · ':''}${t.date.split('-').reverse().join('/')}${t.time?' '+esc(t.time):''}</span> · ${esc(CATS[t.cat]||t.cat)}${Q?' · '+Q[1]:''}</div></div><button class="ib" onclick="openET('${t.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delT('${t.id}')">✕</button></div>`;}).join('')+((c.tasks||[]).some(t=>t.done)?`<button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="delDone()">🧹 Supprimer les tâches terminées (${(c.tasks||[]).filter(t=>t.done).length})</button>`:''):`<p style="color:var(--mut);font-size:13px;text-align:center;padding:10px">${mqSc==='today'?"Rien de prévu aujourd'hui":'Aucune tâche prévue'}</p>`;}
+  el.innerHTML=L.length?L.map(t=>{const late=!t.done&&t.date<ts;const Q=QUADS.find(z=>z[0]===t.q);return `<div class="mq-lr ${t.done?'done':''}"><input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')"><div style="flex:1;min-width:0"><span class="tx" onclick="openTD('${t.id}')" style="cursor:pointer">${esc(t.desc)}</span><div class="d"><span class="${late?'late':''}">${late?'En retard · ':''}${t.date.split('-').reverse().join('/')}${t.time?' '+esc(t.time):''}</span> · ${esc(CATS[t.cat]||t.cat)}${Q?' · '+Q[1]:''}</div></div><button class="ib" onclick="openET('${t.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delT('${t.id}')">✕</button></div>`;}).join('')+((c.tasks||[]).some(t=>t.done)?`<button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="delDone()">🧹 Supprimer les tâches terminées (${(c.tasks||[]).filter(t=>t.done).length})</button>`:''):`<p style="color:var(--mut);font-size:13px;text-align:center;padding:10px">${mqSc==='today'?"Rien de prévu aujourd'hui":'Aucune tâche prévue'}</p>`;}
 function mqAdd(){
   const inp=document.getElementById('mq-in');const desc=inp.value.trim();if(!desc){notif('⚠️ Écrivez la tâche');return;}
   const c=getC();if(!c)return;if(!c.tasks)c.tasks=[];
@@ -2857,7 +2879,7 @@ function vdRappelsHtml(){const out=[];db.chantiers.forEach(c=>{const i=vdInfo(c)
 let cmSel=[],cmEditId=null;
 function cmGet(c){const m=c.cmd=c.cmd||{};m.items=m.items||[];m.orders=m.orders||[];return m;}
 const cmNomKey=n=>shKey(String(n||'').replace(/\s×\s[\d.,]+$/,''));
-function cmSync(c){const m=cmGet(c),src=[];
+function cmSync(c){const m=cmGet(c),src=[];m.items.forEach(i=>{if(/\[object Object\]/.test(i.nom||''))i.nom='Article (nom à corriger)';});
   const d=dvOfC(c);
   if(d){const g=d.gammeChoisie||'std';(d.lignes||[]).map(normL).forEach(l=>{if(l.on&&l.fourni&&l.fo&&toNum(l.fo[g])>0&&!l.hon)src.push({key:'dv:'+l.id,nom:(l.produit&&l.produit.nom)||l.designation,qty:String(foQ(l)||'')+(foU(l)&&foU(l)!=='u'?' '+foU(l):''),mag:(l.produit&&l.produit.fournisseur)||'',ref:(l.produit&&l.produit.ref)||'',pu:toNum(l.fo[g]),n:toNum(foQ(l)),src:'dv',lot:l.lot||'',choisir:!l.produit});});}
   (c.postes||[]).forEach(po=>(po.lignes||[]).forEach(l=>{if(l.prodId)src.push({key:'sh:'+l.id,nom:String(l.desc||'').replace(/\s×\s[\d.,]+$/,''),qty:((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||'',mag:l.source||'',ref:((String(l.note||'').match(/r[ée]f\.?\s*(.+)$/i)||[])[1]||'').trim(),pu:(()=>{const q=toNum(((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||0);return q>0?r2(toNum(l.montant)/q):toNum(l.montant);})(),n:toNum(((String(l.desc||'').match(/×\s([\d.,]+)$/)||[])[1])||1)||1,lot:po.name||'',src:'sh'});}));
@@ -2869,7 +2891,6 @@ function cmSync(c){const m=cmGet(c),src=[];
   return m;}
 function cmTaskSync(c){const m=cmGet(c);c.tasks=c.tasks||[];c.cmSkip=c.cmSkip||{};const W={};
   m.orders.forEach(o=>{const its=m.items.filter(i=>i.orderId===o.id).map(i=>i.nom).join(', ');
-    if(o.dc)W['cm:'+o.id+':dc']={date:o.dc,desc:'Commande '+(o.mag||'')+(its?' : '+its:''),cat:'mat',time:'',done:true};
     if(o.dl)W['cm:'+o.id+':dl']={date:o.dl,desc:'Livraison '+(o.mag||'')+(o.tr?' · '+o.tr:''),cat:'livraison',time:o.h1||'',note:its,done:o.statut==='livree'};});
   m.items.forEach(i=>{if(!i.orderId&&i.date)W['cm:'+i.id+':it']={date:i.date,desc:(i.liv?'Livraison : ':i.rec?'Récupérer : ':'À commander : ')+(i.choisir?(i.pour||i.nom):i.nom)+(i.mag?' ('+i.mag+')':''),cat:i.liv?'livraison':'mat',time:'',done:false};});
   let ch=false;
@@ -2879,6 +2900,7 @@ function cmTaskSync(c){const m=cmGet(c);c.tasks=c.tasks||[];c.cmSkip=c.cmSkip||{
     if(t.date!==w.date||t.desc!==w.desc||(t.time||'')!==(w.time||'')||t.cat!==w.cat){t.date=w.date;t.desc=w.desc;t.cat=w.cat;t.time=w.time||'';ch=true;}
     if(k.slice(-3)!=='dc'&&k.slice(-3)!=='it'&&t.done!==w.done){t.done=w.done;ch=true;}});
   if(ch)sv();}
+function cmNomAI(a){if(a&&typeof a==='object'){const v=a.nom||a.name||a.article||a.designation||a.produit||Object.values(a).find(x=>typeof x==='string')||'';const q=a.quantite||a.qte||a.quantity||'';return String(v).trim()+(q?' ('+q+')':'');}return String(a==null?'':a).trim();}
 function cmHr(t){return t?t.replace(':','h'):'';}
 function cmSlotTxt(o){return o.h1&&o.h2?cmHr(o.h1)+'–'+cmHr(o.h2):o.h1?'vers '+cmHr(o.h1):'';}
 function cmEvents(c){const m=c.cmd;if(!m)return[];const E=[];
@@ -3023,14 +3045,14 @@ async function cmDicGo(){const c=getC();if(!c)return;dictStop();const txt=docume
     const nm=id=>{const i=m.items.find(x=>x.id===id);return i?i.nom:null;};
     if(!cmProp.length){st.textContent='Je n’ai rien compris à appliquer.'+((r.questions||[]).length?' '+r.questions.join(' '):'');document.getElementById('cm-dres').innerHTML='';return;}
     st.textContent='Vérifiez, puis appliquez.';
-    document.getElementById('cm-dres').innerHTML=cmProp.map((x,k)=>{const names=(x.articles_ids||[]).map(nm).filter(Boolean).concat(x.nouveaux_articles||[]);const o=x.commande_id&&m.orders.find(y=>y.id===x.commande_id);
+    document.getElementById('cm-dres').innerHTML=cmProp.map((x,k)=>{x.nouveaux_articles=(x.nouveaux_articles||[]).map(cmNomAI).filter(Boolean);const names=(x.articles_ids||[]).map(nm).filter(Boolean).concat(x.nouveaux_articles);const o=x.commande_id&&m.orders.find(y=>y.id===x.commande_id);
       const L=[names.length&&'📦 '+names.map(esc).join(', '),x.magasin&&'🏬 '+esc(x.magasin),x.date_commande&&'🛒 commandé le '+D8(x.date_commande),x.date_livraison&&'🚚 livraison le '+D8(x.date_livraison)+(x.heure_debut?' '+cmHr(x.heure_debut)+(x.heure_fin?'–'+cmHr(x.heure_fin):''):''),x.transporteur&&'🚛 '+esc(x.transporteur),x.frais_livraison>0&&'frais '+fmt(x.frais_livraison),x.montant_total>0&&'total '+fmt(x.montant_total),...(x.paiements||[]).filter(p=>toNum(p.montant)>0).map(p=>'💶 payé '+fmt(p.montant)+(p.date?' le '+D8(p.date):'')),x.date_solde&&'💶 solde le '+D8(x.date_solde),x.note&&'📝 '+esc(x.note)].filter(Boolean);
       return`<div class="dq-warn" style="margin-top:8px"><b>${o?'Mise à jour de la commande '+esc(o.mag||''):'Nouvelle commande'}</b><br>${L.join('<br>')}</div>`;}).join('')+((r.questions||[]).length?`<div class="dq-mut" style="margin-top:6px">❓ ${r.questions.map(esc).join('<br>❓ ')}</div>`:'')+`<div style="display:flex;gap:7px;margin-top:8px"><button class="btn btn-p btn-sm" onclick="cmDicApply()">✅ Appliquer et mettre à jour le calendrier</button><button class="btn btn-s btn-sm" onclick="cmProp=null;document.getElementById('cm-dres').innerHTML='';document.getElementById('cm-dst').textContent=''">Annuler</button></div>`;
   }catch(e){st.textContent='❌ '+e.message;}}
 function cmDicApply(){const c=getC();if(!c||!cmProp)return;const m=cmGet(c),dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'',hr=x=>/^\d\d:\d\d$/.test(x||'')?x:'';let n=0;
   cmProp.forEach(x=>{let o=x.commande_id&&m.orders.find(y=>y.id===x.commande_id),nw=false;
     const ids=(x.articles_ids||[]).filter(id=>m.items.some(i=>i.id===id&&(!i.orderId||(o&&i.orderId===o.id))));
-    (x.nouveaux_articles||[]).forEach(nom=>{if(String(nom).trim()){const it={id:uid(),key:'man:'+uid(),nom:String(nom).trim(),qty:'',mag:x.magasin||'',src:'man',date:'',orderId:''};m.items.push(it);ids.push(it.id);}});
+    (x.nouveaux_articles||[]).forEach(nom=>{nom=cmNomAI(nom);if(String(nom).trim()){const it={id:uid(),key:'man:'+uid(),nom:String(nom).trim(),qty:'',mag:x.magasin||'',src:'man',date:'',orderId:''};m.items.push(it);ids.push(it.id);}});
     if(!o){nw=true;const mg=x.magasin||(ids.map(id=>m.items.find(i=>i.id===id).mag).find(Boolean))||'Commande';o={id:uid(),statut:'commandee',expId:'',pays:[],mag:mg,dc:dt(x.date_commande)||tod(),dl:'',h1:'',h2:'',tr:'',fr:0,lieu:c.addr||'',nt:'',offres:[]};m.orders.push(o);}
     if(!nw){if(x.magasin)o.mag=x.magasin;if(dt(x.date_commande))o.dc=dt(x.date_commande);}
     if(dt(x.date_livraison))o.dl=dt(x.date_livraison);if(hr(x.heure_debut))o.h1=hr(x.heure_debut);if(hr(x.heure_fin))o.h2=hr(x.heure_fin);
