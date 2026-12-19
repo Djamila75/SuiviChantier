@@ -896,7 +896,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 
     <!-- AVANCEMENT ACCORDION -->
     <div class="acc">
-      <div class="acc-hdr" onclick="toggleAcc('acc-av')">
+      <div class="acc-hdr" onclick="toggleAcc('acc-av');crFetch()">
         <div class="acc-hdr-l">📈 Avancement <span id="av-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
         <div style="display:flex;align-items:center;gap:8px"><span id="acc-av-chev">▾</span></div>
       </div>
@@ -919,6 +919,12 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
           <div><button class="btn btn-p btn-sm" onclick="avAdd()">+ Ajouter cette mise à jour</button></div>
         </div>
         <div id="av-list"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:18px 0 4px">👷 COMPTES RENDUS DES INTERVENANTS</div>
+        <p class="dq-mut" style="margin-bottom:6px">Envoyez à chaque artisan, ouvrier ou fournisseur un lien personnel : il écrit ou dicte où il en est, sans compte. Vous recevez son message ici.</p>
+        <div id="cr-iv"></div>
+        <button class="btn btn-s btn-sm" style="margin-top:8px" onclick="crRpOpen()">📣 Planifier des rappels</button>
+        <div id="cr-rp"></div>
+        <div id="cr-msgs"></div>
       </div>
     </div>
 
@@ -1219,6 +1225,23 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="fr"><div class="fg"><label>Date d’achat</label><input type="date" id="inv-d"></div><div class="fg"><label>Prix unitaire TTC € (facultatif)</label><input type="text" id="inv-p" inputmode="decimal"></div></div>
   <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-inv')">Annuler</button><button class="btn btn-p" onclick="invSave()">✅ Ajouter</button></div>
 </div></div>
+<div class="mbg" id="m-crl"><div class="modal">
+  <div class="modal-title" id="cr-t">Compte rendu</div>
+  <p class="dq-mut" style="margin-bottom:6px">Ce lien ouvre une seule page où l’intervenant écrit ou dicte son compte rendu. Il ne voit rien d’autre de votre application.</p>
+  <div class="fg"><label>Lien personnel</label><input type="text" id="cr-url" readonly onclick="this.select()"></div>
+  <div class="fg"><label>Message à envoyer (modifiable)</label><textarea id="cr-msg" rows="8"></textarea></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn btn-p btn-sm" onclick="crSms()">💬 SMS</button><button class="btn btn-p btn-sm" onclick="crMail()">✉️ E-mail</button><button class="btn btn-s btn-sm" onclick="crCopy()">📋 Copier</button></div>
+  <button class="btn btn-s btn-sm" onclick="crOff()">🔒 Désactiver ce lien</button>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-crl')">Fermer</button></div>
+</div></div>
+<div class="mbg" id="m-crp"><div class="modal">
+  <div class="modal-title">Planifier des rappels</div>
+  <p class="dq-mut" style="margin-bottom:8px">À chaque date, l’application vous prévient et prépare le message avec le lien. Vous l’envoyez vous-même.</p>
+  <div class="fg"><label>Pour</label><select id="cp-iv"></select></div>
+  <div class="fr"><div class="fg"><label>Du</label><input type="date" id="cp-d1"></div><div class="fg"><label>Au</label><input type="date" id="cp-d2"></div></div>
+  <div class="fg"><label>Rythme</label><select id="cp-fr"><option value="ouvres">Chaque jour travaillé (lundi au vendredi)</option><option value="hebdo">Chaque semaine</option><option value="quinz">Toutes les 2 semaines</option></select></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-crp')">Annuler</button><button class="btn btn-p" onclick="crRpGo()">✅ Planifier</button></div>
+</div></div>
 <div class="mbg" id="m-rc"><div class="modal">
   <div class="modal-title" id="rc-t">Acompte reçu</div>
   <p class="dq-mut" id="rc-i" style="margin-bottom:8px"></p>
@@ -1388,7 +1411,7 @@ function openC(id){dictStop();document.getElementById('nt-tx').value='';cId=id;d
 // ═══ LIST ═══
 function renderList(){
   trashSync();
-  const el=document.getElementById('listEl');const rb=document.getElementById('rappels');if(rb)rb.innerHTML=rappelsHtml();
+  const el=document.getElementById('listEl');const rb=document.getElementById('rappels');if(rb)rb.innerHTML=rappelsHtml();crPoll();
   if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`;return;}
   el.innerHTML=db.chantiers.map(c=>{
     const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
@@ -2638,7 +2661,7 @@ function vdEvents(c){const i=vdInfo(c),v=i.v,E=[];
   if(i.nextRel)E.push({date:i.nextRel,ico:'📞',txt:'Relancer le devis (non validé)'});
   if(v.signe)E.push({date:v.signe,ico:'✍️',txt:'Devis validé par le client'});
   if(i.fin){E.push({date:i.fin,ico:'🔒',txt:'Dernier jour du délai de réflexion (14 jours)'});E.push({date:i.start,ico:'🟢',txt:'Démarrage des travaux possible'});}
-  return E.concat(cmEvents(c));}
+  return E.concat(cmEvents(c),crEvents(c));}
 function vdMark(c,ds){const E=vdEvents(c).filter(e=>e.date===ds);return E.length?`<span class="vd-mk">${E.map(e=>e.ico).join('')}</span>`:'';}
 function vdDay(c,ds){return vdEvents(c).filter(e=>e.date===ds).map(e=>`<div class="tsk"><div class="tsk-txt">${e.ico} ${e.txt}</div></div>`).join('');}
 function renderVd(){const c=getC();if(!c)return;const i=vdInfo(c),v=i.v;
@@ -2828,7 +2851,7 @@ function cmDicApply(){const c=getC();if(!c||!cmProp)return;const m=cmGet(c),dt=x
   cmProp=null;document.getElementById('cm-dres').innerHTML='';document.getElementById('cm-dst').textContent='';document.getElementById('cm-dic').value='';
   sv();renderCmd();renderCal();renderDayT();renderDetail();notif('✅ '+n+' commande(s) mise(s) à jour, calendrier à jour');}
 function rappelsDus(){const R=[];db.chantiers.forEach(c=>(c.echeances||[]).forEach(e=>{if(!e.recu&&dJ(e.date)<=2)R.push({c,e});}));return R.sort((a,b)=>a.e.date.localeCompare(b.e.date));}
-function rappelsHtml(){const R=rappelsDus();const vdh=vdRappelsHtml()+cmRappelsHtml();if(!R.length)return vdh;return vdh+`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
+function rappelsHtml(){const R=rappelsDus();const vdh=crRappelsHtml()+vdRappelsHtml()+cmRappelsHtml();if(!R.length)return vdh;return vdh+`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
 // ═══ MESSAGE PRÉPARÉ (aucun envoi automatique : l'artisan l'envoie depuis sa messagerie) ═══
 function msgShow(title,to,sj,bd,extraHtml){document.getElementById('msg-t').textContent=title;document.getElementById('msg-to').value=to||'';document.getElementById('msg-sj').value=sj;document.getElementById('msg-bd').value=bd;document.getElementById('msg-ex').innerHTML=extraHtml||'';document.getElementById('msg-st').textContent='';oM('m-msg');}
 function msgOpen(){const to=document.getElementById('msg-to').value.trim(),sj=document.getElementById('msg-sj').value,bd=document.getElementById('msg-bd').value;
@@ -2871,6 +2894,94 @@ async function avEstimate(){const c=getC();if(!c)return;dictStop();const st=docu
     st.textContent='❌ '+e.message+(parts.length?' · Estimation simple sans IA : '+Math.round(parts.reduce((a,b)=>a+b,0)/parts.length)+' % (moyenne des tâches faites et du temps écoulé).':'');}}
 function avUse(){if(!avEst)return;document.getElementById('av-pct').value=avEst.pct;document.getElementById('av-tx').value=avEst.txt;document.getElementById('av-dt').value=tod();
   document.getElementById('av-pct').scrollIntoView({block:'center'});notif('✅ Estimation reprise : vérifiez puis « Ajouter cette mise à jour »');}
+// ═══ COMPTES RENDUS DES INTERVENANTS ═══
+const CR_TOKEN=new URLSearchParams(location.search).get('cr');
+const crUrl=t=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?cr='+t;
+let crCur=null,crMsgs=[],crLiens=[],crUnread={},crPollT=0;
+async function crRest(method,path,body){const t=await token();if(!t)throw new Error('Connectez-vous');
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(((await r.text())||r.status).toString().slice(0,160));return r.status===204?null:r.json();}
+function crOk(){if(DEMO||!SESS){notif('Disponible avec un compte connecté (pas en démonstration)');return false;}return true;}
+// Page publique ouverte par l'intervenant (aucune donnée du professionnel n'y figure)
+async function crPublic(){document.querySelectorAll('body > *').forEach(e=>{if(e.id!=='notif'&&e.tagName!=='SCRIPT')e.style.display='none';});
+  const w=document.createElement('div');w.id='cr-pub';w.style.cssText='max-width:520px;margin:0 auto;padding:22px 16px';document.body.appendChild(w);
+  w.innerHTML='<div class="logo" style="font-family:\'DM Serif Display\',serif;font-size:24px;margin-bottom:14px">Chantier<i style="color:#b8860b">Track</i></div><div id="cr-pb">Chargement…</div>';
+  const pb=document.getElementById('cr-pb');let info=null;
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/cr_info',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:CR_TOKEN})});const j=await r.json();info=Array.isArray(j)?j[0]:null;}catch(e){}
+  if(!info){pb.innerHTML='<p>Ce lien n’est plus valide. Demandez-en un nouveau à l’entreprise.</p>';return;}
+  const prenom=String(info.nom).split(' ')[0];
+  pb.innerHTML=`<h2 style="margin:0 0 4px;font-size:20px">Bonjour ${esc(prenom)}</h2><p class="dq-mut" style="font-size:14px;margin-bottom:12px">Chantier : <b>${esc(info.chantier_nom)}</b></p>
+    <p style="font-size:15px;margin-bottom:8px">Où en sont les travaux ? Deux lignes suffisent. Exemple : « Aujourd’hui j’ai posé la cabine de douche. Demain je fais les joints. »</p>
+    <textarea id="cr-tx" rows="5" maxlength="3000" style="width:100%;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;font-family:inherit" placeholder="Votre compte rendu"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="btn btn-s mic" onclick="dictate('cr-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-s" onclick="document.getElementById('cr-ph').click()">📷 Joindre une photo</button><input type="file" id="cr-ph" accept="image/*" style="display:none"></div>
+    <div id="cr-pv" class="dq-mut"></div>
+    <button class="btn btn-p" style="width:100%;margin-top:8px;padding:12px;font-size:16px" onclick="crSendPub()">Envoyer</button>
+    <p class="dq-mut" style="margin-top:14px;font-size:12px">Votre message est transmis uniquement à l’entreprise qui vous a envoyé ce lien. Il ne contient que votre nom, le texte et la photo que vous envoyez.</p>`;
+  window.crPhoto=null;
+  document.getElementById('cr-ph').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{window.crPhoto=(await shrinkP(f,1000,0.6)).d;document.getElementById('cr-pv').textContent='📷 Photo jointe';}catch(err){notif('Photo illisible');}});}
+async function crSendPub(){dictStop();const tx=document.getElementById('cr-tx').value.trim();if(!tx){notif('Écrivez ou dictez un message');return;}
+  const pb=document.getElementById('cr-pb');try{const r=await fetch(SB_URL+'/rest/v1/rpc/cr_envoyer',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:CR_TOKEN,p_texte:tx,p_photo:window.crPhoto||null})});
+    if(!r.ok){const e=await r.text();throw new Error(/trop de messages/.test(e)?'Vous avez déjà envoyé beaucoup de messages aujourd’hui.':/invalide/.test(e)?'Ce lien n’est plus valide.':'Envoi impossible, réessayez.');}
+    pb.innerHTML='<h2 style="margin:0 0 8px">✅ Merci, c’est envoyé</h2><p>Votre compte rendu a bien été transmis.</p><button class="btn btn-s" onclick="crPublic()">Envoyer un autre message</button>';}
+  catch(e){notif('❌ '+e.message);}}
+// Côté professionnel
+function crRender(){const c=getC();if(!c)return;const el=document.getElementById('cr-iv');if(!el)return;const L=ivList(c);
+  el.innerHTML=L.length?L.map(g=>`<div class="pay-row"><span style="flex:1">${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b><div class="dq-mut">${esc([g.metier,g.kind==='four'?'fournisseur':g.kind==='st'?'sous-traitant':'équipe'].filter(Boolean).join(' · '))}${c.crLiens&&c.crLiens[g.key]?' · 🔗 lien créé':''}</div></span><button class="btn btn-s btn-sm" data-k="${esc(g.key)}" onclick="crOpenLink(this.dataset.k)">🔗 Lien et message</button></div>`).join(''):'<div class="dq-mut">Ajoutez d’abord vos intervenants dans « Équipe », « Sous-traitants » ou « Fournisseurs » (rubrique Dépenses).</div>';
+  const R=(c.crRappels||[]).filter(r=>!r.fait).sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('cr-rp').innerHTML=R.length?`<div class="dq-mut" style="margin:6px 0">📣 ${R.length} rappel(s) prévu(s) : ${R.slice(0,4).map(r=>D8(r.date)+' '+esc(r.nom)).join(', ')}${R.length>4?'…':''} <button class="ib del" title="Tout effacer" onclick="crRpClear()">✕</button></div>`:'<div class="dq-mut" style="margin:6px 0">Aucun rappel prévu.</div>';
+  crMsgRender();}
+async function crOpenLink(key){if(!crOk())return;const c=getC();if(!c)return;const g=ivList(c).find(x=>x.key===key);if(!g)return;c.crLiens=c.crLiens||{};let l=c.crLiens[key];
+  if(!l){const lab=await uiPrompt('Nom du chantier montré à '+g.nom+' (évitez le nom du client) :',c.name);if(!lab||!String(lab).trim())return;
+    try{const r=await crRest('POST','cr_liens',{chantier_id:c.id,chantier_nom:String(lab).trim(),nom:g.nom,role:g.metier||''});l=c.crLiens[key]={token:r[0].token,lab:String(lab).trim()};sv();crRender();}catch(e){notif('❌ '+e.message);return;}}
+  const ct=ctList().find(x=>shKey(x.nom)===shKey(g.nom))||{},en=entGet(),pr=String(g.nom).split(' ')[0];
+  crCur={key,token:l.token,nom:g.nom,lab:l.lab||c.name,tel:ct.tel||'',mail:ct.mail||''};
+  document.getElementById('cr-t').textContent='Compte rendu · '+g.nom;document.getElementById('cr-url').value=crUrl(l.token);
+  document.getElementById('cr-msg').value=`Bonjour ${pr},\n\nPourriez-vous m'indiquer où en sont les travaux sur le chantier « ${crCur.lab} » ? Deux lignes suffisent. Vous pouvez dicter votre message et joindre une photo ici :\n${crUrl(l.token)}\n\nMerci,\n${en.nm||''}${en.tel?'\n'+en.tel:''}`;
+  oM('m-crl');}
+function crDone(){const c=getC();if(!c||!crCur)return;(c.crRappels||[]).forEach(r=>{if(r.key===crCur.key&&r.date<=tod())r.fait=true;});sv();crRender();}
+async function crCopy(){const t=document.getElementById('cr-msg').value;try{await navigator.clipboard.writeText(t);notif('✅ Message copié');}catch(e){const b=document.getElementById('cr-msg');b.focus();b.select();notif('Sélectionnez puis copiez');}crDone();}
+function crMail(){const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(crCur.mail||'')+'?subject='+encodeURIComponent('Compte rendu chantier '+crCur.lab)+'&body='+encodeURIComponent(document.getElementById('cr-msg').value);a.click();crDone();}
+function crSms(){const a=document.createElement('a');a.href='sms:'+(crCur.tel||'').replace(/[^+\d]/g,'')+'?&body='+encodeURIComponent(document.getElementById('cr-msg').value);a.click();crDone();}
+async function crOff(){const c=getC();if(!c||!crCur||!await uiConfirm('Désactiver ce lien ? '+crCur.nom+' ne pourra plus envoyer de message avec.',{ok:'Désactiver'}))return;
+  try{await crRest('PATCH','cr_liens?token=eq.'+encodeURIComponent(crCur.token),{actif:false});delete c.crLiens[crCur.key];sv();cM('m-crl');crRender();notif('🔒 Lien désactivé');}catch(e){notif('❌ '+e.message);}}
+// Rappels programmés
+function crRpOpen(){const c=getC();if(!c)return;const L=ivList(c);if(!L.length){notif('⚠️ Ajoutez d’abord des intervenants');return;}
+  document.getElementById('cp-iv').innerHTML='<option value="">Tous les intervenants</option>'+L.map(g=>`<option value="${esc(g.key)}">${esc(g.nom)}</option>`).join('');
+  document.getElementById('cp-d1').value=(c.startDate&&c.startDate>tod()?c.startDate:tod());document.getElementById('cp-d2').value=c.endDate||vdAdd(tod(),28);oM('m-crp');}
+function crRpGo(){const c=getC();if(!c)return;const k=document.getElementById('cp-iv').value,d1=document.getElementById('cp-d1').value,d2=document.getElementById('cp-d2').value,fr=document.getElementById('cp-fr').value;
+  if(!d1||!d2||d2<d1){notif('⚠️ Vérifiez les dates');return;}
+  const dates=[];for(let d=d1,n=0;d<=d2&&n<400;d=vdAdd(d,1),n++){const w=new Date(d+'T12:00:00').getDay();
+    if(fr==='ouvres'&&w>=1&&w<=5)dates.push(d);else if(fr==='hebdo'&&dates.length===0&&(w>=1&&w<=5))dates.push(d);else if(fr==='hebdo'&&Math.round((new Date(d+'T12:00:00')-new Date(dates[0]+'T12:00:00'))/864e5)%7===0)dates.push(d);
+    else if(fr==='quinz'&&dates.length===0&&(w>=1&&w<=5))dates.push(d);else if(fr==='quinz'&&Math.round((new Date(d+'T12:00:00')-new Date(dates[0]+'T12:00:00'))/864e5)%14===0)dates.push(d);}
+  const who=ivList(c).filter(g=>!k||g.key===k);c.crRappels=c.crRappels||[];let n=0;
+  who.forEach(g=>dates.forEach(d=>{if(!c.crRappels.some(r=>r.key===g.key&&r.date===d)){c.crRappels.push({id:uid(),key:g.key,nom:g.nom,date:d,fait:false});n++;}}));
+  sv();cM('m-crp');crRender();renderCal();notif('📣 '+n+' rappel(s) planifié(s) : ils s’affichent dans le calendrier et sur l’écran d’accueil');}
+async function crRpClear(){const c=getC();if(!c||!await uiConfirm('Supprimer tous les rappels prévus de ce chantier ?',{ok:'Supprimer'}))return;c.crRappels=(c.crRappels||[]).filter(r=>r.fait);sv();crRender();renderCal();}
+function crEvents(c){return(c.crRappels||[]).filter(r=>!r.fait).map(r=>({date:r.date,ico:'📣',txt:'Demander le compte rendu à '+esc(r.nom)}));}
+function crRappelsHtml(){const t=tod(),out=[];db.chantiers.forEach(c=>(c.crRappels||[]).forEach(r=>{if(!r.fait&&r.date<=t)out.push({c,r});}));
+  const U=Object.entries(crUnread).filter(([id,n])=>n>0&&db.chantiers.some(c=>c.id===id));if(!out.length&&!U.length)return'';
+  const grp={};out.forEach(({c,r})=>{const k=c.id+'|'+r.key;(grp[k]=grp[k]||{c,r,n:0}).n++;});
+  return`<div class="dq-warn" style="margin-bottom:12px"><b>👷 Comptes rendus des intervenants</b>`
+   +U.map(([id,n])=>{const c=db.chantiers.find(x=>x.id===id);return`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>📥 <b>${n}</b> nouveau(x) message(s) · ${esc(c.client||c.name)}</span><button class="btn btn-p btn-sm" onclick="crGoMsgs('${c.id}')">Lire</button></div>`;}).join('')
+   +Object.values(grp).slice(0,6).map(({c,r,n})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>📣 Demander le compte rendu à <b>${esc(r.nom)}</b> · ${esc(c.client||c.name)}${n>1?' ('+n+' rappels)':''}</span><span style="display:flex;gap:6px"><button class="btn btn-p btn-sm" onclick="crPrep('${c.id}','${esc(r.key)}')">💬 Préparer le message</button><button class="btn btn-s btn-sm" onclick="crSkip('${c.id}','${esc(r.key)}')">✅ Fait</button></span></div>`).join('')+`</div>`;}
+function crPrep(cid,key){openC(cid);setTimeout(()=>crOpenLink(key),60);}
+function crSkip(cid,key){const c=db.chantiers.find(x=>x.id===cid);if(!c)return;(c.crRappels||[]).forEach(r=>{if(r.key===key&&r.date<=tod())r.fait=true;});sv();renderList();}
+function crGoMsgs(cid){openC(cid);setTimeout(()=>{const b=document.getElementById('acc-av');if(b&&!b.classList.contains('open'))toggleAcc('acc-av');crFetch();document.getElementById('cr-msgs').scrollIntoView();},80);}
+// Messages reçus
+async function crFetch(){if(DEMO||!SESS){crMsgRender();return;}try{const[m,l]=await Promise.all([crRest('GET','cr_messages?select=id,token,texte,photo,created_at,traite&order=created_at.desc&limit=60'),crRest('GET','cr_liens?select=token,nom,role,chantier_id')]);crMsgs=m||[];crLiens=l||[];crCount();crMsgRender();}catch(e){const el=document.getElementById('cr-msgs');if(el)el.innerHTML='<div class="dq-mut">Messages indisponibles : '+esc(e.message)+'</div>';}}
+function crCount(){crUnread={};crMsgs.forEach(m=>{if(m.traite)return;const l=crLiens.find(x=>x.token===m.token);if(l)crUnread[l.chantier_id]=(crUnread[l.chantier_id]||0)+1;});}
+function crMsgRender(){const c=getC(),el=document.getElementById('cr-msgs');if(!c||!el)return;
+  if(DEMO||!SESS){el.innerHTML='<div class="dq-mut">Les liens et les messages reçus sont disponibles avec un compte connecté.</div>';return;}
+  const M=crMsgs.filter(m=>{const l=crLiens.find(x=>x.token===m.token);return l&&l.chantier_id===c.id;});
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px"><b style="font-size:13px">📥 Messages reçus (${M.filter(m=>!m.traite).length} nouveau(x))</b><button class="btn btn-s btn-sm" onclick="crFetch()">↻ Actualiser</button></div>`
+  +(M.length?M.map(m=>{const l=crLiens.find(x=>x.token===m.token),d=new Date(m.created_at);return`<div style="border-top:1px solid var(--bdr);padding:9px 0;${m.traite?'opacity:.6':''}"><div class="dq-mut"><b>${esc(l.nom)}</b>${l.role?' · '+esc(l.role):''} · ${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="white-space:pre-wrap;margin:4px 0">${esc(m.texte)}</div>${m.photo?`<img class="dq-th" src="data:image/jpeg;base64,${m.photo}" alt="" onclick="this.classList.toggle('big')">`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-p btn-sm" onclick="crEstim('${m.id}')">🤖 Estimer l’avancement avec ce message</button><button class="btn btn-s btn-sm" onclick="crTraite('${m.id}',${!m.traite})">${m.traite?'↩ Remettre en nouveau':'✅ Traité'}</button><button class="ib del" onclick="crMsgDel('${m.id}')">✕</button></div></div>`;}).join(''):'<div class="dq-mut">Aucun message reçu pour ce chantier.</div>');}
+function crEstim(id){const m=crMsgs.find(x=>x.id===id);if(!m)return;const l=crLiens.find(x=>x.token===m.token);const ta=document.getElementById('av-est');
+  ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+'Compte rendu de '+l.nom+' du '+new Date(m.created_at).toLocaleDateString('fr-FR')+' : '+m.texte;avEstimate();ta.scrollIntoView({block:'center'});}
+async function crTraite(id,v){try{await crRest('PATCH','cr_messages?id=eq.'+id,{traite:v});const m=crMsgs.find(x=>x.id===id);if(m)m.traite=v;crCount();crMsgRender();}catch(e){notif('❌ '+e.message);}}
+async function crMsgDel(id){if(!await uiConfirm('Supprimer ce message ?',{ok:'Supprimer'}))return;try{await crRest('DELETE','cr_messages?id=eq.'+id);crMsgs=crMsgs.filter(x=>x.id!==id);crCount();crMsgRender();}catch(e){notif('❌ '+e.message);}}
+async function crPoll(){if(DEMO||!SESS||Date.now()-crPollT<60000)return;crPollT=Date.now();try{const[m,l]=await Promise.all([crRest('GET','cr_messages?select=id,token,texte,photo,created_at,traite&traite=eq.false&order=created_at.desc&limit=60'),crRest('GET','cr_liens?select=token,nom,role,chantier_id')]);
+  crMsgs=(m||[]).concat(crMsgs.filter(x=>x.traite));crLiens=l||[];crCount();const el=document.getElementById('rappels');if(el)el.innerHTML=rappelsHtml();}catch(e){}}
 function avPct(c){const L=[...(c.avanc||[])].sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));return L.length?L[L.length-1].pct:0;}
 function avAdd(){const c=getC();if(!c)return;const pct=parseFloat(document.getElementById('av-pct').value),tx=document.getElementById('av-tx').value.trim();
   if(isNaN(pct)||pct<0||pct>100){notif('⚠️ Indiquez un avancement entre 0 et 100');return;}if(!tx&&!avPh.length){notif('⚠️ Ajoutez une note ou une photo');return;}
@@ -2880,7 +2991,7 @@ function renderAv(){const c=getC();if(!c)return;const p=avPct(c),L=[...(c.avanc|
   const b=document.getElementById('av-badge');b.textContent=L.length?p+' %':'Aucune mise à jour';b.className='badge '+(p>=100?'b-ok':'b-neu');
   document.getElementById('av-bar').innerHTML=`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)"><span>Avancement du chantier</span><b style="color:var(--txt)">${p} %</b></div><div class="pbar" style="margin-top:4px"><div class="pb" style="width:${p}%"></div></div></div>`;
   if(!document.getElementById('av-dt').value)document.getElementById('av-dt').value=tod();
-  document.getElementById('av-d1').value=c.startDate||'';document.getElementById('av-d2').value=c.endDate||'';document.getElementById('av-stat').innerHTML=avStatus(c).join('<br>');
+  document.getElementById('av-d1').value=c.startDate||'';document.getElementById('av-d2').value=c.endDate||'';document.getElementById('av-stat').innerHTML=avStatus(c).join('<br>');crRender();
   document.getElementById('av-list').innerHTML=L.map(a=>`<div style="border-top:1px solid var(--bdr);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${D8(a.date)} · ${a.pct} %</b><span style="display:flex;gap:5px"><button class="btn btn-s btn-sm" onclick="crOpen('${a.id}')">✉️ Compte rendu client</button><button class="ib del" onclick="avDel('${a.id}')">✕</button></span></div>${a.txt?`<div style="font-size:13px;margin:6px 0;white-space:pre-wrap">${esc(a.txt)}</div>`:''}${a.ph&&a.ph.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${a.ph.map(x=>`<img src="data:image/jpeg;base64,${x.d}" style="width:84px;height:84px;object-fit:cover;border-radius:6px">`).join('')}</div>`:''}</div>`).join('');}
 let crId=null;
 function crOpen(id){const c=getC(),a=c&&(c.avanc||[]).find(x=>x.id===id);if(!c||!a)return;crId=id;const en=entGet(),nm=en.nm||'';
@@ -3722,7 +3833,7 @@ async function shRead(f){const box=document.getElementById('sh-ai');box.textCont
   }catch(e){box.textContent='❌ '+e.message;}}
 document.getElementById('fi-sh').addEventListener('change',e=>{if(e.target.files[0])shRead(e.target.files[0]);e.target.value='';});
 
-if(DEMO)renderList();else authBoot();
+if(CR_TOKEN)crPublic();else if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
 </body>
