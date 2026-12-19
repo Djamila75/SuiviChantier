@@ -2134,7 +2134,7 @@ function saveET(){
   t.time=document.getElementById('et-hr').value;t.cat=document.getElementById('et-cat').value;t.note=document.getElementById('et-note').value.trim();t.q=document.getElementById('et-q').value;
   sv();cM('m-et');renderCal();renderAllTasks();notif('✅ Tâche modifiée');
 }
-async function delT(tid){if(!await uiConfirm('Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
+async function delT(tid){const c0=getC(),t0=c0.tasks.find(t=>t.id===tid),sr=t0&&t0.grp?c0.tasks.filter(t=>t.grp===t0.grp):[];if(!await uiConfirm(sr.length>1?'Cette tâche couvre '+sr.length+' jours. Supprimer tous les jours ?':'Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>sr.length>1?t.grp!==t0.grp:t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
 async function delDone(){const c=getC();const n=(c.tasks||[]).filter(t=>t.done).length;if(!n)return;if(!await uiConfirm('Supprimer définitivement les '+n+' tâche(s) terminée(s) ?'))return;c.tasks=c.tasks.filter(t=>!t.done);sv();renderCal();renderAllTasks();notif('🧹 '+n+' tâche(s) supprimée(s)');}
 function togT(tid){const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;sv();renderCal();renderAllTasks();}
 
@@ -2157,6 +2157,54 @@ function renderMat(){
   document.getElementById('mq-nc').innerHTML=nc.length?`<div class="mq-q nc"><h4>📥 À classer · ${nc.length}<small>Touchez une tâche pour choisir sa priorité</small></h4>${nc.map(mqTask).join('')}</div>`:'';
 }
 
+
+// ═══ INTERVENTIONS : écrire ou dicter « Alan interviendra du 19 au 26 décembre » ═══
+// Lecture sur place (sans IA) : l'intervenant, les jours, et s'il s'agit de sa présence ou d'une tâche précise.
+const IV_NORM=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,"'");
+function ivNoms(c){const L=[];(c.ouvriers||[]).forEach(o=>L.push({kind:'eq',id:o.id,nom:o.nom}));
+  const seen={};c.mano.filter(l=>(l.kind==='st'||l.kind==='four')&&l.source).forEach(l=>{const k=l.kind+':'+l.source.trim().toLowerCase();if(!seen[k]){seen[k]=1;L.push({kind:l.kind,src:l.source,nom:l.source});}});return L;}
+function ivFind(c,txt){const n=' '+IV_NORM(txt).replace(/[^a-z0-9' ]/g,' ')+' ';let best=null,bs=0;
+  ivNoms(c).forEach(x=>{const nn=IV_NORM(x.nom).replace(/[^a-z0-9' ]/g,' ').trim();if(!nn)return;let sc=0;if(n.includes(' '+nn+' '))sc=nn.length+10;else{const w=nn.split(/\s+/)[0];if(w.length>=3&&n.includes(' '+w+' '))sc=w.length;}if(sc>bs){bs=sc;best=x;}});return best;}
+function ivRange(txt,now){now=now||new Date();const t=' '+IV_NORM(txt).replace(/[’]/g,"'")+' ';const P=x=>tqParse(x,now).date;let m;
+  const day=(s,ref)=>{const mm=s.match(/(\d{1,2})(?:er)? *$|^ *(?:le )?(\d{1,2})(?:er)? *$/);if(!mm||!ref)return '';const dd=+(mm[1]||mm[2]);const r=new Date(ref+'T12:00:00');let d=new Date(r.getFullYear(),r.getMonth(),dd);if(d>r)d=new Date(r.getFullYear(),r.getMonth()-1,dd);return tqIso(d);};
+  let a=t.match(/ du (.+?) (?:jusqu'?au|au) /);
+  if(a){const i=t.indexOf(a[0])+a[0].length;const rest=t.slice(i);const m2=rest.match(/^((?:le )?\d{1,2}(?:er)?(?: (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre))?(?: \d{4})?|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain|apres-?demain)/);
+    if(m2){const d2=P(' '+m2[1]+' ');let d1=P(' '+a[1]+' ');if(!d1)d1=day(a[1],d2);
+      if(d1&&d2){if(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/.test(m2[1])&&d2<=d1){const x=new Date(d2+'T12:00:00');x.setDate(x.getDate()+7);return{d1,d2:tqIso(x),days:ivDays(d1,tqIso(x)),cut:[a[0]+m2[1]]};}return{d1,d2,days:ivDays(d1,d2),cut:[a[0]+m2[1]]};}}}
+  if(m=t.match(/ (?:a partir d[ue]|des le|depuis le) (.+?)(?: jusqu|$| et | pour )/)){const d=P(' '+m[1]+' ');if(d)return{d1:d,d2:'',days:[d],cut:[m[0]]};}
+  if(m=t.match(/ jusqu'?au (.+?)(?: pour| et |$)/)){const d=P(' '+m[1]+' ');if(d)return{d1:'',d2:d,days:[d],cut:[m[0]]};}
+  if(m=t.match(/ les ((?:\d{1,2}(?:er)?(?:,| et | & |, | )+)+\d{1,2}(?:er)?) (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: (\d{4}))?/)){
+    const nums=m[1].match(/\d{1,2}/g),days=nums.map(n=>P(' '+n+' '+m[2]+(m[3]?' '+m[3]:'')+' ')).filter(Boolean).sort();if(days.length)return{d1:days[0],d2:days[days.length-1],days,cut:[m[0]]};}
+  const r=tqParse(txt,now);if(r.date)return{d1:r.date,d2:r.date,days:[r.date],cut:[]};return null;}
+function ivDays(a,b){const L=[];const d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00');if(e<d)return[a];for(let i=0;i<62&&d<=e;i++){L.push(tqIso(d));d.setDate(d.getDate()+1);}return L;}
+function ivParse(c,txt,pref){let who=ivFind(c,txt)||pref||null;const rg=ivRange(txt);let rest=' '+String(txt)+' ';
+  if(who)rest=rest.replace(new RegExp(who.nom.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');
+  const cleaned=tqParse(rest).desc||'';let d=cleaned;
+  d=' '+d+' ';[/ (?:du|de) .*? (?:au|jusqu['’]?au) [^ ]+( \S+)?( \d{4})? /i,/ (?:à partir|a partir) (?:du|de) /i,/ (?:jusqu['’]?au) /i,/ (?:interviendra|interviendront|intervient|interviens|sera présent(?:e)?|sera présente|sera sur le chantier|sera là|sera la|travaillera|travaille|viendra|vient|participera|participe|arrivera|est présent(?:e)?) /gi,/ (?:le|les|du|au|de|d['’]|sur le chantier|chantier) /gi].forEach(re=>{d=d.replace(re,' ');d=d.replace(re,' ');});
+  d=d.replace(/\b(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\b/gi,' ').replace(/\b\d{1,2}(er)?\b/g,' ').replace(/(^|\s)(à|a)\s+partir(?=\s|$)/gi,' ').replace(/(^|\s)partir(?=\s|$)/gi,' ').replace(/\bjusqu['’]?\b/gi,' ').replace(/\s(et|le|la|les|du|de|au)(?=\s|$)/gi,' ').replace(/^(et|le|la|les|du|de|au)\s+/i,'').replace(/\s+/g,' ').replace(/^[\s,;.:\-]+|[\s,;.:\-]+$/g,'').replace(/^(sur|la|le|les|l['’]|une|un|des|pour|à|a)\s+/i,'').trim();
+  const presence=d.length<4;return{who,rg,presence,desc:d?d.charAt(0).toUpperCase()+d.slice(1):''};}
+function ivDicHtml(k){return `<div style="margin:0 0 10px"><div style="display:flex;gap:6px"><input type="text" id="iv-in-${k}" placeholder="Dicter : Alan interviendra du 19 au 26 décembre…" onkeydown="if(event.key==='Enter')ivRun(this)" style="flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--sur)"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('iv-in-${k}',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="ivRun(document.getElementById('iv-in-${k}'))">➕</button></div><div class="dq-mut" style="margin-top:3px">Pour le calendrier : « Alan interviendra du 19 au 26 décembre », ou une tâche : « Alan pose le carrelage du 21 au 23 décembre ».</div></div>`;}
+const fr=d=>d?d.split('-').reverse().join('/'):'';
+async function ivRun(inp){dictStop();const txt=(inp.value||'').trim();if(!txt){notif('⚠️ Écrivez ou dictez la phrase');return;}const c=getC();if(!c)return;
+  const o=eqOpen&&(c.ouvriers||[]).find(x=>x.id===eqOpen);const pref=o?{kind:'eq',id:o.id,nom:o.nom}:null;
+  const r=ivParse(c,txt,pref);
+  if(!r.who){notif('⚠️ Intervenant non reconnu : commencez par son nom (comme dans la liste)');return;}
+  if(!r.rg||!r.rg.days.length){notif('⚠️ Je n\'ai pas trouvé de date : précisez par exemple « du 19 au 26 décembre »');return;}
+  const nm=r.who.nom,days=r.rg.days;
+  if(r.presence){
+    if(r.who.kind==='four'){const d=days[0];if(!await uiConfirm(nm+' : livraison prévue le '+fr(d)+' (calendrier). Enregistrer ?'))return;
+      const L=c.mano.filter(l=>l.kind==='four'&&l.source===r.who.src);L.forEach(l=>l.livraison=d);}
+    else{const a=r.rg.d1,b=r.rg.d2;if(!await uiConfirm(nm+' interviendra '+(a&&b?'du '+fr(a)+' au '+fr(b):a?'à partir du '+fr(a):'jusqu\'au '+fr(b))+' (calendrier). Enregistrer ?'))return;
+      if(r.who.kind==='eq'){const o2=c.ouvriers.find(x=>x.id===r.who.id);if(a)o2.debut=a;if(b)o2.fin=b;}
+      else c.mano.filter(l=>l.kind==='st'&&l.source===r.who.src).forEach(l=>{if(a)l.debut=a;if(b)l.fin=b;});}
+    notif('📅 '+nm+' ajouté au calendrier');}
+  else{
+    if(!await uiConfirm('Tâche « '+r.desc+' » pour '+nm+' : '+(days.length>4?fr(days[0])+' → '+fr(days[days.length-1]):days.map(fr).join(', '))+' ('+days.length+' jour'+(days.length>1?'s':'')+'). Ajouter au calendrier ?'))return;
+    const g=uid();(c.tasks=c.tasks||[]).push(...days.map(d=>({id:uid(),date:d,desc:nm+' — '+r.desc,cat:'mano',time:'',note:'',q:'',done:false,grp:g})));
+    notif('✅ Tâche ajoutée sur '+days.length+' jour'+(days.length>1?'s':''));}
+  inp.value='';const d0=new Date((r.rg.d1||r.rg.d2||days[0])+'T12:00:00');calM=d0.getMonth();calY=d0.getFullYear();
+  sv();renderDetail();renderCal();renderAllTasks();}
+document.addEventListener('dictdone',e=>{if(e.target&&/^iv-in-/.test(e.target.id))ivRun(e.target);},true);
 // ═══ SAISIE RAPIDE : écrire ou dicter une tâche ═══
 // Le texte est lu sur place (sans IA) : date, heure, priorité (matrice) et catégorie. Ce qui manque se règle en glissant le texte.
 const TQ_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -3384,6 +3432,7 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <div class="card-title" style="margin:0">👷 Équipe sur le chantier</div>
       <button class="btn btn-s btn-sm" onclick="eqForm()">+ Ajouter un ouvrier</button></div>
+    ${ivDicHtml('eq')}
     ${O.length?`<div class="pay-sum"><div>Budget alloué (total)<b>${fmt(alloue)}</b></div><div>Dépensé équipe<b>${fmt(dep)}</b></div><div>Restant équipe<b style="color:${alloue-dep<0?'var(--red)':'var(--grn)'}">${fmt(alloue-dep)}</b></div><div>Réparti entre ouvriers<b>${fmt(T.rep)}</b></div></div>
       <div style="border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut)">Budget total de l'équipe</span><input type="number" min="0" step="0.01" inputmode="decimal" value="${T.man||''}" placeholder="${T.rep?String(T.rep).replace('.',','):'0'}" style="width:100px;text-align:right;padding:6px;border:1px solid var(--bdr);border-radius:6px" onchange="eqBudgetTot(this.value)"><span>€</span></div>
         <div style="font-size:11px;color:var(--mut);margin-top:4px">${T.man?(T.man-T.rep>=0?'Reste à répartir : '+fmt(T.man-T.rep)+'.':'⚠️ Les budgets des ouvriers ('+fmt(T.rep)+') dépassent ce total de '+fmt(T.rep-T.man)+'.'):'Laissez vide : le total est la somme des budgets de chaque ouvrier.'}</div></div>
@@ -3511,7 +3560,7 @@ let dpOp=null;
 function dpRender(){const c=getC();if(!c)return;ivList(c);
   ['st','four'].forEach(k=>{const L=c.mano.filter(l=>l.kind===k).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),tot=L.reduce((s,l)=>s+l.montant,0);
     document.getElementById(k+'-list').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div class="card-title" style="margin:0">${k==='st'?'🤝 Sous-traitants':'🏬 Factures fournisseurs'}</div><div class="amt actual">${fmt(tot)}</div></div>
-      <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button>`
+      <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button><div style="margin-top:10px">${ivDicHtml(k)}</div>`
       +(L.length?L.map(l=>{const col=(c.couleurs||{})[l.kind+':'+(l.source||'').trim().toLowerCase()]||'#999',open=dpOp===l.id;
         return `<div class="eq-o" style="margin-top:8px;${open?'border-color:var(--txt)':''}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="dpOp=dpOp==='${l.id}'?null:'${l.id}';dpRender()"><i class="ivdot" style="background:${col}"></i><div style="flex:1;min-width:0"><span style="font-weight:600">${esc(l.source)}</span>${l.metier?` <span class="dq-mut">· ${esc(l.metier)}</span>`:''}</div><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
         ${open?`<div class="dq-mut" style="margin-top:6px">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="dpOpen('${k}','${l.id}')">✏️ Modifier</button><button class="btn btn-s btn-sm" onclick="delL('mano',null,'${l.id}')">🗑️ Supprimer</button></div>`:''}</div>`;}).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
