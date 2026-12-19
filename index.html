@@ -553,7 +553,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <input type="file" id="fi-shimg" accept="image/*" style="display:none">
   <div class="card" id="px-card"><div id="px-body"></div></div>
   <div class="card" id="rep-card" style="display:none">
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-p btn-sm" onclick="ctOpen('four')">+ Fournisseur</button><button class="btn btn-p btn-sm" onclick="ctOpen('art')">+ Artisan</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-p btn-sm" onclick="ctOpen('four')">+ Fournisseur</button><button class="btn btn-p btn-sm" onclick="ctOpen('art')">+ Artisan</button><button class="btn btn-p btn-sm" onclick="ctOpen('ouv')">+ Ouvrier</button></div>
     <input id="ct-q" placeholder="Chercher un nom ou un métier" oninput="ctRender()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
     <div id="ct-list"></div>
   </div>
@@ -3399,24 +3399,36 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList
         <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="eqForm('${o.id}')">✏️ Modifier le profil</button><button class="btn btn-s btn-sm" onclick="eqDel('${o.id}')">🗑️ Retirer</button></div></div>`:''}
     </div>`;}).join(''):'<p style="color:var(--mut);font-size:12px">Ajoutez vos ouvriers avec leur rôle et le budget du devis qui leur est alloué, puis saisissez leurs journées au fur et à mesure.</p>'}
   </div>`;
-  if(eqEdit!==null)eqForm(eqEdit||undefined,true);}
-function eqForm(id,keep){const c=getC();const o=id?c.ouvriers.find(x=>x.id===id):{nom:'',role:'Manœuvre',taux:'',horaire:'',debut:'',fin:'',budget:''};eqEdit=id||'';
-  document.getElementById('eq-form').innerHTML=`<div class="eq-f"><div style="font-weight:600;font-size:12px;margin-bottom:6px">${id?'Modifier le profil':'Nouvel ouvrier'}</div>
-    <input type="text" id="eqf-nom" placeholder="Nom de l'ouvrier" value="${esc(o.nom)}">
-    <select id="eqf-role">${ROLES.map(r=>`<option ${r===o.role?'selected':''}>${r}</option>`).join('')}</select>
-    <div class="ivlab">Couleur sur le calendrier</div><div style="flex-basis:100%">${ivSwatches('eqf-col',o.couleur||ivAuto(c,o.role))}</div>
-    <div class="ivlab">Postes du devis (plusieurs possibles)</div><div style="flex-basis:100%">${ivPostesBox('eqf-po',o.postes,'eqf-bud')}</div>
-    <label class="eq-l">Coût par jour €<input type="number" id="eqf-taux" placeholder="ex. 220" value="${o.taux||''}" min="0" step="0.01" inputmode="decimal"></label>
-    <label class="eq-l">Coût horaire €/h<input type="number" id="eqf-hor" placeholder="ex. 28" value="${o.horaire||''}" min="0" step="0.01" inputmode="decimal"></label>
-    <label class="eq-l">Début des travaux (pour le calendrier)<input type="date" id="eqf-deb" value="${o.debut||''}"></label>
-    <label class="eq-l">Fin des travaux<input type="date" id="eqf-fin" value="${o.fin||''}"></label>
-    <label class="eq-l" style="flex-basis:100%">Budget alloué sur le devis € (proposé d'après les postes cochés, à ajuster)<input type="number" id="eqf-bud" placeholder="Budget alloué €" value="${o.budget||''}" min="0" step="0.01" inputmode="decimal" oninput="this.dataset.auto=''"></label>
-    <div style="display:flex;gap:6px;width:100%"><button class="btn btn-s btn-sm" onclick="eqEdit=null;renderEq()">Annuler</button><button class="btn btn-p btn-sm" onclick="eqSave('${id||''}')">Enregistrer</button></div></div>`;
-  document.getElementById('eqf-role').onchange=function(){if(!id)ivSwAuto('eqf-col',this.value);};
-  if(!keep)document.getElementById('eqf-nom').focus();}
+}
+function eqForm(id){const c=getC();const o=id?c.ouvriers.find(x=>x.id===id):{nom:'',role:'',taux:'',horaire:'',debut:'',fin:'',budget:''};dpCtx={kind:'mo',eq:true,id:id||null};
+  const contacts=ctList().filter(x=>x.type==='ouv');const ACT=[...new Set([...ROLES,...METIERS])];
+  document.getElementById('dp-title').textContent=(id?'Modifier':'Ajouter')+' un ouvrier';
+  document.getElementById('dp-body').innerHTML=
+    (contacts.length?`<label style="display:block;font-size:12px">Depuis mon répertoire<select id="dp-ct" onchange="dpFromCt(this.value)" style="${DP_ST}"><option value="">— Choisir —</option>${contacts.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label>`:'')
+    +fIn('dp-nom',"Nom de l'ouvrier",o.nom)
+    +fSel('dp-metier','Activité',ACT,o.role)
+    +fIn('dp-taux','Coût par jour (€)',o.taux||'','number','min="0" step="0.01" inputmode="decimal" placeholder="ex. 220"')
+    +fIn('dp-hor','Coût horaire (€/h)',o.horaire||'','number','min="0" step="0.01" inputmode="decimal" placeholder="ex. 28"')
+    +fIn('dp-deb','Début des travaux (pour le calendrier)',o.debut,'date')+fIn('dp-fin','Fin des travaux',o.fin,'date')
+    +`<div style="font-size:12px">Couleur sur le calendrier</div>`+ivSwatches('dp-col',o.couleur||ivAuto(c,o.role))
+    +`<div style="font-size:12px">Postes du devis (plusieurs possibles)</div>`+ivPostesBox('dp-po',o.postes,'dp-bud')
+    +fIn('dp-bud',"Budget alloué sur le devis € (proposé d'après les postes cochés, à ajuster)",o.budget||'','number','min="0" step="0.01" inputmode="decimal" oninput="this.dataset.auto=\'\'"')
+    +`<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dp-rep" ${id?'':'checked'}> Garder dans mon répertoire</label>`;
+  {const m=document.getElementById('dp-metier');if(m)m.onchange=()=>ivSwAuto('dp-col',m.value);}
+  oM('m-dp');}
 function eqDates(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);if(!o)return;const d=document.getElementById('eqdb-'+id).value,f=document.getElementById('eqdf-'+id).value;
   if(d&&f&&f<d){notif('⚠️ La date de fin est avant le début');document.getElementById('eqdf-'+id).value=o.fin||'';return;}
   o.debut=d;o.fin=f;sv();renderCal&&renderCal();notif('📅 Dates de '+o.nom+' enregistrées');}
+function eqSaveM(){const c=getC(),nom=gv('dp-nom');if(!nom){notif('⚠️ Indiquez le nom');return;}
+  const num=k=>{const v=parseFloat(String(document.getElementById(k).value).replace(',','.'));return v>0?Math.round(v*100)/100:0;};
+  const deb=gv('dp-deb'),fin=gv('dp-fin');if(deb&&fin&&fin<deb){notif('⚠️ La fin est avant le début');return;}
+  const role=gv('dp-metier')||'Manœuvre';
+  const v={nom,role,taux:num('dp-taux'),horaire:num('dp-hor'),debut:deb,fin:fin,budget:num('dp-bud'),couleur:document.getElementById('dp-col').dataset.v,postes:ivPoGet('dp-po')};
+  const id=dpCtx.id;
+  if(id){const o=c.ouvriers.find(x=>x.id===id);Object.assign(o,v);c.mano.filter(l=>l.ouvrierId===id).forEach(l=>{l.desc=o.nom+' — '+o.role;l.source=o.nom;});}
+  else c.ouvriers.push({id:uid(),...v});
+  if(document.getElementById('dp-rep').checked&&!ctList().some(x=>x.type==='ouv'&&x.nom.toLowerCase()===nom.toLowerCase()))ctList().push({id:uid(),type:'ouv',nom,metier:role,forme:''});
+  eqEdit=null;sv();cM('m-dp');renderDetail();notif('👷 '+nom+' enregistré');}
 function eqSave(id){const c=getC();const nom=document.getElementById('eqf-nom').value.trim();if(!nom){notif('⚠️ Indiquez le nom');return;}
   const num=k=>{const v=parseFloat(String(document.getElementById(k).value).replace(',','.'));return v>0?Math.round(v*100)/100:0;};
   const deb=document.getElementById('eqf-deb').value,fin=document.getElementById('eqf-fin').value;if(deb&&fin&&fin<deb){notif('⚠️ La date de fin est avant le démarrage');return;}
@@ -3473,7 +3485,7 @@ function dpOpen(kind,id){const c=getC();if(!c)return;const l=id?c.mano.find(x=>x
     +`<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dp-rep" ${l?'':'checked'}> Garder dans mon répertoire</label>`;
   {const m=document.getElementById('dp-metier');if(m)m.onchange=()=>ivSwAuto('dp-col',m.value);}
   oM('m-dp');}
-function dpFromCt(id){const x=ctList().find(y=>y.id===id);if(!x)return;document.getElementById('dp-nom').value=x.nom;if(dpCtx.kind==='st'){document.getElementById('dp-metier').value=x.metier||'';document.getElementById('dp-forme').value=x.forme||'';}}
+function dpFromCt(id){const x=ctList().find(y=>y.id===id);if(!x)return;document.getElementById('dp-nom').value=x.nom;if(dpCtx.kind==='st'){document.getElementById('dp-metier').value=x.metier||'';document.getElementById('dp-forme').value=x.forme||'';}else if(dpCtx.kind==='mo'){document.getElementById('dp-metier').value=x.metier||'';ivSwAuto('dp-col',x.metier);}}
 function dpSave(){const c=getC(),nom=gv('dp-nom'),mt=toNum(gv('dp-mt'));if(!nom){notif('⚠️ Indiquez le nom');return;}if(!(mt>0)){notif('⚠️ Indiquez le montant');return;}
   const k=dpCtx.kind,metier=k==='st'?gv('dp-metier'):'',forme=k==='st'?gv('dp-forme'):'';
   const deb=k==='st'?gv('dp-deb'):'',fin=k==='st'?gv('dp-fin'):'';if(deb&&fin&&fin<deb){notif('⚠️ La fin est avant le début');return;}
@@ -3499,12 +3511,12 @@ function dpRender(){const c=getC();if(!c)return;ivList(c);
 function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';document.getElementById('pd-card').style.display=t==='d'?'':'none';document.getElementById('inv-card').style.display=t==='i'?'':'none';
   ['p','d','i','r'].forEach(k=>document.getElementById('gt-'+k).className='btn btn-sm '+(t===k?'btn-p':'btn-s'));if(t==='r')ctRender();if(t==='d')shList();if(t==='i')renderInv();}
 function ctRender(){const q=shKey(gv('ct-q')),L=ctList().filter(x=>!q||shKey([x.nom,x.metier].join(' ')).includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
-  document.getElementById('ct-list').innerHTML=L.length?L.map(x=>`<div class="pay-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><strong>${x.type==='four'?'🏬':'🤝'} ${esc(x.nom)}</strong>
+  document.getElementById('ct-list').innerHTML=L.length?L.map(x=>`<div class="pay-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><strong>${x.type==='four'?'🏬':x.type==='ouv'?'👷':'🤝'} ${esc(x.nom)}</strong>
     <div class="dq-mut">${[x.metier,x.forme].filter(Boolean).map(esc).join(' · ')}</div>
     <div style="font-size:12px">${x.tel?`📞 <a href="tel:${esc(x.tel.replace(/[^+\d]/g,''))}">${esc(x.tel)}</a> `:''}${x.mail?`✉️ <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</div>
     ${x.adresse?`<div class="dq-mut">${esc(x.adresse)}</div>`:''}${x.tarifs?`<div style="font-size:12px;white-space:pre-line">💶 ${esc(x.tarifs)}</div>`:''}</span><button class="ib" title="Modifier" onclick="ctOpen('${x.type}','${x.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="ctDel('${x.id}')">✕</button></div>`).join(''):'<p class="dq-mut">Aucune fiche pour l\'instant.</p>';}
 function ctOpen(type,id){const x=id?ctList().find(y=>y.id===id):{};dpCtx={contact:true,type,id:id||null};
-  document.getElementById('dp-title').textContent=(id?'Modifier':'Ajouter')+(type==='four'?' un fournisseur':' un artisan');
+  document.getElementById('dp-title').textContent=(id?'Modifier':'Ajouter')+(type==='four'?' un fournisseur':type==='ouv'?' un ouvrier':' un artisan');
   document.getElementById('dp-body').innerHTML=fIn('ct-nom','Nom',x.nom)+fSel('ct-metier','Activité',METIERS,x.metier)+fSel('ct-forme','Type de société',FORMES,x.forme)
     +fIn('ct-tel','Téléphone',x.tel,'tel')+fIn('ct-mail','E-mail',x.mail,'email')+fIn('ct-adresse','Adresse',x.adresse)+fIn('ct-siret','SIRET',x.siret)+fIn('ct-ass','Assurance décennale (assureur, n°, échéance)',x.ass)
     +`<label style="display:block;font-size:12px">Tarifs<textarea id="ct-tarifs" rows="3" placeholder="ex. journée 280 €, pose carrelage 40 € le m²" style="${DP_ST}">${esc(x.tarifs||'')}</textarea></label>`;
@@ -3515,7 +3527,7 @@ function ctSave(){const nom=gv('ct-nom');if(!nom){notif('⚠️ Indiquez le nom'
   sv();cM('m-dp');ctRender();notif('✅ Fiche enregistrée');}
 async function ctDel(id){if(!await uiConfirm('Supprimer cette fiche ?'))return;db.contacts=ctList().filter(x=>x.id!==id);sv();ctRender();}
 document.getElementById('fi-dp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';dpRead(f);});
-const dpSaveAny=()=>dpCtx.contact?ctSave():dpSave();
+const dpSaveAny=()=>dpCtx.contact?ctSave():dpCtx.eq?eqSaveM():dpSave();
 Object.assign(window,{dpOpen,dpFromCt,dpSaveAny,gtTab,ctRender,ctOpen,ctDel});
 // ═══ GRILLE DE PRIX ═══
 // Prix HT de départ (France, hors Île-de-France), à ajuster par l'artisan. Sources : guides de prix 2026
