@@ -293,6 +293,20 @@ input[type=file]{display:none}
 .tsk.mano{border-left-color:var(--blu)}.tsk.mat{border-left-color:var(--ylw)}
 .tsk.livraison{border-left-color:var(--grn)}.tsk.rdv{border-left-color:var(--red)}
 .tsk-txt{flex:1;font-size:13px}
+.cv-sw{display:flex;gap:6px;margin-bottom:12px}.cv-sw button{flex:1;padding:9px 6px;border:1px solid var(--bdr);background:var(--sur);border-radius:8px;font:inherit;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}.cv-sw button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mq-add{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mq-add input{flex:1 1 150px;min-width:0;padding:9px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--bg)}.mq-add select{padding:9px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--bg)}
+.mq-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mq-f button{padding:5px 11px;border:1px solid var(--bdr);background:var(--sur);border-radius:16px;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}.mq-f button.on{background:var(--tx,#222);border-color:var(--tx,#222);color:#fff}
+.mq-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mq-q{border:2px solid var(--bdr);border-radius:12px;padding:8px;min-height:120px;background:var(--sur)}
+.mq-q h4{margin:0 0 6px;font-size:12px;line-height:1.25}.mq-q h4 small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.mq-q.ui{border-color:#E39B9B;background:#FFF5F5}.mq-q.ui h4{color:var(--red)}
+.mq-q.ip{border-color:#8FBDE6;background:#F2F8FE}.mq-q.ip h4{color:var(--blu)}
+.mq-q.up{border-color:#E8D27A;background:#FFFBEA}.mq-q.up h4{color:var(--ylw)}
+.mq-q.pn{border-color:#C9CDD3;background:#F7F8FA}.mq-q.pn h4{color:var(--mut)}
+.mq-q.nc{border-color:var(--bdr);border-style:dashed;margin-top:8px;min-height:0}
+.mq-t{display:flex;align-items:flex-start;gap:6px;padding:7px 8px;margin-bottom:5px;background:rgba(255,255,255,.85);border:1px solid var(--bdr);border-radius:8px;font-size:12.5px;cursor:pointer;word-break:break-word}
+.mq-t input{margin-top:2px;flex:none}.mq-t b{font-weight:700;color:var(--mut);font-size:11px}
+.mq-e{color:var(--mut);text-align:center;font-size:12px;padding:10px 0}
 .tsk-cat{font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px;background:var(--al);color:var(--acc)}
 .tsk-cat.mano{background:var(--bl);color:var(--blu)}.tsk-cat.mat{background:var(--yl);color:var(--ylw)}
 .tsk-cat.livraison{background:var(--gl);color:var(--grn)}.tsk-cat.rdv{background:var(--rl);color:var(--red)}
@@ -601,7 +615,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <details class="faq-q"><summary>Comment ajouter un ticket de caisse ?</summary><p>Dans le chantier, encart « Dépenses », onglet « Matériaux » : photographiez ou choisissez le ticket, puis indiquez la quantité de chaque ligne utilisée sur ce chantier. Vérifiez toujours les prix lus.</p></details>
       <details class="faq-q"><summary>Que devient le reste d’un ticket ?</summary><p>Le ticket est gardé avec les quantités restantes. Vous pourrez les utiliser plus tard sur ce chantier ou sur un autre.</p></details>
       <details class="faq-q"><summary>Comment ajouter de la main d’œuvre, un sous-traitant ou un fournisseur ?</summary><p>Dans l’encart « Dépenses », choisissez l’onglet correspondant puis ajoutez la ligne. Pour un sous-traitant ou une facture fournisseur, l’IA peut lire la facture en photo ou en PDF.</p></details>
-      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ».</p></details>
+      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ». Dans ce dernier, le bouton « Matrice » classe vos tâches en quatre cases : urgent et important, important, urgent, ni l’un ni l’autre.</p></details>
     </details>
     <details class="faq-g"><summary>📝 Devis</summary>
       <details class="faq-q"><summary>Comment faire un devis ?</summary><p>Dans « Devis », décrivez les travaux (par écrit ou à la voix), ajoutez des photos si vous le souhaitez, puis touchez « Générer le devis ». Vérifiez chaque ligne avant de l’envoyer.</p></details>
@@ -845,6 +859,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <span id="acc-cal-chev">▾</span>
       </div>
       <div class="acc-body" id="acc-cal">
+  <div class="cv-sw"><button type="button" id="cv-b-cal" class="on" onclick="setCv('cal')">📅 Calendrier</button><button type="button" id="cv-b-mat" onclick="setCv('mat')">🎯 Matrice</button></div>
+  <div id="mq-wrap" style="display:none">
+    <div class="mq-add"><input type="text" id="mq-in" placeholder="Ajouter une tâche…" onkeydown="if(event.key==='Enter')mqAdd()"><select id="mq-q"><option value="ui">🔥 Urgent &amp; important</option><option value="ip" selected>🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select><button type="button" class="btn btn-p btn-sm" onclick="mqAdd()">➕ Ajouter</button></div>
+    <div class="mq-f" id="mq-f"></div>
+    <div class="mq-g" id="mq-g"></div>
+    <div id="mq-nc"></div>
+  </div>
   <!-- CAL -->
   <div id="tab-cal">
     <div class="cal-wrap">
@@ -1054,6 +1075,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="fg"><label>Catégorie</label><select id="at-cat"><option value="general">Général</option><option value="mano">Main d'œuvre</option><option value="mat">Matériaux</option><option value="livraison">Livraison</option><option value="rdv">Rendez-vous</option></select></div>
     <div class="fg"><label>Heure</label><input type="time" id="at-hr"></div>
   </div>
+  <div class="fr"><div class="fg"><label>Priorité (matrice)</label><select id="at-q"><option value="">Non classée</option><option value="ui">🔥 Urgent &amp; important</option><option value="ip">🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select></div></div>
   <div class="fr"><div class="fg"><label>Note</label><input type="text" id="at-note"></div></div>
   <div class="modal-actions">
     <button class="btn btn-s" onclick="cM('m-at')">Annuler</button>
@@ -1070,6 +1092,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="fg"><label>Heure</label><input type="time" id="et-hr"></div>
   </div>
   <div class="fr"><div class="fg"><label>Catégorie</label><select id="et-cat"><option value="general">Général</option><option value="mano">Main d'œuvre</option><option value="mat">Matériaux</option><option value="livraison">Livraison</option><option value="rdv">Rendez-vous</option></select></div></div>
+  <div class="fr"><div class="fg"><label>Priorité (matrice)</label><select id="et-q"><option value="">Non classée</option><option value="ui">🔥 Urgent &amp; important</option><option value="ip">🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select></div></div>
   <div class="fr"><div class="fg"><label>Note</label><input type="text" id="et-note"></div></div>
   <div class="modal-actions">
     <button class="btn btn-s" onclick="cM('m-et')">Annuler</button>
@@ -1896,6 +1919,7 @@ function renderAllTasks(){
   const c=getC();if(!c)return;
   const tasks=(c.tasks||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
   const el=document.getElementById('tsk-all');
+  renderMat();
   if(!tasks.length){el.innerHTML=`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche planifiée</p>`;return;}
   el.innerHTML=tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
     <input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')">
@@ -1905,27 +1929,51 @@ function renderAllTasks(){
     <button class="ib del" onclick="delT('${t.id}')">✕</button>
   </div>`).join('');
 }
-function openAT(){if(!selDate)return;document.getElementById('at-desc').value='';document.getElementById('at-cat').value='general';document.getElementById('at-hr').value='';document.getElementById('at-note').value='';oM('m-at');}
+function openAT(){if(!selDate)return;document.getElementById('at-desc').value='';document.getElementById('at-cat').value='general';document.getElementById('at-hr').value='';document.getElementById('at-note').value='';document.getElementById('at-q').value='';oM('m-at');}
 function saveTsk(){
   const desc=document.getElementById('at-desc').value.trim();if(!desc){notif('⚠️ Description requise');return;}
   const c=getC();if(!c.tasks)c.tasks=[];
-  c.tasks.push({id:uid(),date:selDate,desc,cat:document.getElementById('at-cat').value,time:document.getElementById('at-hr').value,note:document.getElementById('at-note').value.trim(),done:false});
+  c.tasks.push({id:uid(),date:selDate,desc,cat:document.getElementById('at-cat').value,time:document.getElementById('at-hr').value,note:document.getElementById('at-note').value.trim(),q:document.getElementById('at-q').value,done:false});
   sv();cM('m-at');renderCal();renderAllTasks();notif('✅ Tâche ajoutée');
 }
 function openET(tid){
   editTId=tid;const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)return;
   document.getElementById('et-desc').value=t.desc;document.getElementById('et-dt').value=t.date;
-  document.getElementById('et-hr').value=t.time||'';document.getElementById('et-cat').value=t.cat;document.getElementById('et-note').value=t.note||'';
+  document.getElementById('et-hr').value=t.time||'';document.getElementById('et-cat').value=t.cat;document.getElementById('et-note').value=t.note||'';document.getElementById('et-q').value=t.q||'';
   oM('m-et');
 }
 function saveET(){
   const c=getC();const t=c.tasks.find(x=>x.id===editTId);if(!t)return;
   t.desc=document.getElementById('et-desc').value.trim()||t.desc;t.date=document.getElementById('et-dt').value||t.date;
-  t.time=document.getElementById('et-hr').value;t.cat=document.getElementById('et-cat').value;t.note=document.getElementById('et-note').value.trim();
+  t.time=document.getElementById('et-hr').value;t.cat=document.getElementById('et-cat').value;t.note=document.getElementById('et-note').value.trim();t.q=document.getElementById('et-q').value;
   sv();cM('m-et');renderCal();renderAllTasks();notif('✅ Tâche modifiée');
 }
 async function delT(tid){if(!await uiConfirm('Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
 function togT(tid){const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;sv();renderCal();renderAllTasks();}
+
+
+// ═══ MATRICE (Eisenhower) ═══
+let cvView='cal',matCat='all';
+const QUADS=[['ui','🔥 Urgent & important','Faire maintenant'],['ip','🎯 Important, pas urgent','Planifier'],['up','⚡ Urgent, pas important','Déléguer'],['pn','🗑️ Ni urgent ni important','Éliminer']];
+function setCv(v){cvView=v;document.getElementById('tab-cal').style.display=v==='cal'?'':'none';document.getElementById('mq-wrap').style.display=v==='mat'?'':'none';document.getElementById('cv-b-cal').classList.toggle('on',v==='cal');document.getElementById('cv-b-mat').classList.toggle('on',v==='mat');if(v==='mat')renderMat();else renderCal();}
+function mqCat(k){matCat=k;renderMat();}
+function mqTask(t){return `<div class="mq-t" onclick="openET('${t.id}')"><input type="checkbox" onclick="event.stopPropagation()" onchange="togT('${t.id}')"><span>${t.time?`<b>${esc(t.time)}</b> `:''}${esc(t.desc)}</span></div>`;}
+function renderMat(){
+  const g=document.getElementById('mq-g');if(!g)return;
+  const c=getC();if(!c)return;if(!c.tasks)c.tasks=[];
+  const f=document.getElementById('mq-f');
+  f.innerHTML=[['all','Toutes'],...Object.entries(CATS)].map(([k,l])=>`<button type="button" class="${matCat===k?'on':''}" onclick="mqCat('${k}')">${esc(l)}</button>`).join('');
+  const open=c.tasks.filter(t=>!t.done&&(matCat==='all'||t.cat===matCat)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  g.innerHTML=QUADS.map(([k,l,s])=>{const L=open.filter(t=>t.q===k);return `<div class="mq-q ${k}"><h4>${l}<small>${s} · ${L.length}</small></h4>${L.length?L.map(mqTask).join(''):'<div class="mq-e">—</div>'}</div>`;}).join('');
+  const nc=open.filter(t=>!['ui','ip','up','pn'].includes(t.q));
+  document.getElementById('mq-nc').innerHTML=nc.length?`<div class="mq-q nc"><h4>📥 À classer · ${nc.length}<small>Touchez une tâche pour choisir sa priorité</small></h4>${nc.map(mqTask).join('')}</div>`:'';
+}
+function mqAdd(){
+  const inp=document.getElementById('mq-in');const desc=inp.value.trim();if(!desc){notif('⚠️ Écrivez la tâche');return;}
+  const c=getC();if(!c)return;if(!c.tasks)c.tasks=[];
+  c.tasks.push({id:uid(),date:selDate||tod(),desc,cat:matCat==='all'?'general':matCat,time:'',note:'',q:document.getElementById('mq-q').value,done:false});
+  inp.value='';sv();renderCal();renderAllTasks();notif('✅ Tâche ajoutée');
+}
 
 // ═══ EXPORT CSV ═══
 function exportCSV(){
