@@ -3136,10 +3136,14 @@ function shPostes(){const c=db.chantiers.find(x=>x.id===document.getElementById(
   el.innerHTML=c?'<option value="">— Choisir —</option>'+c.postes.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')+'<option value="new">+ Nouvelle rubrique « Fournitures »</option>':'';shGuess();}
 function shGuess(){const c=db.chantiers.find(x=>x.id===document.getElementById('sh-ch').value),el=document.getElementById('sh-po');
   if(!c||el.dataset.man)return;const p=shMatch(document.getElementById('sh-pn').value,c.postes);el.value=p?p.id:'';}
-// Ajoute la dépense dans le chantier choisi.
-function shAdd(p,cid,pid,q){const c=db.chantiers.find(x=>x.id===cid);if(!c)return null;
-  let po=c.postes.find(x=>x.id===pid);if(!po){po={id:uid(),name:'Fournitures',budget:0,lignes:[]};c.postes.push(po);}
-  po.lignes.push({id:uid(),desc:p.nom+(q!==1?' × '+String(q).replace('.',','):''),montant:Math.round(p.ttc*q*100)/100,date:tod(),source:p.fournisseur,note:p.ref?'réf. '+p.ref:'',type:'achat'});
+// Ajoute l'achat dans le chantier (par nom de poste). Si le produit y est déjà, on met à jour la ligne au lieu d'en ajouter une autre.
+async function shAdd(p,cid,pname,q){const c=db.chantiers.find(x=>x.id===cid);if(!c)return null;
+  const desc=p.nom+(q!==1?' × '+String(q).replace('.',','):''),montant=Math.round(p.ttc*q*100)/100;let hit=null;
+  c.postes.forEach(po=>po.lignes.forEach(l=>{if(!hit&&(l.prodId===p.id||((l.desc||'').startsWith(p.nom)&&(l.source||'')===(p.fournisseur||''))))hit={po,l};}));
+  if(hit){if(!await uiConfirm('« '+p.nom.slice(0,70)+' » est déjà dans ce chantier (rubrique '+hit.po.name+').\n\nMettre à jour cette ligne (quantité '+String(q).replace('.',',')+', prix actuel '+fmt(p.ttc)+') plutôt que d\'en ajouter une autre ?'))return null;
+    Object.assign(hit.l,{desc,montant,prodId:p.id,date:tod()});return '« '+c.name+' », rubrique '+hit.po.name+' (ligne mise à jour)';}
+  let po=c.postes.find(x=>shKey(x.name)===shKey(pname));if(!po){po={id:uid(),name:pname||'Fournitures',budget:0,lignes:[]};c.postes.push(po);}
+  po.lignes.push({id:uid(),desc,montant,date:tod(),source:p.fournisseur,note:p.ref?'réf. '+p.ref:'',type:'achat',prodId:p.id});
   return '« '+c.name+' », rubrique '+po.name;}
 function shSiteChange(){shCur=document.getElementById('sh-site').value;const x=shSite();if(!x)return;
   const u=shData().tpl[x.id]||'',t=u||x.tpl;document.getElementById('sh-tpl').value=u;
@@ -3163,34 +3167,63 @@ async function shDelSite(){const x=shSite();if(!x||!await uiConfirm('Supprimer �
 function shPrice(from){const k=1+toNum(document.getElementById('sh-tva').value)/100,ht=document.getElementById('sh-ht'),ttc=document.getElementById('sh-ttc');
   const f=n=>n?(Math.round(n*100)/100).toFixed(2).replace('.',','):'';
   if(from==='ht')ttc.value=f(toNum(ht.value)*k);else ht.value=f(toNum(ttc.value)/k);}
-function shSaveProd(){const g=k=>document.getElementById('sh-'+k).value.trim();const nom=g('pn');let ht=toNum(g('ht')),ttc=toNum(g('ttc'));
+function shProdKey(p){const f=shKey(p.fournisseur||'');return p.ref?'r:'+shKey(p.ref).replace(/\s+/g,'')+'|'+f:'n:'+shKey(p.nom).replace(/[^a-z0-9]/g,'')+'|'+f;}
+function shDedupe(){const d=shData(),seen=new Set();const n0=d.prods.length;d.prods=d.prods.filter(p=>{const k=shProdKey(p);if(seen.has(k))return false;seen.add(k);return true;});if(d.prods.length!==n0)sv();}
+async function shSaveProd(){const g=k=>document.getElementById('sh-'+k).value.trim();const nom=g('pn');let ht=toNum(g('ht')),ttc=toNum(g('ttc'));
   if(!nom||!(ttc>0)){notif('⚠️ Indiquez au moins le produit et son prix');return;}
   const cid=g('ch'),pid=g('po'),q=toNum(g('qt'));
   if(cid&&!pid){notif('⚠️ Choisissez la rubrique');return;}if(cid&&!(q>0)){notif('⚠️ Indiquez la quantité');return;}
-  const pr={id:uid(),nom,ref:g('pr'),unite:g('pu'),ht,ttc,tva:toNum(g('tva')),url:shUrl(g('pl')),fournisseur:shSite()?.nm||''};
-  shData().prods.unshift(pr);const ou=cid?shAdd(pr,cid,pid,q):null;
+  let pr={id:uid(),nom,ref:g('pr'),unite:g('pu'),ht,ttc,tva:toNum(g('tva')),url:shUrl(g('pl')),fournisseur:shSite()?.nm||''};
+  const old=shData().prods.find(x=>shProdKey(x)===shProdKey(pr));let msg;
+  if(old){const chg=Math.abs(old.ttc-pr.ttc)>0.004||Math.abs(old.ht-pr.ht)>0.004;const was=old.ttc;Object.assign(old,{ht:pr.ht,ttc:pr.ttc,tva:pr.tva,unite:pr.unite});if(pr.url)old.url=pr.url;if(pr.ref&&!old.ref)old.ref=pr.ref;pr=old;
+    msg=chg?'🔄 Produit déjà enregistré : prix mis à jour ('+fmt(was)+' → '+fmt(old.ttc)+' TTC)':'ℹ️ Ce produit est déjà enregistré, rien à changer';}
+  else{shData().prods.unshift(pr);msg='✅ Produit enregistré';}
+  let ou=null;if(cid){const c=db.chantiers.find(x=>x.id===cid),po=c.postes.find(x=>x.id===pid);ou=await shAdd(pr,cid,po?po.name:'Fournitures',q);}
   sv();['pn','pr','ht','ttc','pl'].forEach(k=>document.getElementById('sh-'+k).value='');document.getElementById('sh-qt').value='1';shPostes();shList();
-  document.getElementById('sh-ai').textContent=ou?'✅ Ajouté au chantier '+ou+'.':'';notif(ou?'✅ Produit ajouté au chantier':'✅ Produit enregistré');}
-function shList(){const L=shData().prods,el=document.getElementById('sh-list');
+  document.getElementById('sh-ai').textContent=ou?'✅ Ajouté au chantier '+ou+'.':'';notif(ou?'✅ Produit ajouté au chantier':msg);}
+function shPoNames(cid,devisOn){const names=[],add=n=>{n=(n||'').trim();if(n&&!names.some(x=>shKey(x)===shKey(n)))names.push(n);};const c=db.chantiers.find(x=>x.id===cid);
+  if(devisOn&&dq)dq.lignes.forEach(l=>{if(!l.hon)add(l.lot);});if(c){c.dvPostes.forEach(p=>add(p.name));c.postes.forEach(p=>add(p.name));}add('Fournitures');return names;}
+function shRef(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);const el=g('t'),cur=el.value;
+  const N=shPoNames(g('ch').value,g('kd').checked),guess=shMatch(p.nom,N.map(n=>({name:n})));
+  el.innerHTML='<option value="">— Poste —</option>'+N.map(n=>`<option>${esc(n)}</option>`).join('');el.value=N.includes(cur)?cur:(guess?guess.name:'');}
+function shList(){shDedupe();const L=shData().prods,el=document.getElementById('sh-list');
   if(!L.length){el.innerHTML='<div class="dq-mut">Aucun produit enregistré.</div>';return;}
-  const opts='<option value="">— Ajouter à… —</option>'+db.chantiers.map(c=>`<optgroup label="${esc(c.name)}">`+c.postes.map(p=>`<option value="${c.id}|${p.id}">${esc(p.name)}</option>`).join('')+`<option value="${c.id}|new">+ Nouveau poste « Fournitures »</option></optgroup>`).join('')+(dq&&dq.lignes.length?`<option value="devis">📝 Devis en cours ${esc(dq.num||'')}</option>`:'');
-  el.innerHTML=L.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
+  const dqOk=!!(dq&&dq.lignes),dc=dq&&dq.chantierId&&db.chantiers.some(c=>c.id===dq.chantierId)?dq.chantierId:(shData().lastCh&&db.chantiers.some(c=>c.id===shData().lastCh)?shData().lastCh:(db.chantiers.length===1?db.chantiers[0].id:''));
+  const chs='<option value="">— Chantier —</option>'+db.chantiers.map(c=>`<option value="${c.id}" ${c.id===dc?'selected':''}>${esc(c.name)}</option>`).join('');
+  el.innerHTML=`<p class="reg-h" style="margin:0 0 4px">Cochez <b>📝 Devis</b> (ligne ajoutée au devis ouvert), <b>🧾 Facture</b> (achat enregistré dans les dépenses du chantier), ou les deux. Un produit déjà enregistré n'est pas ajouté deux fois : son prix est simplement mis à jour.</p>`
+  +L.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
     <div style="font-weight:600">${esc(p.nom)}</div>
     <div style="font-size:11px;color:var(--mut)">${esc([p.fournisseur,p.ref?'réf. '+p.ref:''].filter(Boolean).join(' · '))}</div>
     <div class="mono" style="margin:3px 0 6px">${fmt(p.ht)} HT · ${fmt(p.ttc)} TTC / ${esc(p.unite)}</div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
       <input id="q-${p.id}" type="text" inputmode="decimal" value="1" aria-label="Quantité" style="width:56px;padding:6px;border:1px solid var(--bdr);border-radius:6px">
-      <select id="t-${p.id}" style="flex:1;min-width:130px;padding:6px;border:1px solid var(--bdr);border-radius:6px">${opts}</select>
+      <select id="ch-${p.id}" onchange="shRef('${p.id}')" style="flex:1;min-width:130px;padding:6px;border:1px solid var(--bdr);border-radius:6px">${chs}</select></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;font-size:13px">
+      <label style="display:flex;gap:5px;align-items:center;${dqOk?'':'opacity:.5'}"><input type="checkbox" id="kd-${p.id}" ${dqOk?'':'disabled'} onchange="shRef('${p.id}')"> 📝 Devis${dqOk?'':' <small>(aucun devis ouvert)</small>'}</label>
+      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="kf-${p.id}"> 🧾 Facture</label></div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <select id="t-${p.id}" aria-label="Poste" style="flex:1;min-width:130px;padding:6px;border:1px solid var(--bdr);border-radius:6px"></select>
       <button class="btn btn-p btn-sm" onclick="shUse('${p.id}')">Ajouter</button>
       ${p.url?`<button class="btn btn-s btn-sm" onclick="shOpen(shData().prods.find(x=>x.id==='${p.id}').url)">Fiche</button>`:''}
       <button class="dq-x" aria-label="Supprimer" onclick="shDelProd('${p.id}')">✕</button>
-    </div></div>`).join('');}
-function shUse(id){const p=shData().prods.find(x=>x.id===id),to=document.getElementById('t-'+id).value,q=toNum(document.getElementById('q-'+id).value);
-  if(!p)return;if(!to){notif('⚠️ Choisissez où l\'ajouter');return;}if(!(q>0)){notif('⚠️ Indiquez la quantité');return;}
-  if(to==='devis'){const c=tvaRate()===0?p.ttc:p.ht,n=normL({lot:'Fournitures',designation:p.nom,unite:p.unite,qte:q,mo:{eco:0,std:0,prem:0},fo:{eco:c,std:c,prem:c}});
-    n.produit={nom:p.nom,ref:p.ref,fournisseur:p.fournisseur,prix:p.ht,ttc:p.ttc,url:p.url};n.src='fournisseur';dq.lignes.push(n);dvRender();notif('📥 Ajouté au devis en cours');return;}
-  const [cid,pid]=to.split('|'),ou=shAdd(p,cid,pid,q);if(!ou)return;
-  sv();shList();shChantiers();notif('✅ Ajouté au chantier '+ou);}
+    </div></div>`).join('');
+  L.forEach(p=>shRef(p.id));}
+async function shUse(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);
+  const q=toNum(g('q').value),dv=g('kd').checked,fa=g('kf').checked,cid=g('ch').value,po=g('t').value;
+  if(!dv&&!fa){notif('⚠️ Cochez Devis, Facture ou les deux');return;}
+  if(!(q>0)){notif('⚠️ Indiquez la quantité');return;}
+  if(fa&&!cid){notif('⚠️ Choisissez le chantier');return;}
+  if(!po){notif('⚠️ Choisissez le poste');return;}
+  const out=[];
+  if(dv){if(!(dq&&dq.lignes)){notif('⚠️ Ouvrez d\'abord le devis');return;}
+    const k=shProdKey(p),hit=dq.lignes.find(l=>l.produit&&shProdKey({nom:l.produit.nom,ref:l.produit.ref,fournisseur:l.produit.fournisseur})===k),c=tvaRate()===0?p.ttc:p.ht;
+    if(hit){hit.fo={eco:c,std:c,prem:c};hit.produit={...hit.produit,prix:p.ht,ttc:p.ttc,url:p.url||hit.produit.url};out.push('prix mis à jour dans le devis (déjà présent)');}
+    else{const n=normL({lot:po,designation:p.nom,unite:p.unite,qte:q,mo:{eco:0,std:0,prem:0},fo:{eco:c,std:c,prem:c}});
+      n.produit={nom:p.nom,ref:p.ref,fournisseur:p.fournisseur,prix:p.ht,ttc:p.ttc,url:p.url};n.src='fournisseur';dq.lignes.push(n);out.push('ajouté au devis, poste « '+po+' »');}
+    dvRender();}
+  if(fa){const r=await shAdd(p,cid,po,q);if(r)out.push('ajouté au chantier '+r);else if(!dv)return;}
+  if(cid)shData().lastCh=cid;
+  sv();shList();shChantiers();notif('✅ '+out.join(' · '));}
 async function shDelProd(id){if(!await uiConfirm('Supprimer ce produit ?'))return;const d=shData();d.prods=d.prods.filter(x=>x.id!==id);sv();shList();}
 const SH_TOOL={name:'produit',description:'Enregistre le produit lu sur la capture.',input_schema:{type:'object',properties:{nom:{type:'string'},reference:{type:'string'},prix_ttc:{type:'number'},prix_ht:{type:'number'},unite:{type:'string',enum:['u','m²','ml','boîte','sac','lot']}},required:['nom']}};
 async function shRead(f){const box=document.getElementById('sh-ai');box.textContent='Lecture de la capture…';
