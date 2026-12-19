@@ -308,6 +308,7 @@ input[type=file]{display:none}
 .tsk-txt{flex:1;font-size:13px}
 .cv-sw{display:flex;gap:6px;margin-bottom:12px}.cv-sw button{flex:1;padding:9px 6px;border:1px solid var(--bdr);background:var(--sur);border-radius:8px;font:inherit;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}.cv-sw button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .mq-add{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mq-add input{flex:1 1 150px;min-width:0;padding:9px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--bg)}.mq-add select{padding:9px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--bg)}
+.tq{margin:0 0 10px}.tq-r{display:flex;gap:6px}.tq-r input{flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--sur)}.tq-chip{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:2px dashed var(--acc);border-radius:10px;background:var(--al);font-size:13px;cursor:grab;touch-action:none;user-select:none}.tq-chip small{display:block;color:var(--mut);font-size:11px}.tq-gh{position:fixed;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--acc);color:#fff;font-size:12px;max-width:70vw;box-shadow:0 4px 14px rgba(0,0,0,.3)}.tq-hot{outline:3px solid var(--acc);outline-offset:-3px;background:var(--al)}.mq-lr{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--bdr);font-size:13px}.mq-lr.done span.tx{text-decoration:line-through;color:var(--mut)}.mq-lr .d{font-size:11px;color:var(--mut)}.mq-lr .late{color:var(--red,#b3261e);font-weight:600}
 .mq-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mq-f button{padding:5px 11px;border:1px solid var(--bdr);background:var(--sur);border-radius:16px;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}.mq-f button.on{background:var(--tx,#222);border-color:var(--tx,#222);color:#fff}
 .mq-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mq-q{border:2px solid var(--bdr);border-radius:12px;padding:8px;min-height:120px;background:var(--sur)}
@@ -965,11 +966,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       </div>
       <div class="acc-body" id="acc-cal">
   <div class="cv-sw"><button type="button" id="cv-b-cal" class="on" onclick="setCv('cal')">📅 Calendrier</button><button type="button" id="cv-b-mat" onclick="setCv('mat')">🎯 Matrice</button></div>
+  <div class="tq" id="tq"><div class="tq-r"><input type="text" id="tq-in" placeholder="Écrire ou dicter : livraison le 20 décembre à 16h…" onkeydown="if(event.key==='Enter')tqAdd()"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('tq-in',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="tqAdd()">➕</button></div><div id="tq-chip"></div></div>
   <div id="mq-wrap" style="display:none">
     <div class="mq-add"><input type="text" id="mq-in" placeholder="Ajouter une tâche…" onkeydown="if(event.key==='Enter')mqAdd()"><select id="mq-q"><option value="ui">🔥 Urgent &amp; important</option><option value="ip" selected>🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select><button type="button" class="btn btn-p btn-sm" onclick="mqAdd()">➕ Ajouter</button></div>
     <div class="mq-f" id="mq-f"></div>
     <div class="mq-g" id="mq-g"></div>
     <div id="mq-nc"></div>
+    <div class="card" style="margin-top:12px"><div class="card-title">✅ Tâches prévues</div><div class="mq-f" id="mq-lf"></div><div id="mq-list"></div></div>
   </div>
   <!-- CAL -->
   <div id="tab-cal">
@@ -1959,7 +1962,7 @@ function dictate(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechR
   if(dictRec){dictStop();return;}
   if(!SR){notif('Dictée non disponible ici : utilisez le micro du clavier');document.getElementById(id).focus();return;}
   const ta=document.getElementById(id),rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.continuous=false;
-  rec.onresult=e=>{const t=[...e.results].slice(e.resultIndex).map(r=>r[0].transcript.trim()).join(' ');if(t){ta.value=(ta.value.trim()?ta.value.trim()+' ':'')+t;ta.dispatchEvent(new Event('input'));}};
+  rec.onresult=e=>{const t=[...e.results].slice(e.resultIndex).map(r=>r[0].transcript.trim()).join(' ');if(t){ta.value=(ta.value.trim()?ta.value.trim()+' ':'')+t;ta.dispatchEvent(new Event('input'));ta.dispatchEvent(new Event('dictdone'));}};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){notif('⚠️ Autorisez le micro dans le navigateur');dictStop();}else if(e.error!=='no-speech'){notif('⚠️ Dictée interrompue');dictStop();}};
   // Une phrase par écoute : on relance tant que l'utilisateur n'a pas arrêté
   rec.onend=()=>{if(dictRec===rec){try{rec.start();}catch(e){dictStop();}}};
@@ -2077,7 +2080,7 @@ function renderCal(){
   for(let d=1;d<=dim;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds)||vdEvents(c).some(e=>e.date===ds);
-    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" onclick="selD('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}${vdMark(c,ds)}</div>`;
+    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" data-ds="${ds}" onclick="selD('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}${vdMark(c,ds)}</div>`;
   }
   if(selDate)renderDayT();
 }
@@ -2138,7 +2141,7 @@ function togT(tid){const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)retu
 // ═══ MATRICE (Eisenhower) ═══
 let cvView='cal',matCat='all';
 const QUADS=[['ui','🔥 Urgent & important','Faire maintenant'],['ip','🎯 Important, pas urgent','Planifier'],['up','⚡ Urgent, pas important','Déléguer'],['pn','🗑️ Ni urgent ni important','Éliminer']];
-function setCv(v){cvView=v;document.getElementById('tab-cal').style.display=v==='cal'?'':'none';document.getElementById('mq-wrap').style.display=v==='mat'?'':'none';document.getElementById('cv-b-cal').classList.toggle('on',v==='cal');document.getElementById('cv-b-mat').classList.toggle('on',v==='mat');if(v==='mat')renderMat();else renderCal();}
+function setCv(v){cvView=v;document.getElementById('tab-cal').style.display=v==='cal'?'':'none';document.getElementById('mq-wrap').style.display=v==='mat'?'':'none';document.getElementById('cv-b-cal').classList.toggle('on',v==='cal');document.getElementById('cv-b-mat').classList.toggle('on',v==='mat');tqChip();if(v==='mat')renderMat();else renderCal();}
 function mqCat(k){matCat=k;renderMat();}
 function mqTask(t){return `<div class="mq-t" onclick="openET('${t.id}')"><input type="checkbox" onclick="event.stopPropagation()" onchange="togT('${t.id}')"><span>${t.time?`<b>${esc(t.time)}</b> `:''}${esc(t.desc)}</span></div>`;}
 function renderMat(){
@@ -2147,10 +2150,78 @@ function renderMat(){
   const f=document.getElementById('mq-f');
   f.innerHTML=[['all','Toutes'],...Object.entries(CATS)].map(([k,l])=>`<button type="button" class="${matCat===k?'on':''}" onclick="mqCat('${k}')">${esc(l)}</button>`).join('');
   const open=c.tasks.filter(t=>!t.done&&(matCat==='all'||t.cat===matCat)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  g.innerHTML=QUADS.map(([k,l,s])=>{const L=open.filter(t=>t.q===k);return `<div class="mq-q ${k}"><h4>${l}<small>${s} · ${L.length}</small></h4>${L.length?L.map(mqTask).join(''):'<div class="mq-e">—</div>'}</div>`;}).join('');
+  g.innerHTML=QUADS.map(([k,l,s])=>{const L=open.filter(t=>t.q===k);return `<div class="mq-q ${k}" data-q="${k}"><h4>${l}<small>${s} · ${L.length}</small></h4>${L.length?L.map(mqTask).join(''):'<div class="mq-e">—</div>'}</div>`;}).join('');
   const nc=open.filter(t=>!['ui','ip','up','pn'].includes(t.q));
+  mqList(c);
   document.getElementById('mq-nc').innerHTML=nc.length?`<div class="mq-q nc"><h4>📥 À classer · ${nc.length}<small>Touchez une tâche pour choisir sa priorité</small></h4>${nc.map(mqTask).join('')}</div>`:'';
 }
+
+// ═══ SAISIE RAPIDE : écrire ou dicter une tâche ═══
+// Le texte est lu sur place (sans IA) : date, heure, priorité (matrice) et catégorie. Ce qui manque se règle en glissant le texte.
+const TQ_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const TQ_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+function tqIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function tqParse(txt,now){now=now||new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let x=' '+String(txt).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,"'")+' ';const cut=[];const take=(re,fn)=>{const m=x.match(re);if(!m)return false;cut.push(m[0]);x=x.replace(m[0],' ');fn(m);return true;};
+  const out={date:'',time:'',q:'',cat:''};const add=n=>{const d=new Date(t0);d.setDate(d.getDate()+n);return d;};
+  // priorité
+  if(!take(/ ni urgent(e)? ni important(e)? /,()=>out.q='pn'))
+  if(!take(/ (tres )?urgent(e)? (et|&|,) (tres )?important(e)? | important(e)? (et|&) urgent(e)? /,()=>out.q='ui'))
+  if(!take(/ important(e)?,? (mais )?(pas|non|peu) urgent(e)? /,()=>out.q='ip'))
+  if(!take(/ urgent(e)?,? (mais )?(pas|non|peu) important(e)? /,()=>out.q='up'))
+  if(!take(/ (tres |super )?urgent(e)? /,()=>out.q='ui'))
+  take(/ (tres )?important(e)? /,()=>out.q='ip');
+  // heure
+  if(!take(/ (?:a |vers )?(\d{1,2}) ?(?:h|heures?|:) ?(\d{2})?(?![a-z0-9])/,m=>{const h=+m[1],mi=+(m[2]||0);if(h<24&&mi<60)out.time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');}))
+    if(take(/ (?:a )?midi /,()=>out.time='12:00')){}else take(/ (?:a )?minuit /,()=>out.time='00:00');
+  // date
+  const yr=y=>{y=+y;return y<100?2000+y:y;};
+  if(!take(/ apres[- ]?demain /,()=>out.date=tqIso(add(2))))
+  if(!take(/ demain /,()=>out.date=tqIso(add(1))))
+  if(!take(/ (?:aujourd'?hui|ce jour|ce matin|cet apres-?midi|ce soir) /,()=>out.date=tqIso(t0)))
+  if(!take(/ dans (\d{1,3}) (jour|jours|semaine|semaines) /,m=>out.date=tqIso(add(+m[1]*(/sem/.test(m[2])?7:1)))))
+  if(!take(new RegExp(' (?:le )?(\\d{1,2})(?:er)? ('+TQ_MOIS.join('|')+')(?: (\\d{4}))? '),m=>{let y=m[3]?+m[3]:t0.getFullYear();let d=new Date(y,TQ_MOIS.indexOf(m[2]),+m[1]);if(!m[3]&&d<t0)d=new Date(y+1,TQ_MOIS.indexOf(m[2]),+m[1]);out.date=tqIso(d);}))
+  if(!take(/ (?:le )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))? /,m=>{let y=m[3]?yr(m[3]):t0.getFullYear();let d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<t0)d=new Date(y+1,+m[2]-1,+m[1]);out.date=tqIso(d);}))
+  if(!take(new RegExp(' ('+TQ_JOURS.join('|')+')( prochain)? '),m=>{const w=TQ_JOURS.indexOf(m[1]);let n=(w-t0.getDay()+7)%7;if(n===0)n=7;out.date=tqIso(add(n));}))
+  take(/ le (\d{1,2})(?:er)? /,m=>{let d=new Date(t0.getFullYear(),t0.getMonth(),+m[1]);if(d<t0)d=new Date(t0.getFullYear(),t0.getMonth()+1,+m[1]);out.date=tqIso(d);});
+  // catégorie
+  const n=' '+String(txt).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';
+  out.cat=/livraison|livrer|livre |livre\b|transporteur/.test(n)?'livraison':/\brdv\b|rendez-?vous|rencontre/.test(n)?'rdv':/commande|commander|acheter|achat|materiau|materiel|fournitures?/.test(n)?'mat':/ouvrier|artisan|equipe|main d'?oeuvre|sous-?traitant/.test(n)?'mano':'';
+  // texte propre : on retire la date, l'heure et la priorité déjà lues
+  let desc=String(txt).trim();
+  if(out.date||out.time||out.q){let d=' '+desc+' ';const strip=[/ ni urgent(e)? ni important(e)? /i,/ (tr[eè]s )?urgent(e)? (et|&|,) (tr[eè]s )?important(e)? /i,/ important(e)? (et|&) urgent(e)? /i,/ important(e)?,? (mais )?(pas|non|peu) urgent(e)? /i,/ urgent(e)?,? (mais )?(pas|non|peu) important(e)? /i,/ (tr[eè]s |super )?urgent(e)? /i,/ (tr[eè]s )?important(e)? /i,/ (?:à |a |vers )?\d{1,2} ?(?:h|heures?|:) ?(?:\d{2})?(?![a-zA-Z0-9]) /i,/ (?:à |a )?midi /i,/ (?:le )?\d{1,2}(?:er)? (janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)( \d{4})? /i,/ (?:le )?\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})? /i,/ apr[eè]s[- ]?demain /i,/ demain /i,/ (aujourd['’]?hui|ce jour) /i,/ dans \d{1,3} (jours?|semaines?) /i,/ (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)( prochain)? /i,/ le \d{1,2}(er)? /i];
+    for(let i=0;i<2;i++)strip.forEach(re=>{d=d.replace(re,' ');});
+    d=d.replace(/\s+/g,' ').replace(/^[\s,;.:-]+|[\s,;.:-]+$/g,'').replace(/\s+(le|à|a|pour|de|du)$/i,'').trim();if(d.length>=3)desc=d;}
+  out.desc=desc.charAt(0).toUpperCase()+desc.slice(1);return out;}
+let tqPend=null;
+function tqLabel(p,withMissing){const a=[];if(p.date)a.push('📅 '+p.date.split('-').reverse().join('/'));if(p.time)a.push('⏰ '+p.time);if(p.q){const Q=QUADS.find(z=>z[0]===p.q);if(Q)a.push(Q[1]);}if(p.cat)a.push(CATS[p.cat]);return a.join(' · ');}
+function tqAdd(){dictStop();const inp=document.getElementById('tq-in'),txt=inp.value.trim();if(!txt){notif('⚠️ Écrivez ou dictez la tâche');return;}
+  const c=getC();if(!c)return;const p=tqParse(txt);inp.value='';
+  const need=cvView==='mat'?!p.q:!p.date;
+  if(!need){tqCreate(p);return;}
+  tqPend=p;tqChip();notif(cvView==='mat'?'👆 Glissez le texte sur la bonne case':'👆 Glissez le texte sur la bonne date');}
+function tqChip(){const el=document.getElementById('tq-chip');if(!el)return;if(!tqPend){el.innerHTML='';return;}
+  const p=tqPend;el.innerHTML=`<div class="tq-chip" onpointerdown="tqDrag(event)"><span style="font-size:20px">✋</span><div style="flex:1;min-width:0"><b>${esc(p.desc)}</b><small>${esc(tqLabel(p))||'—'}<br>${cvView==='mat'?'Glissez-le sur une case de la matrice':'Glissez-le sur une date du calendrier'}</small></div><button type="button" class="ib del" onpointerdown="event.stopPropagation()" onclick="tqPend=null;tqChip()">✕</button></div>`;}
+function tqCreate(p,over){const c=getC();if(!c)return;over=over||{};const t={id:uid(),date:over.date||p.date||tqIso(new Date()),desc:p.desc,cat:p.cat||(matCat==='all'?'general':matCat),time:p.time||'',note:'',q:over.q||p.q||'',done:false};
+  (c.tasks=c.tasks||[]).push(t);const d=new Date(t.date+'T12:00:00');calM=d.getMonth();calY=d.getFullYear();if(cvView==='cal')selDate=t.date;
+  tqPend=null;tqChip();sv();renderCal();renderAllTasks();if(cvView==='cal')selD(t.date);
+  notif('✅ '+t.desc+' — '+tqLabel(t));}
+function tqDrag(e){if(!tqPend)return;e.preventDefault();const chip=e.currentTarget,g=document.createElement('div');g.className='tq-gh';g.textContent=tqPend.desc;document.body.appendChild(g);
+  let hot=null,py=0,raf=0,moved=false;const x0=e.clientX,y0=e.clientY;const loop=()=>{if(moved){if(py>innerHeight-80)scrollBy(0,14);else if(py<85)scrollBy(0,-14);}raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);const at=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest(cvView==='mat'?'[data-q]':'[data-ds]');};
+  const mv=ev=>{py=ev.clientY;if(Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)>25)moved=true;g.style.left=Math.min(ev.clientX+12,innerWidth-120)+'px';g.style.top=(ev.clientY-34)+'px';const t=at(ev.clientX,ev.clientY);if(t!==hot){if(hot)hot.classList.remove('tq-hot');hot=t;if(hot)hot.classList.add('tq-hot');}};
+  const up=ev=>{cancelAnimationFrame(raf);window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);g.remove();const t=at(ev.clientX,ev.clientY);if(hot)hot.classList.remove('tq-hot');
+    if(t&&ev.type==='pointerup'){if(t.dataset.q)tqCreate(tqPend,{q:t.dataset.q});else tqCreate(tqPend,{date:t.dataset.ds});}};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);mv(e);}
+document.getElementById('tq-in').addEventListener('dictdone',()=>{tqAdd();});
+// Liste des tâches sous la matrice
+let mqSc='today';
+function mqScope(k){mqSc=k;renderMat();}
+function mqList(c){const f=document.getElementById('mq-lf'),el=document.getElementById('mq-list');if(!f||!el)return;const ts=tqIso(new Date());
+  f.innerHTML=[['today',"Aujourd'hui"],['all','Toutes']].map(([k,l])=>`<button type="button" class="${mqSc===k?'on':''}" onclick="mqScope('${k}')">${l}</button>`).join('');
+  let L=(c.tasks||[]).filter(t=>matCat==='all'||t.cat===matCat);
+  if(mqSc==='today')L=L.filter(t=>t.date===ts||(t.date<ts&&!t.done));
+  L.sort((a,b)=>(a.done-b.done)||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  el.innerHTML=L.length?L.map(t=>{const late=!t.done&&t.date<ts;const Q=QUADS.find(z=>z[0]===t.q);return `<div class="mq-lr ${t.done?'done':''}"><input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')"><div style="flex:1;min-width:0"><span class="tx">${esc(t.desc)}</span><div class="d"><span class="${late?'late':''}">${late?'En retard · ':''}${t.date.split('-').reverse().join('/')}${t.time?' '+esc(t.time):''}</span> · ${esc(CATS[t.cat]||t.cat)}${Q?' · '+Q[1]:''}</div></div><button class="ib" onclick="openET('${t.id}')">✏️</button></div>`;}).join(''):`<p style="color:var(--mut);font-size:13px;text-align:center;padding:10px">${mqSc==='today'?"Rien de prévu aujourd'hui":'Aucune tâche prévue'}</p>`;}
 function mqAdd(){
   const inp=document.getElementById('mq-in');const desc=inp.value.trim();if(!desc){notif('⚠️ Écrivez la tâche');return;}
   const c=getC();if(!c)return;if(!c.tasks)c.tasks=[];
