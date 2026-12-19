@@ -804,6 +804,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
           <input type="text" id="pay-nt" placeholder="Note (facultatif)">
           <button class="btn btn-p btn-sm" onclick="payAdd()">+ Ajouter</button>
         </div>
+        <button class="btn btn-s btn-sm" style="margin-top:6px" onclick="rcOpen(null)">📎 Encaissement avec preuve (capture de mail, SMS, chèque)</button>
         <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">📅 ACOMPTES PLANIFIÉS · rappel client 2 jours avant</div>
         <div id="ech-list"></div>
         <div class="pay-form">
@@ -812,6 +813,17 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
           <input type="text" id="ech-lb" placeholder="Libellé (ex. acompte 2 au carrelage)">
           <button class="btn btn-p btn-sm" onclick="echAdd()">+ Planifier</button>
         </div>
+        <details class="ech-plan" id="ech-plan" style="margin-top:10px" ontoggle="if(this.open)echPlanInit()"><summary style="cursor:pointer;font-weight:600;font-size:13px">📅 Créer plusieurs acomptes d'un coup</summary>
+          <div class="pay-form" style="margin-top:8px">
+            <label class="eq-l">Nombre d'acomptes<select id="ep-n" onchange="echPlanPrev()"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label class="eq-l">Premier acompte le<input type="date" id="ep-d" onchange="echPlanPrev()"></label>
+            <label class="eq-l">Ensuite tous les<select id="ep-i" onchange="echPlanPrev()"><option value="7">7 jours</option><option value="15">15 jours</option><option value="30" selected>1 mois</option></select></label>
+            <label class="eq-l">Montant total à répartir €<input type="number" id="ep-t" min="0" step="0.01" inputmode="decimal" oninput="echPlanPrev()"></label>
+            <label class="eq-l" style="flex-basis:100%">Répartition<select id="ep-r" onchange="echPlanPrev()"><option value="eq">Parts égales</option><option value="40">Le premier acompte à 40 %, le reste en parts égales</option><option value="30">Le premier acompte à 30 %, le reste en parts égales</option></select></label>
+          </div>
+          <div id="ep-prev" class="dq-mut" style="margin:6px 0"></div>
+          <button class="btn btn-p btn-sm" onclick="echPlanGo()">✅ Créer ces acomptes</button>
+        </details>
       </div>
     </div>
 
@@ -1092,6 +1104,28 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <button class="btn btn-s" onclick="cM('m-at')">Annuler</button>
     <button class="btn btn-p" onclick="saveTsk()">➕ Ajouter</button>
   </div>
+</div></div>
+
+<!-- ENCAISSEMENT REÇU + PREUVE -->
+<div class="mbg" id="m-rc"><div class="modal">
+  <div class="modal-title" id="rc-t">Acompte reçu</div>
+  <p class="dq-mut" id="rc-i" style="margin-bottom:8px"></p>
+  <div class="fr" id="rc-tyw"><div class="fg"><label>Type</label><select id="rc-ty"><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select></div></div>
+  <div class="fr"><div class="fg"><label>Montant reçu €</label><input type="number" id="rc-mt" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Date de réception</label><input type="date" id="rc-dt"></div></div>
+  <div class="fr"><div class="fg"><label>Mode</label><select id="rc-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select></div><div class="fg"><label>Note</label><input type="text" id="rc-nt"></div></div>
+  <div style="margin:10px 0">
+    <button type="button" class="btn btn-s btn-sm" onclick="document.getElementById('fi-rc').click()">📎 Joindre une capture (mail, SMS, chèque)</button>
+    <input type="file" id="fi-rc" accept="image/*" style="display:none">
+    <div id="rc-pv" style="margin-top:8px"></div>
+    <button type="button" class="btn btn-s btn-sm" id="rc-ai" style="display:none;margin-top:6px" onclick="rcRead()">🤖 Lire la capture et remplir les champs</button>
+    <div id="rc-st" class="dq-mut" style="margin-top:6px;min-height:16px"></div>
+  </div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-rc')">Annuler</button><button class="btn btn-p" onclick="rcSave()">✅ Enregistrer</button></div>
+</div></div>
+<div class="mbg" id="m-pv"><div class="modal" style="max-width:560px">
+  <div class="modal-title">📎 Preuve de paiement</div>
+  <div id="pv-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-pv')">Fermer</button><a class="btn btn-p" id="pv-dl" download="preuve-paiement.jpg">⬇️ Télécharger</a></div>
 </div></div>
 
 <!-- EDIT TASK -->
@@ -2428,9 +2462,57 @@ function echStat(e){if(e.recu)return{t:'Reçu',c:'b-ok'};const j=dJ(e.date);retu
 function echAdd(){const c=getC();if(!c)return;const dt=document.getElementById('ech-dt').value,mt=parseFloat(document.getElementById('ech-mt').value)||0;if(!dt||mt<=0){notif('⚠️ Date et montant requis');return;}
   (c.echeances=c.echeances||[]).push({id:uid(),date:dt,montant:mt,label:document.getElementById('ech-lb').value.trim()||'Acompte',recu:false});['ech-dt','ech-mt','ech-lb'].forEach(i=>document.getElementById(i).value='');sv();renderEch();renderCal();notif('📅 Acompte planifié');}
 async function echDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet acompte planifié ?'))return;c.echeances=(c.echeances||[]).filter(e=>e.id!==id);sv();renderEch();renderCal();}
-function echRecu(id){const c=getC();const e=c&&(c.echeances||[]).find(x=>x.id===id);if(!e)return;e.recu=true;c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:tod(),montant:e.montant,type:'acompte',mode:'Virement',note:e.label});sv();renderDetail();notif('✅ Acompte enregistré dans les encaissements');}
+function echRecu(id){rcOpen(id);}
+function echUndo(id){const c=getC();const e=c&&(c.echeances||[]).find(x=>x.id===id);if(!e)return;
+  const p=(c.paiements||[]).find(x=>x.echId===id)||(c.paiements||[]).find(x=>!x.echId&&x.type==='acompte'&&x.note===e.label&&x.montant===e.montant);
+  uiConfirm('Annuler la réception de cet acompte ?'+(p?'\n\nL\'encaissement correspondant sera retiré.':'')).then(ok=>{if(!ok)return;if(p)c.paiements=c.paiements.filter(x=>x!==p);e.recu=false;sv();renderDetail();});}
+// ═══ Encaissement reçu : montant, date, mode et preuve (capture de mail, SMS ou chèque) ═══
+let rcE=null,rcProof=null;
+function rcOpen(eid){const c=getC();if(!c)return;rcE=eid?(c.echeances||[]).find(x=>x.id===eid):null;rcProof=null;
+  document.getElementById('rc-t').textContent=rcE?'Acompte reçu':'Encaissement';
+  document.getElementById('rc-i').textContent=rcE?rcE.label+' · prévu '+fmt(rcE.montant)+' le '+D8(rcE.date):'Notez ce que le client a versé. Une capture de son mail ou de son SMS sert de preuve.';
+  document.getElementById('rc-tyw').style.display=rcE?'none':'';document.getElementById('rc-ty').value='acompte';
+  document.getElementById('rc-mt').value=rcE?rcE.montant:'';document.getElementById('rc-dt').value=tod();document.getElementById('rc-mo').value='Virement';document.getElementById('rc-nt').value=rcE?rcE.label:'';
+  document.getElementById('rc-pv').innerHTML='';document.getElementById('rc-ai').style.display='none';document.getElementById('rc-st').textContent='';oM('m-rc');}
+async function rcFile(f){if(!f)return;const st=document.getElementById('rc-st');
+  if(JSON.stringify(db).length>4.2e6){st.textContent='⚠️ La mémoire de l\'application est presque pleine : exportez vos données avant d\'ajouter d\'autres preuves.';return;}
+  try{const r=await shrinkP(f,1000,0.6);const b=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());
+    rcProof={d:r.d,at:new Date().toISOString(),h:[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)};
+    document.getElementById('rc-pv').innerHTML=`<img src="data:image/jpeg;base64,${r.d}" alt="Preuve" style="max-width:100%;max-height:220px;border:1px solid var(--bdr);border-radius:8px">`;
+    document.getElementById('rc-ai').style.display='inline-flex';st.textContent='Capture jointe. Vous pouvez la faire lire par l\'IA ou remplir les champs vous-même.';
+  }catch(e){st.textContent='❌ '+e.message;}}
+async function rcRead(){if(!rcProof)return;const st=document.getElementById('rc-st');st.textContent='Lecture de la capture…';
+  try{const prompt='Cette image est la capture d\'un mail, d\'un SMS, d\'une notification bancaire ou d\'un chèque qui confirme un paiement reçu d\'un client. Réponds UNIQUEMENT en JSON valide sans backticks : {"montant":0,"date":"AAAA-MM-JJ ou null","payeur":"nom de la personne qui paie ou null","mode":"Virement, Chèque, Espèces, Carte ou null","reference":"libellé ou référence ou null"}. N\'invente rien : mets null si ce n\'est pas écrit sur l\'image. La date doit être écrite sur l\'image.';
+    const r=parseAIJSON(await apiCall([{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:rcProof.d}},{type:'text',text:prompt}]}]));
+    const m=toNum(r.montant);if(m>0)document.getElementById('rc-mt').value=m;if(/^\d{4}-\d\d-\d\d$/.test(r.date||''))document.getElementById('rc-dt').value=r.date;
+    if(['Virement','Chèque','Espèces','Carte'].includes(r.mode))document.getElementById('rc-mo').value=r.mode;
+    const nt=[r.payeur&&'de '+r.payeur,r.reference].filter(Boolean).join(' · ');if(nt){const n=document.getElementById('rc-nt');n.value=[n.value,nt].filter(Boolean).join(' — ');}
+    const diff=rcE&&m>0&&Math.abs(m-rcE.montant)>0.004?' ⚠️ Le montant lu ('+fmt(m)+') diffère du montant prévu ('+fmt(rcE.montant)+').':'';
+    st.textContent='Vérifiez les champs avant d\'enregistrer.'+diff;
+  }catch(e){st.textContent='❌ '+e.message;}}
+function rcSave(){const c=getC();if(!c)return;const m=parseFloat(String(document.getElementById('rc-mt').value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez le montant reçu');return;}
+  const p={id:uid(),date:document.getElementById('rc-dt').value||tod(),montant:Math.round(m*100)/100,type:rcE?'acompte':document.getElementById('rc-ty').value,mode:document.getElementById('rc-mo').value,note:document.getElementById('rc-nt').value.trim()};
+  if(rcProof){p.preuve=rcProof.d;p.preuveAt=rcProof.at;p.preuveHash=rcProof.h;}if(rcE)p.echId=rcE.id;
+  c.paiements=c.paiements||[];c.paiements.push(p);if(rcE)rcE.recu=true;sv();cM('m-rc');renderDetail();notif('✅ Encaissement enregistré'+(rcProof?' avec sa preuve':''));}
+function rcView(id){const c=getC();const p=c&&(c.paiements||[]).find(x=>x.id===id);if(!p||!p.preuve)return;
+  document.getElementById('pv-body').innerHTML=`<img src="data:image/jpeg;base64,${p.preuve}" alt="Preuve" style="max-width:100%;border:1px solid var(--bdr);border-radius:8px"><p class="dq-mut" style="margin-top:8px">Encaissement de ${fmt(p.montant)} du ${D8(p.date)}. Capture jointe le ${new Date(p.preuveAt).toLocaleString('fr-FR')} · empreinte ${esc(p.preuveHash||'')}.<br>Gardez aussi l'original sur votre téléphone : cette copie est réduite.</p>`;
+  document.getElementById('pv-dl').href='data:image/jpeg;base64,'+p.preuve;oM('m-pv');}
+document.getElementById('fi-rc').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';rcFile(f);});
+// ═══ Plusieurs acomptes d'un coup ═══
+function echPlanInit(){const c=getC();if(!c)return;const S=payStats(c);const att=(c.echeances||[]).filter(e=>!e.recu).reduce((a,e)=>a+e.montant,0);
+  if(!document.getElementById('ep-d').value){const d=new Date();d.setDate(d.getDate()+7);document.getElementById('ep-d').value=d.toISOString().slice(0,10);}
+  const t=document.getElementById('ep-t');if(!t.value){const r=Math.round((S.reste-att)*100)/100;if(r>0)t.value=r;}echPlanPrev();}
+function echPlanCalc(){const n=parseInt(document.getElementById('ep-n').value),tot=parseFloat(document.getElementById('ep-t').value)||0,d0=document.getElementById('ep-d').value,iv=document.getElementById('ep-i').value,rep=document.getElementById('ep-r').value;
+  if(!d0||!(tot>0))return[];const first=rep==='eq'?tot/n:tot*parseInt(rep)/100,rest=(tot-first)/(n-1||1);const A=[];let cum=0;
+  for(let i=0;i<n;i++){let m=Math.round((i===0?first:rest)*100)/100;if(i===n-1)m=Math.round((tot-cum)*100)/100;cum+=m;
+    const d=new Date(d0+'T12:00:00');if(iv==='30'){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));}else d.setDate(d.getDate()+i*parseInt(iv));
+    A.push({date:d.toISOString().slice(0,10),montant:m,label:'Acompte '+(i+1)+'/'+n});}
+  return A;}
+function echPlanPrev(){const A=echPlanCalc();document.getElementById('ep-prev').innerHTML=A.length?A.map(a=>D8(a.date)+' · <b>'+fmt(a.montant)+'</b> · '+a.label).join('<br>'):'Indiquez la date du premier acompte et le montant total.';}
+function echPlanGo(){const c=getC();if(!c)return;const A=echPlanCalc();if(!A.length){notif('⚠️ Indiquez la date et le montant total');return;}
+  c.echeances=c.echeances||[];A.forEach(a=>c.echeances.push({id:uid(),...a,recu:false}));sv();document.getElementById('ep-t').value='';document.getElementById('ech-plan').open=false;renderDetail();notif('📅 '+A.length+' acomptes planifiés');}
 function renderEch(){const c=getC();if(!c)return;const L=[...(c.echeances||[])].sort((a,b)=>a.date.localeCompare(b.date));
-  document.getElementById('ech-list').innerHTML=L.length?L.map(e=>{const st=echStat(e);return`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(e.date)}</span><span style="flex:1">${esc(e.label)} · <b>${fmt(e.montant)}</b><div><span class="badge ${st.c}">${st.t}</span></div></span>${e.recu?'':`<button class="btn btn-s btn-sm" onclick="echRecu('${e.id}')">✅ Reçu</button><button class="btn btn-s btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Rappel</button>`}<button class="ib del" onclick="echDel('${e.id}')">✕</button></div>`;}).join(''):'<div class="dq-mut">Aucun acompte planifié.</div>';}
+  document.getElementById('ech-list').innerHTML=L.length?L.map(e=>{const st=echStat(e);return`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(e.date)}</span><span style="flex:1">${esc(e.label)} · <b>${fmt(e.montant)}</b><div><span class="badge ${st.c}">${st.t}</span></div></span>${e.recu?`<button class="ib" title="Annuler la réception" onclick="echUndo('${e.id}')">↩</button>`:`<button class="btn btn-s btn-sm" onclick="echRecu('${e.id}')">✅ Reçu</button><button class="btn btn-s btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Rappel</button>`}<button class="ib del" onclick="echDel('${e.id}')">✕</button></div>`;}).join(''):'<div class="dq-mut">Aucun acompte planifié.</div>';}
 function rappelsDus(){const R=[];db.chantiers.forEach(c=>(c.echeances||[]).forEach(e=>{if(!e.recu&&dJ(e.date)<=2)R.push({c,e});}));return R.sort((a,b)=>a.e.date.localeCompare(b.e.date));}
 function rappelsHtml(){const R=rappelsDus();if(!R.length)return'';return`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
 // ═══ MESSAGE PRÉPARÉ (aucun envoi automatique : l'artisan l'envoie depuis sa messagerie) ═══
@@ -2523,12 +2605,12 @@ function renderPay(){const c=getC();if(!c)return;renderTva();c.paiements=c.paiem
   if(!S.enc){b.textContent='Rien encaissé';b.className='badge b-neu';}else if(S.dv&&S.reste<=0.005){b.textContent='Soldé';b.className='badge b-ok';}else{b.textContent=S.dv?fmt(S.reste)+' à encaisser':'—';b.className='badge b-neu';}
   document.getElementById('pay-sum').innerHTML=`<div>Devis TTC<b>${S.dv?fmt(S.dv):'—'}</b></div><div>Encaissé<b style="color:var(--grn)">${fmt(S.enc)}</b></div><div>Reste à encaisser<b>${S.dv?fmt(S.reste):'—'}</b></div><div>Trésorerie du chantier<b style="color:${S.treso<0?'var(--red)':'var(--grn)'}">${fmt(S.treso)}</b></div>`;
   const L=[...c.paiements].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  document.getElementById('pay-list').innerHTML=L.length?L.map(p=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1"><b>${PTY[p.type]||esc(p.type)}</b> · ${esc(p.mode)}${p.note?` · <span style="color:var(--mut)">${esc(p.note)}</span>`:''}</span><span class="mono" style="font-weight:600">${fmt(p.montant)}</span><button class="ib del" onclick="payDel('${p.id}')">✕</button></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucun encaissement. Saisissez ici les acomptes reçus du client.</p>`;
+  document.getElementById('pay-list').innerHTML=L.length?L.map(p=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1"><b>${PTY[p.type]||esc(p.type)}</b> · ${esc(p.mode)}${p.note?` · <span style="color:var(--mut)">${esc(p.note)}</span>`:''}</span><span class="mono" style="font-weight:600">${fmt(p.montant)}</span>${p.preuve?`<button class="ib" title="Voir la preuve" onclick="rcView('${p.id}')">📎</button>`:''}<button class="ib del" onclick="payDel('${p.id}')">✕</button></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucun encaissement. Saisissez ici les acomptes reçus du client.</p>`;
   if(!document.getElementById('pay-dt').value)document.getElementById('pay-dt').value=tod();}
 function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document.getElementById('pay-mt').value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez un montant');return;}
   c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:document.getElementById('pay-dt').value||tod(),montant:Math.round(m*100)/100,type:document.getElementById('pay-ty').value,mode:document.getElementById('pay-mo').value,note:document.getElementById('pay-nt').value.trim()});
   document.getElementById('pay-mt').value='';document.getElementById('pay-nt').value='';sv();renderPay();renderTva();notif('💶 Encaissement enregistré');}
-async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet encaissement ?'))return;c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();}
+async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet encaissement ?'))return;const q=c.paiements.find(p=>p.id===id);if(q&&q.echId){const e=(c.echeances||[]).find(x=>x.id===q.echId);if(e)e.recu=false;}c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();renderEch();}
 
 // ═══ DÉPENSES (vue d'ensemble) ═══
 function renderDep(){const c=getC();if(!c)return;renderTva();
