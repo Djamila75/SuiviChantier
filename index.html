@@ -3267,7 +3267,7 @@ function dpAgg(c){const R={mat:{},mo:{},st:{},four:{}};
   const add=(k,lab,l,txt)=>{const o=R[k][lab]=R[k][lab]||{t:0,L:[]};o.t+=l.m;o.L.push({txt,m:l.m,d:l.d});};
   const nm=id=>{const p=c.dvPostes.find(x=>x.id===id);return p?(p.emoji||'🔨')+' '+p.name:null;};
   c.postes.forEach(po=>po.lignes.forEach(l=>add('mat',(po.emoji||'🔨')+' '+po.name,{m:l.montant,d:l.date},l.desc||'')));
-  c.mano.forEach(l=>{const k=l.kind==='st'?'st':l.kind==='four'?'four':'mo';let ids=l.postes&&l.postes.length?l.postes:(l.ouvrierId&&((c.ouvriers||[]).find(o=>o.id===l.ouvrierId)||{}).postes)||[];ids=ids.filter(i=>nm(i));
+  c.mano.forEach(l=>{const k=l.kind==='st'?'st':l.kind==='four'?'four':'mo';let ids=l.postes&&l.postes.length?l.postes:(l.ouvrierId&&((c.ouvriers||[]).find(o=>o.id===l.ouvrierId)||{}).postes)||[];ids=ids.filter(i=>nm(i));if(!ids.length){const o=l.ouvrierId&&(c.ouvriers||[]).find(x=>x.id===l.ouvrierId);const mt=IV_NORM((o&&o.role)||l.metier||'');const r=mt.replace(/[^a-z]/g,'').slice(0,4);if(r.length>=4){const hit=c.dvPostes.filter(p=>IV_NORM(p.name).includes(r));if(hit.length)ids=[hit[0].id];}}
     const txt=(l.source||l.desc||'')+(l.metier?' · '+l.metier:'');
     if(!ids.length)add(k,'Sans poste',{m:l.montant,d:l.date},txt);else ids.forEach(i=>add(k,nm(i),{m:r2(l.montant/ids.length),d:l.date},txt+(ids.length>1?' (réparti)':'')));});
   return R;}
