@@ -170,6 +170,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .dq-fck{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer}.dq-fck input{width:16px;height:16px;accent-color:var(--acc)}
 .dq-add{background:none;border:1px dashed var(--bdr);border-radius:7px;width:100%;padding:7px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--acc);font-weight:600;cursor:pointer;margin-bottom:4px}
 .dq-mut{font-size:11px;color:var(--mut)}
+.vd-mk{position:absolute;left:2px;bottom:1px;font-size:9px;line-height:1}
 .dq-l2 label.dim input{opacity:.4;text-decoration:line-through}
 .dq-rub{font-weight:700;margin:16px 0 8px;font-size:14px}.dq-bloc{border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:8px}.dq-bloc .dq-add{margin-top:8px}.dq-bt{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
 .dq-l2 select{width:100%;padding:6px;border:1px solid var(--bdr);border-radius:5px;font-size:12px;font-family:'DM Sans',sans-serif;background:var(--sur)}
@@ -784,6 +785,26 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       </div>
     </div>
 
+    <!-- VALIDATION DU DEVIS -->
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc('acc-vd')">
+        <div class="acc-hdr-l">✍️ Validation du devis <span id="vd-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
+        <span id="acc-vd-chev">▾</span>
+      </div>
+      <div class="acc-body" id="acc-vd">
+        <div id="vd-box"></div>
+        <div class="fr"><div class="fg"><label>Devis envoyé le</label><input type="date" id="vd-env" onchange="vdSave()"></div><div class="fg"><label>Devis validé (signé) le</label><input type="date" id="vd-sig" onchange="vdSave()"></div></div>
+        <div class="fg"><label>Où le devis a-t-il été signé ?</label><select id="vd-lieu" onchange="vdSave()"><option value="">À choisir</option><option value="domicile">Chez le client (hors de mes locaux)</option><option value="distance">À distance (mail, signature en ligne)</option><option value="local">Dans mes locaux ou magasin</option></select></div>
+        <label class="eq-l" style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:500"><input type="checkbox" id="vd-ant" style="width:auto;margin-top:2px" onchange="vdSave()"><span>Le client demande par écrit de commencer avant la fin du délai</span></label>
+        <div class="fg" style="margin-top:8px"><label>Relancer le devis non validé tous les</label><select id="vd-rj" onchange="vdSave()"><option value="3">3 jours</option><option value="7">7 jours</option><option value="10">10 jours</option><option value="14">14 jours</option></select></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-p btn-sm" onclick="vdToday()">✍️ Signé aujourd’hui</button>
+          <button class="btn btn-s btn-sm" onclick="vdRel()">✉️ Préparer une relance</button>
+          <button class="btn btn-s btn-sm" onclick="vdRefus()" id="vd-bref">❌ Refusé par le client</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ENCAISSEMENTS ACCORDION -->
     <div class="acc">
       <div class="acc-hdr" onclick="toggleAcc('acc-pay')">
@@ -1341,7 +1362,7 @@ function createC(){
 
 // ═══ EDIT CHANTIER ═══
 function openEC(){const c=getC();if(!c)return;clList();document.getElementById('ec-nm').value=c.name;document.getElementById('ec-cl').value=c.client||'';document.getElementById('ec-ml').value=c.clientMail||'';document.getElementById('ec-tl').value=c.clientTel||'';document.getElementById('ec-ad').value=c.addr||'';document.getElementById('ec-dt').value=c.startDate||'';oM('m-ec');}
-function saveEC(){const c=getC();if(!c)return;c.name=document.getElementById('ec-nm').value.trim()||c.name;c.client=document.getElementById('ec-cl').value.trim();c.clientMail=document.getElementById('ec-ml').value.trim();c.clientTel=document.getElementById('ec-tl').value.trim();c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
+async function saveEC(){const c=getC();if(!c)return;{const nd=document.getElementById('ec-dt').value;if(nd&&nd!==c.startDate&&!await vdGuard(c,nd,'Enregistrer cette date de démarrage'))return;}c.name=document.getElementById('ec-nm').value.trim()||c.name;c.client=document.getElementById('ec-cl').value.trim();c.clientMail=document.getElementById('ec-ml').value.trim();c.clientTel=document.getElementById('ec-tl').value.trim();c.addr=document.getElementById('ec-ad').value.trim();c.startDate=document.getElementById('ec-dt').value;sv();cM('m-ec');renderDetail();notif('✅ Mis à jour');}
 function delC(id){id=id||cId;const c=db.chantiers.find(x=>x.id===id);if(!c)return;
   askOK('Supprimer le chantier « '+c.name+' » ?','Ses dépenses, journées, encaissements et tâches seront supprimés. Vous pourrez le récupérer pendant 30 jours dans la corbeille, en bas de la liste des chantiers.','🗑️ Supprimer',()=>{
     const devisIds=(db.devis||[]).filter(d=>d.chantierId===id).map(d=>d.id);db.corbeille=trashList();db.corbeille.unshift({at:Date.now(),c,devisIds});
@@ -1381,7 +1402,7 @@ function renderDetail(){
   if(!dv){badge.textContent='Pas de devis';badge.className='badge b-neu';}
   else if(tot>dv){badge.textContent='Dépassé';badge.className='badge b-over';}
   else{badge.textContent=fmt(dv-tot)+' restant';badge.className='badge b-ok';}
-  renderDVView();renderDep();renderPay();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();dpRender();renderTotal();renderNotes(c);
+  renderDVView();renderDep();renderPay();renderVd();renderEch();renderAv();renderTva();renderPostes();renderEq();renderMano();dpRender();renderTotal();renderNotes(c);
 }
 
 // ═══ DEVIS VIEW ═══
@@ -1939,8 +1960,8 @@ function renderCal(){
   for(let i=0;i<dow;i++){const pv=new Date(calY,calM,1-dow+i);grid.innerHTML+=`<div class="cd om"><div class="cdn2">${pv.getDate()}</div></div>`;}
   for(let d=1;d<=dim;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds);
-    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" onclick="selD('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}</div>`;
+    const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds)||vdEvents(c).some(e=>e.date===ds);
+    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" onclick="selD('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}${vdMark(c,ds)}</div>`;
   }
   if(selDate)renderDayT();
 }
@@ -1951,7 +1972,7 @@ function renderDayT(){
   const c=getC();if(!c||!selDate)return;
   const tasks=(c.tasks||[]).filter(t=>t.date===selDate);
   const el=document.getElementById('tsk-day');
-  const ecH=ivDay(c,selDate)+(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
+  const ecH=vdDay(c,selDate)+ivDay(c,selDate)+(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
   if(!tasks.length){el.innerHTML=ecH||`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche ce jour</p>`;return;}
   el.innerHTML=ecH+tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
     <input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')">
@@ -2459,7 +2480,8 @@ function payStats(c){const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);const enc=
 // ═══ ACOMPTES PLANIFIÉS + RAPPELS ═══
 const dJ=ds=>Math.round((new Date(ds)-new Date(tod()))/864e5);
 function echStat(e){if(e.recu)return{t:'Reçu',c:'b-ok'};const j=dJ(e.date);return j<0?{t:'En retard de '+(-j)+' j',c:'b-over'}:j===0?{t:'Aujourd\'hui',c:'b-over'}:j<=2?{t:'Dans '+j+' j · rappel à envoyer',c:'b-over'}:{t:'Dans '+j+' j',c:'b-neu'};}
-function echAdd(){const c=getC();if(!c)return;const dt=document.getElementById('ech-dt').value,mt=parseFloat(document.getElementById('ech-mt').value)||0;if(!dt||mt<=0){notif('⚠️ Date et montant requis');return;}
+async function echAdd(){const c=getC();if(!c)return;const dt=document.getElementById('ech-dt').value,mt=parseFloat(document.getElementById('ech-mt').value)||0;if(!dt||mt<=0){notif('⚠️ Date et montant requis');return;}
+  {const pm=vdInfo(c).payMin;if(pm&&dt<pm&&!await uiConfirm('Le devis a été signé chez le client : on ne peut pas demander d\'acompte avant le '+D8(pm)+'. Planifier cet acompte quand même ?'))return;}
   (c.echeances=c.echeances||[]).push({id:uid(),date:dt,montant:mt,label:document.getElementById('ech-lb').value.trim()||'Acompte',recu:false});['ech-dt','ech-mt','ech-lb'].forEach(i=>document.getElementById(i).value='');sv();renderEch();renderCal();notif('📅 Acompte planifié');}
 async function echDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet acompte planifié ?'))return;c.echeances=(c.echeances||[]).filter(e=>e.id!==id);sv();renderEch();renderCal();}
 function echRecu(id){rcOpen(id);}
@@ -2513,8 +2535,63 @@ function echPlanGo(){const c=getC();if(!c)return;const A=echPlanCalc();if(!A.len
   c.echeances=c.echeances||[];A.forEach(a=>c.echeances.push({id:uid(),...a,recu:false}));sv();document.getElementById('ep-t').value='';document.getElementById('ech-plan').open=false;renderDetail();notif('📅 '+A.length+' acomptes planifiés');}
 function renderEch(){const c=getC();if(!c)return;const L=[...(c.echeances||[])].sort((a,b)=>a.date.localeCompare(b.date));
   document.getElementById('ech-list').innerHTML=L.length?L.map(e=>{const st=echStat(e);return`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(e.date)}</span><span style="flex:1">${esc(e.label)} · <b>${fmt(e.montant)}</b><div><span class="badge ${st.c}">${st.t}</span></div></span>${e.recu?`<button class="ib" title="Annuler la réception" onclick="echUndo('${e.id}')">↩</button>`:`<button class="btn btn-s btn-sm" onclick="echRecu('${e.id}')">✅ Reçu</button><button class="btn btn-s btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Rappel</button>`}<button class="ib del" onclick="echDel('${e.id}')">✕</button></div>`;}).join(''):'<div class="dq-mut">Aucun acompte planifié.</div>';}
+// ═══ VALIDATION DU DEVIS · DÉLAI DE RÉFLEXION ═══
+function vdAdd(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function vdInfo(c){const v=c.vd||{};const r={v,statut:v.refuse?'refuse':v.signe?'signe':v.envoye?'attente':'none'};
+  if(r.statut==='attente'){const last=(v.rels&&v.rels.length)?v.rels[v.rels.length-1]:v.envoye;r.nextRel=vdAdd(last,+v.relJ||7);}
+  if(v.signe&&(v.lieu==='domicile'||v.lieu==='distance')){let fin=vdAdd(v.signe,14);const w=new Date(fin+'T12:00:00').getDay();if(w===6)fin=vdAdd(fin,2);else if(w===0)fin=vdAdd(fin,1);
+    r.fin=fin;r.start=vdAdd(fin,1);r.ouvert=tod()<r.start&&!v.anticipe;if(v.lieu==='domicile')r.payMin=vdAdd(v.signe,8);}
+  return r;}
+function vdEvents(c){const i=vdInfo(c),v=i.v,E=[];
+  if(v.envoye)E.push({date:v.envoye,ico:'📤',txt:'Devis envoyé au client'});
+  if(i.nextRel)E.push({date:i.nextRel,ico:'📞',txt:'Relancer le devis (non validé)'});
+  if(v.signe)E.push({date:v.signe,ico:'✍️',txt:'Devis validé par le client'});
+  if(i.fin){E.push({date:i.fin,ico:'🔒',txt:'Dernier jour du délai de réflexion (14 jours)'});E.push({date:i.start,ico:'🟢',txt:'Démarrage des travaux possible'});}
+  return E;}
+function vdMark(c,ds){const E=vdEvents(c).filter(e=>e.date===ds);return E.length?`<span class="vd-mk">${E.map(e=>e.ico).join('')}</span>`:'';}
+function vdDay(c,ds){return vdEvents(c).filter(e=>e.date===ds).map(e=>`<div class="tsk"><div class="tsk-txt">${e.ico} ${e.txt}</div></div>`).join('');}
+function renderVd(){const c=getC();if(!c)return;const i=vdInfo(c),v=i.v;
+  const set=(id,x)=>{const e=document.getElementById(id);if(e)e.value=x;};
+  set('vd-env',v.envoye||'');set('vd-sig',v.signe||'');set('vd-lieu',v.lieu||'');set('vd-rj',String(v.relJ||7));
+  const a=document.getElementById('vd-ant');if(a)a.checked=!!v.anticipe;
+  const b=document.getElementById('vd-badge'),box=document.getElementById('vd-box');if(!b||!box)return;
+  let t='—',cl='b-neu',h='';
+  if(i.statut==='refuse'){t='Refusé';cl='b-over';h='<div class="dq-warn">❌ Devis refusé par le client. Il n\'y a plus de relance.</div>';}
+  else if(i.statut==='signe'){
+    if(!v.lieu){t='Lieu à choisir';cl='b-over';h='<div class="dq-warn">Choisissez où le devis a été signé : cela décide si le délai de réflexion de 14 jours s\'applique.</div>';}
+    else if(v.lieu==='local'){t='Validé';cl='b-ok';h='<div class="dq-mut" style="margin-bottom:8px">✅ Signé dans vos locaux ou en magasin : pas de délai de réflexion de 14 jours à respecter.</div>';}
+    else if(i.ouvert){t='Démarrage le '+D8(i.start);cl='b-over';h=`<div class="dq-warn">⏳ <b>Le client est encore dans son délai de réflexion de 14 jours.</b><br>Dernier jour du délai : <b>${D8(i.fin)}</b>. Les travaux ne peuvent commencer qu\'à partir du <b>${D8(i.start)}</b>, sauf demande écrite du client.${i.payMin?`<br>Pas d\'acompte avant le <b>${D8(i.payMin)}</b> (signature chez le client).`:''}</div>`;}
+    else if(v.anticipe&&tod()<vdAdd(i.fin,1)){t='Démarrage anticipé';cl='b-ok';h=`<div class="dq-warn">Démarrage anticipé demandé par le client. <b>Conservez sa demande écrite.</b> Il peut encore se rétracter jusqu\'au ${D8(i.fin)} et devrait alors payer le travail déjà fait.</div>`;}
+    else{t='Délai écoulé';cl='b-ok';h=`<div class="dq-mut" style="margin-bottom:8px">✅ Le délai de réflexion s\'est terminé le ${D8(i.fin)}. Les travaux peuvent commencer.</div>`;}
+    if(c.startDate&&i.start&&c.startDate<i.start&&!v.anticipe)h+=`<div class="dq-warn">⚠️ La date de démarrage du chantier (${D8(c.startDate)}) est avant la fin du délai.</div>`;
+  }else if(i.statut==='attente'){const j=dJ(i.nextRel);t='À valider';cl='b-neu';
+    h=`<div class="dq-mut" style="margin-bottom:8px">Devis envoyé le ${D8(v.envoye)}. ${j<=0?'<b style="color:var(--red)">Relance à faire maintenant.</b>':'Prochaine relance le '+D8(i.nextRel)+'.'}</div>`;}
+  else h='<div class="dq-mut" style="margin-bottom:8px">Indiquez la date d\'envoi du devis pour suivre sa validation, puis la date de signature.</div>';
+  b.textContent=t;b.className='badge '+cl;box.innerHTML=h;
+  const r=document.getElementById('vd-bref');if(r)r.textContent=v.refuse?'↩ Remettre le devis en attente':'❌ Refusé par le client';}
+function vdSave(){const c=getC();if(!c)return;const v=c.vd=c.vd||{};
+  const g=id=>document.getElementById(id).value;
+  const env=g('vd-env'),sig=g('vd-sig');
+  if(env&&sig&&sig<env){notif('⚠️ La signature est avant l\'envoi du devis');renderVd();return;}
+  v.envoye=env;v.signe=sig;v.lieu=g('vd-lieu');v.anticipe=document.getElementById('vd-ant').checked;v.relJ=+g('vd-rj')||7;
+  sv();renderVd();renderCal();renderDayT();notif('✅ Enregistré');}
+function vdToday(){document.getElementById('vd-sig').value=tod();if(!document.getElementById('vd-env').value)document.getElementById('vd-env').value=tod();vdSave();}
+async function vdRefus(){const c=getC();if(!c)return;const v=c.vd=c.vd||{};
+  if(!v.refuse&&!await uiConfirm('Marquer ce devis comme refusé par le client ?',{ok:'Refusé'}))return;
+  v.refuse=!v.refuse;sv();renderVd();renderCal();notif(v.refuse?'Devis marqué refusé':'Devis remis en attente');}
+function vdMsg(cid){const c=db.chantiers.find(x=>x.id===cid);if(!c)return;const en=entGet(),nm=en.nm||'',d=dvOfC(c);
+  const bd=`Bonjour ${c.client||''},\n\nJe me permets de revenir vers vous au sujet du devis${d?' n° '+d.num:''}${c.vd&&c.vd.envoye?' envoyé le '+D8(c.vd.envoye):''} pour le chantier « ${c.name} ».\n\nAvez-vous eu le temps de l'étudier ? Je reste à votre disposition pour répondre à vos questions ou ajuster certains points.\n\nCordialement,\n${nm}${en.tel?'\n'+en.tel:''}`;
+  msgShow('Relance de devis',c.clientMail,'Votre devis'+(d?' n° '+d.num:''),bd);}
+function vdRel(){const c=getC();if(c)vdMsg(c.id);}
+function vdRelFait(cid){const c=db.chantiers.find(x=>x.id===cid);if(!c)return;const v=c.vd=c.vd||{};(v.rels=v.rels||[]).push(tod());sv();renderList();notif('✅ Relance notée');}
+async function vdGuard(c,date,what){const i=vdInfo(c);if(!i.start||c.vd.anticipe||!date||date>=i.start)return true;
+  return await uiConfirm('Le client est encore dans son délai de réflexion jusqu\'au '+D8(i.fin)+'. Les travaux ne peuvent commencer qu\'à partir du '+D8(i.start)+' (sauf demande écrite du client). '+what+' quand même ?');}
+function vdRappelsHtml(){const out=[];db.chantiers.forEach(c=>{const i=vdInfo(c);
+  if(i.nextRel&&dJ(i.nextRel)<=0)out.push(`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>📞 <b>${esc(c.client||c.name)}</b> · devis à valider depuis le ${D8(c.vd.envoye)}</span><span style="display:flex;gap:6px"><button class="btn btn-p btn-sm" onclick="vdMsg('${c.id}')">✉️ Relancer</button><button class="btn btn-s btn-sm" onclick="vdRelFait('${c.id}')">✅ Fait</button></span></div>`);
+  if(i.ouvert)out.push(`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>⏳ <b>${esc(c.client||c.name)}</b> · délai de réflexion, démarrage possible à partir du <b>${D8(i.start)}</b></span><button class="btn btn-s btn-sm" onclick="openC('${c.id}')">Ouvrir</button></div>`);
+});return out.length?`<div class="dq-warn" style="margin-bottom:12px"><b>📝 Devis et délai de réflexion</b>${out.join('')}</div>`:'';}
 function rappelsDus(){const R=[];db.chantiers.forEach(c=>(c.echeances||[]).forEach(e=>{if(!e.recu&&dJ(e.date)<=2)R.push({c,e});}));return R.sort((a,b)=>a.e.date.localeCompare(b.e.date));}
-function rappelsHtml(){const R=rappelsDus();if(!R.length)return'';return`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
+function rappelsHtml(){const R=rappelsDus();const vdh=vdRappelsHtml();if(!R.length)return vdh;return vdh+`<div class="dq-warn" style="margin-bottom:12px"><b>🔔 Rappels d'acompte à envoyer</b>${R.map(({c,e})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>${esc(c.client||c.name)} · ${fmt(e.montant)} · ${D8(e.date)} <span class="badge b-over">${echStat(e).t}</span></span><button class="btn btn-p btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Préparer le message</button></div>`).join('')}</div>`;}
 // ═══ MESSAGE PRÉPARÉ (aucun envoi automatique : l'artisan l'envoie depuis sa messagerie) ═══
 function msgShow(title,to,sj,bd,extraHtml){document.getElementById('msg-t').textContent=title;document.getElementById('msg-to').value=to||'';document.getElementById('msg-sj').value=sj;document.getElementById('msg-bd').value=bd;document.getElementById('msg-ex').innerHTML=extraHtml||'';document.getElementById('msg-st').textContent='';oM('m-msg');}
 function msgOpen(){const to=document.getElementById('msg-to').value.trim(),sj=document.getElementById('msg-sj').value,bd=document.getElementById('msg-bd').value;
@@ -2875,6 +2952,7 @@ async function eqJour(id){const c=getC();const o=c.ouvriers.find(x=>x.id===id);i
   if(!(m>0)&&h>0&&o.horaire>0)m=h*o.horaire;
   if(!(m>0)){notif(o.horaire>0?'⚠️ Indiquez les horaires ou le montant':'⚠️ Indiquez le montant de la journée');return;}
   const date=document.getElementById('eqd-'+id).value||tod();
+  if(!await vdGuard(c,date,'Ajouter cette journée de travail'))return;
   if(o.debut&&date<o.debut&&!await uiConfirm('Cette journée est avant la date de démarrage ('+fmtD(o.debut)+'). Ajouter quand même ?'))return;
   if(o.fin&&date>o.fin&&!await uiConfirm('Cette journée est après la date de fin ('+fmtD(o.fin)+'). Ajouter quand même ?'))return;
   if(c.mano.some(l=>l.ouvrierId===id&&l.date===date)&&!await uiConfirm(o.nom+' a déjà une journée le '+new Date(date).toLocaleDateString('fr-FR')+'. Ajouter quand même ?'))return;
