@@ -2921,7 +2921,8 @@ function cmPdf(){const c=getC();if(!c)return;const m=cmSync(c),L=m.items.filter(
     Object.keys(T).sort((a,b)=>a==='Divers'?1:b==='Divers'?-1:a.localeCompare(b,'fr')).forEach(t=>{rows+=`<tr class="p-lot"><td colspan="5">› ${esc(t)}</td></tr>`;
       T[t].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).forEach(i=>{const q=i.n>0?i.n:toNum(i.qty),tt=mt(i),un=String(i.qty||'').replace(/^[\d.,]+\s*/,'');
         rows+=`<tr><td>${i.ok?'[x]':'[ ]'} ${i.choisir?'Produit à choisir pour : ':''}${esc(i.nom)}${i.ref?`<div class="p-gm">Réf. ${esc(i.ref)}</div>`:''}</td><td class="r">${esc(String(q>0?String(q).replace('.',','):i.qty||''))}</td><td>${esc(un)}</td><td class="r">${i.pu>0?fmt(i.pu):''}</td><td class="r">${tt>0?fmt(tt):''}</td></tr>`;});
-      const st=r2(T[t].reduce((a,x)=>a+mt(x),0));rows+=`<tr><td>Sous-total ${esc(t)}</td><td></td><td></td><td></td><td class="r">${st>0?fmt(st):''}</td></tr>`;});});
+      const st=r2(T[t].reduce((a,x)=>a+mt(x),0));rows+=`<tr><td>Sous-total ${esc(t)}</td><td></td><td></td><td></td><td class="r">${st>0?fmt(st):''}</td></tr>`;});
+    rows+=`<tr><td><b>TOTAL ${esc(k.toUpperCase())}</b></td><td></td><td></td><td></td><td class="r"><b>${tm>0?fmt(tm):'—'}</b></td></tr>`;});
   document.getElementById('print-devis').innerHTML=`
   <div class="p-head"><div><div class="p-ent">${esc(e.nm||'Mon entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div></div>
     <div class="p-box"><div class="p-ti">LISTE D'ACHAT</div><div>Date : ${new Date().toLocaleDateString('fr-FR')}</div></div></div>
