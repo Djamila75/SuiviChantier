@@ -2134,7 +2134,7 @@ function saveET(){
   t.time=document.getElementById('et-hr').value;t.cat=document.getElementById('et-cat').value;t.note=document.getElementById('et-note').value.trim();t.q=document.getElementById('et-q').value;
   sv();cM('m-et');renderCal();renderAllTasks();notif('✅ Tâche modifiée');
 }
-async function delT(tid){const c0=getC(),t0=c0.tasks.find(t=>t.id===tid),sr=t0&&t0.grp?c0.tasks.filter(t=>t.grp===t0.grp):[];if(!await uiConfirm(sr.length>1?'Cette tâche couvre '+sr.length+' jours. Supprimer tous les jours ?':'Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>sr.length>1?t.grp!==t0.grp:t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
+async function delT(tid){const c0=getC(),t0=c0.tasks.find(t=>t.id===tid),sr=t0&&t0.grp?c0.tasks.filter(t=>t.grp===t0.grp):[];if(!await uiConfirm(sr.length>1?'Cette tâche couvre '+sr.length+' jours. Supprimer tous les jours ?':'Supprimer cette tâche ?'))return;const c=getC();if(t0&&t0.src&&t0.src.indexOf('cm:')===0){c.cmSkip=c.cmSkip||{};c.cmSkip[t0.src]=1;}c.tasks=c.tasks.filter(t=>sr.length>1?t.grp!==t0.grp:t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
 async function delDone(){const c=getC();const n=(c.tasks||[]).filter(t=>t.done).length;if(!n)return;if(!await uiConfirm('Supprimer définitivement les '+n+' tâche(s) terminée(s) ?'))return;c.tasks=c.tasks.filter(t=>!t.done);sv();renderCal();renderAllTasks();notif('🧹 '+n+' tâche(s) supprimée(s)');}
 function togT(tid){const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;sv();renderCal();renderAllTasks();}
 
@@ -2863,25 +2863,35 @@ function cmSync(c){const m=cmGet(c),src=[];
   const keys=new Set(src.map(s=>s.key));
   m.items=m.items.filter(i=>i.orderId||!/^(dv|sh):/.test(i.key||'')||keys.has(i.key));
   return m;}
+function cmTaskSync(c){const m=cmGet(c);c.tasks=c.tasks||[];c.cmSkip=c.cmSkip||{};const W={};
+  m.orders.forEach(o=>{const its=m.items.filter(i=>i.orderId===o.id).map(i=>i.nom).join(', ');
+    if(o.dc)W['cm:'+o.id+':dc']={date:o.dc,desc:'Commande '+(o.mag||'')+(its?' : '+its:''),cat:'mat',time:'',done:true};
+    if(o.dl)W['cm:'+o.id+':dl']={date:o.dl,desc:'Livraison '+(o.mag||'')+(o.tr?' · '+o.tr:''),cat:'livraison',time:o.h1||'',note:its,done:o.statut==='livree'};});
+  m.items.forEach(i=>{if(!i.orderId&&i.date)W['cm:'+i.id+':it']={date:i.date,desc:'À commander ou livrer : '+i.nom+(i.mag?' ('+i.mag+')':''),cat:'mat',time:'',done:false};});
+  let ch=false;
+  c.tasks=c.tasks.filter(t=>{if(!t.src||t.src.indexOf('cm:')!==0)return true;if(W[t.src])return true;ch=true;return false;});
+  Object.keys(W).forEach(k=>{if(c.cmSkip[k])return;const w=W[k];let t=c.tasks.find(x=>x.src===k);
+    if(!t){c.tasks.push({id:uid(),src:k,date:w.date,desc:w.desc,cat:w.cat,time:w.time||'',note:w.note||'',q:'',done:w.done});ch=true;return;}
+    if(t.date!==w.date||t.desc!==w.desc||(t.time||'')!==(w.time||'')){t.date=w.date;t.desc=w.desc;t.time=w.time||'';ch=true;}
+    if(k.slice(-3)!=='dc'&&k.slice(-3)!=='it'&&t.done!==w.done){t.done=w.done;ch=true;}});
+  if(ch)sv();}
 function cmHr(t){return t?t.replace(':','h'):'';}
 function cmSlotTxt(o){return o.h1&&o.h2?cmHr(o.h1)+'–'+cmHr(o.h2):o.h1?'vers '+cmHr(o.h1):'';}
 function cmEvents(c){const m=c.cmd;if(!m)return[];const E=[];
   (m.orders||[]).forEach(o=>{const its=m.items.filter(i=>i.orderId===o.id).map(i=>i.nom).join(', ');
     (o.pays||[]).forEach(p=>E.push({date:p.date,ico:'💶',txt:'Paiement '+esc(o.mag||'')+' : '+fmt(p.montant)}));
     {const r=cmReste(o);if(r>0&&o.sd)E.push({date:o.sd,ico:'💶',txt:'Solde à payer '+esc(o.mag||'')+' : '+fmt(r)});}
-    if(o.dc)E.push({date:o.dc,ico:'🛒',txt:'Commande '+esc(o.mag||'')+(its?' : '+esc(its):'')});
-    if(o.dl)E.push({date:o.dl,ico:o.statut==='livree'?'✅':'🚚',txt:(o.statut==='livree'?'Livré':'Livraison')+' '+esc(o.mag||'')+(cmSlotTxt(o)?' · '+cmSlotTxt(o)+'':'')+(o.tr?' · '+esc(o.tr):'')+(o.fr>0?' · frais '+fmt(o.fr):'')+(its?'<br><span style="font-size:11px;color:var(--mut)">'+esc(its)+'</span>':'')});});
-  m.items.forEach(i=>{if(!i.orderId&&i.date)E.push({date:i.date,ico:'📅',txt:'À commander ou livrer : '+esc(i.nom)});});
+    });
   return E;}
 function cmRappelsHtml(){const out=[];const t=tod(),dem=vdAdd(t,1);
   db.chantiers.forEach(c=>((c.cmd&&c.cmd.orders)||[]).forEach(o=>{const r=cmReste(o);if(r>0&&o.sd&&o.sd<=dem){const j=dJ(o.sd);out.push(`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>💶 <b>${j<0?'Solde en retard de '+(-j)+' j':j===0?'Solde à payer aujourd’hui':'Solde à payer demain'}</b> · ${esc(c.client||c.name)} · ${esc(o.mag||'')} · ${fmt(r)}</span><button class="btn btn-s btn-sm" onclick="openC('${c.id}')">Ouvrir</button></div>`);}
     if(o.statut==='livree'||!o.dl||(o.dl!==t&&o.dl!==dem))return;
     out.push(`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>🚚 <b>${o.dl===t?'Aujourd’hui':'Demain'}</b> · ${esc(c.client||c.name)} · ${esc(o.mag||'')} ${cmSlotTxt(o)}${o.tr?' · '+esc(o.tr):''}</span><button class="btn btn-s btn-sm" onclick="openC('${c.id}')">Ouvrir</button></div>`);}));
   return out.length?`<div class="dq-warn" style="margin-bottom:12px"><b>📦 Commandes : livraisons et paiements</b>${out.join('')}</div>`:'';}
-function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);
+function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);cmTaskSync(c);
   const stI=i=>{const o=m.orders.find(x=>x.id===i.orderId);return o?(o.statut==='livree'?{t:'Livré',c:'b-ok'}:{t:'Commandé'+(o.dl?' · livraison '+D8(o.dl):''),c:'b-neu'}):{t:'À commander'+(i.date?' pour le '+D8(i.date):''),c:'b-over'};};
   const el=document.getElementById('cm-items');if(!el)return;
-  el.innerHTML=m.items.length?m.items.map(i=>{const s=stI(i);return`<div class="pay-row">${i.orderId?'<span style="width:20px"></span>':`<input type="checkbox" class="cm-ck" data-id="${i.id}" ${cmSel.includes(i.id)?'checked':''} onchange="cmTick('${i.id}',this.checked)" style="width:auto">`}<span style="flex:1">${esc(i.nom)}${i.qty?' · '+esc(i.qty):''}<div class="dq-mut">${esc(i.mag||'Magasin à préciser')}</div><div><span class="badge ${s.c}">${s.t}</span></div></span>${!i.orderId&&/^(man|pr):/.test(i.key||'')?`<button class="ib del" onclick="cmDelItem('${i.id}')">✕</button>`:''}</div>`;}).join(''):'<div class="dq-mut">Aucune fourniture pour l’instant. Elles apparaissent depuis le devis et Shopping pro, ou ajoutez-les ci-dessous.</div>';
+  el.innerHTML=m.items.length?m.items.map(i=>{const s=stI(i);return`<div class="pay-row">${i.orderId?'<span style="width:20px"></span>':`<input type="checkbox" class="cm-ck" data-id="${i.id}" ${cmSel.includes(i.id)?'checked':''} onchange="cmTick('${i.id}',this.checked)" style="width:auto">`}<span style="flex:1">${esc(i.nom)}${i.qty?' · '+esc(i.qty):''}<div class="dq-mut">${esc(i.mag||'Magasin à préciser')}</div><div><span class="badge ${s.c}">${s.t}</span></div>${i.orderId?'':`<label class="dq-mut" style="display:flex;gap:6px;align-items:center;margin-top:4px">📅 À commander / livrer le <input type="date" value="${i.date||''}" onchange="cmItemDate('${i.id}',this.value)" style="padding:4px;border:1px solid var(--bdr);border-radius:6px"></label>`}</span>${!i.orderId&&/^(man|pr):/.test(i.key||'')?`<button class="ib del" onclick="cmDelItem('${i.id}')">✕</button>`:''}</div>`;}).join(''):'<div class="dq-mut">Aucune fourniture pour l’instant. Elles apparaissent depuis le devis et Shopping pro, ou ajoutez-les ci-dessous.</div>';
   const O=[...m.orders].sort((a,b)=>(a.dl||'9').localeCompare(b.dl||'9'));
   document.getElementById('cm-orders').innerHTML=O.length?O.map(o=>{const its=m.items.filter(i=>i.orderId===o.id);const done=o.statut==='livree';
     return`<div class="pay-row" style="align-items:flex-start"><span style="flex:1"><b>${esc(o.mag||'Commande')}</b> ${done?'<span class="badge b-ok">Livrée</span>':'<span class="badge b-neu">Commandée</span>'}
@@ -2894,6 +2904,7 @@ function renderCmd(){const c=getC();if(!c)return;const m=cmSync(c);
   const a=m.items.filter(i=>!i.orderId).length,b=document.getElementById('cm-badge');
   const late=m.orders.filter(o=>cmReste(o)>0&&o.sd&&dJ(o.sd)<0).length;
   if(b){b.textContent=late?late+' solde en retard':nx.length?'Livraison '+D8(nx[0].dl):a?a+' à commander':m.orders.length?'À jour':'—';b.className='badge '+(late||nx.length||a?'b-over':m.orders.length?'b-ok':'b-neu');}}
+function cmItemDate(id,v){const c=getC();if(!c)return;const i=cmGet(c).items.find(x=>x.id===id);if(!i)return;i.date=v||'';sv();renderCmd();renderCal();renderDayT();notif(v?'📅 Ajouté au calendrier le '+D8(v):'Date retirée du calendrier');}
 function cmTick(id,on){cmSel=cmSel.filter(x=>x!==id);if(on)cmSel.push(id);}
 function cmAddItem(){const c=getC();if(!c)return;const nom=document.getElementById('cm-an').value.trim();if(!nom){notif('⚠️ Nom de l’article requis');return;}
   cmGet(c).items.push({id:uid(),key:'man:'+uid(),nom,qty:document.getElementById('cm-aq').value.trim(),mag:document.getElementById('cm-am').value.trim(),src:'man',date:'',orderId:''});
