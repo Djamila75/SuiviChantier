@@ -3269,7 +3269,7 @@ function dpAgg(c){const R={mat:{},mo:{},st:{},four:{}};
   c.postes.forEach(po=>po.lignes.forEach(l=>add('mat',(po.emoji||'🔨')+' '+po.name,{m:l.montant,d:l.date},l.desc||'')));
   c.mano.forEach(l=>{const k=l.kind==='st'?'st':l.kind==='four'?'four':'mo';let ids=l.postes&&l.postes.length?l.postes:(l.ouvrierId&&((c.ouvriers||[]).find(o=>o.id===l.ouvrierId)||{}).postes)||[];ids=ids.filter(i=>nm(i));if(!ids.length){const o=l.ouvrierId&&(c.ouvriers||[]).find(x=>x.id===l.ouvrierId);const mt=IV_NORM((o&&o.role)||l.metier||'');const r=mt.replace(/[^a-z]/g,'').slice(0,4);if(r.length>=4){const hit=c.dvPostes.filter(p=>IV_NORM(p.name).includes(r));if(hit.length)ids=[hit[0].id];}}
     const txt=(l.source||l.desc||'')+(l.metier?' · '+l.metier:'');
-    if(!ids.length)add(k,'Sans poste',{m:l.montant,d:l.date},txt);else ids.forEach(i=>add(k,nm(i),{m:r2(l.montant/ids.length),d:l.date},txt+(ids.length>1?' (réparti)':'')));});
+    if(!ids.length){const o=l.ouvrierId&&(c.ouvriers||[]).find(x=>x.id===l.ouvrierId),mt=((o&&o.role)||l.metier||'').trim();add(k,mt?mt.charAt(0).toUpperCase()+mt.slice(1)+' (poste hors devis)':'Sans poste',{m:l.montant,d:l.date},txt);}else ids.forEach(i=>add(k,nm(i),{m:r2(l.montant/ids.length),d:l.date},txt+(ids.length>1?' (réparti)':'')));});
   return R;}
 function dpSetCat(v){depCat=v;renderDpPo();}
 function renderDpPo(){const c=getC(),el=document.getElementById('dep-po');if(!c||!el)return;const R=dpAgg(c),N={mat:'Matériaux',mo:"Main d'œuvre",st:'Sous-traitants',four:'Fournisseurs'};
