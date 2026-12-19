@@ -279,14 +279,23 @@ input[type=file]{display:none}
 .cn-btn:hover{background:var(--bdr)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .cdn{text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:4px 0}
-.cd{min-height:40px;border-radius:6px;padding:4px;cursor:pointer;border:1px solid transparent;position:relative;transition:all .15s}
+.cd{min-height:46px;border-radius:6px;padding:4px;cursor:pointer;border:1px solid transparent;position:relative;transition:all .15s}
 .cd:hover{background:var(--al);border-color:var(--acc)}
 .cd.om{opacity:.3}.cd.tod{background:var(--al);border-color:var(--acc)}
 .cd.sel{background:var(--acc);border-color:var(--acc)}
 .cd.sel .cdn2{color:#fff}
-.cd.ht::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.cd.ht::after{content:'';position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .cd.sel.ht::after{background:#fff}
 .cdn2{font-size:12px;font-weight:500;text-align:center}
+.cbands{position:absolute;left:3px;right:3px;bottom:3px;display:flex;gap:2px}.cbands i{flex:1;height:6px;border-radius:3px}.cbands em{font-size:9px;line-height:6px;font-style:normal;color:var(--mut)}
+.cdl{position:absolute;top:2px;left:3px;font-size:10px;line-height:1}
+.ivleg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.ivchip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 6px;border:1.5px solid var(--c);border-radius:16px;background:var(--sur);font:inherit;font-size:12px;font-weight:600;color:var(--tx,#222);cursor:pointer}.ivchip i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}.ivchip.on{background:var(--c);color:#fff}.ivchip.on i{background:#fff}
+.ivday{margin-bottom:10px}.ivrow{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:5px;background:var(--s2);border-radius:7px;font-size:13px}.ivrow i,.ivdot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}.ivrow span{color:var(--mut);font-size:12px}
+.ivdot{margin-right:5px;vertical-align:-1px}
+.ivsw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.ivsw button{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.ivsw button.on{border-color:var(--tx,#222);box-shadow:0 0 0 2px #fff inset}
+.ivpo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.ivpo label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--bdr);border-radius:16px;background:var(--sur);font-size:12px;cursor:pointer}
+.ivtag{display:inline-block;padding:2px 8px;border-radius:10px;border:1.5px solid var(--c);font-size:11px;font-weight:600}
+.ivlab{flex-basis:100%;font-size:10px;font-weight:600;color:var(--mut);margin-top:4px}
 .tp{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
 .tp-t{font-weight:700;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .tsk{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--s2);border-radius:7px;border-left:3px solid var(--acc);margin-bottom:6px}
@@ -875,6 +884,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <h3 id="cal-title"></h3>
         <button class="cn-btn" onclick="nextM()">›</button>
       </div>
+      <div id="cal-leg" class="ivleg"></div>
       <div class="cal-grid" id="cal-grid"></div>
     </div>
     <div class="tp">
@@ -1807,7 +1817,7 @@ function renderTotal(){
   // Devis rows
   var dvRows='';
   if(c.dvPostes.length){
-    c.dvPostes.forEach(function(p){dvRows+=R((p.emoji||'🔨')+' '+p.name,fmt(p.montant));});
+    c.dvPostes.forEach(function(p){dvRows+=R((p.emoji||'🔨')+' '+p.name,fmt(p.montant))+ivChips(c,p);});
     dvRows+=R('<strong>Total devis</strong>','<strong>'+fmt(dv)+'</strong>');
   } else {
     dvRows=R('Aucun devis chargé','—');
@@ -1891,11 +1901,12 @@ function renderCal(){
   const first=new Date(calY,calM,1);let dow=first.getDay();dow=dow===0?6:dow-1;
   const dim=new Date(calY,calM+1,0).getDate();const ts=tod();
   if(!c.tasks)c.tasks=[];
+  const IVL=ivList(c);ivLeg(c);
   for(let i=0;i<dow;i++){const pv=new Date(calY,calM,1-dow+i);grid.innerHTML+=`<div class="cd om"><div class="cdn2">${pv.getDate()}</div></div>`;}
   for(let d=1;d<=dim;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds);
-    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" onclick="selD('${ds}')"><div class="cdn2">${d}</div></div>`;
+    grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" onclick="selD('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}</div>`;
   }
   if(selDate)renderDayT();
 }
@@ -1906,7 +1917,7 @@ function renderDayT(){
   const c=getC();if(!c||!selDate)return;
   const tasks=(c.tasks||[]).filter(t=>t.date===selDate);
   const el=document.getElementById('tsk-day');
-  const ecH=(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
+  const ecH=ivDay(c,selDate)+(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
   if(!tasks.length){el.innerHTML=ecH||`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche ce jour</p>`;return;}
   el.innerHTML=ecH+tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
     <input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')">
@@ -2683,6 +2694,40 @@ async function authOut(){if(!await uiConfirm('Se déconnecter ?\n\nVos données 
 
 function accToggle(e){e.stopPropagation();document.getElementById('accEm').textContent=SESS?SESS.user.email:'';document.getElementById('accSt').textContent=localStorage.getItem(SKEY+'-dirty')?'⏳ Modifications en attente d\'envoi':'✅ Données synchronisées';document.getElementById('accMenu').classList.toggle('open');}
 document.addEventListener('click',e=>{const m=document.getElementById('accMenu');if(m&&!m.contains(e.target))m.classList.remove('open');});
+// ═══ INTERVENANTS : couleurs, calendrier, postes du devis ═══
+const IV_PAL=['#E6B800','#1F78C8','#D9534F','#2E9E5B','#8E5BC9','#E87A1E','#17A2B8','#C2478D','#7A5C3E','#5B6B7B'];
+const IV_MET=[['électric',0],['plomb',1],['carrel',6],['peint',5],['maçon|façad',8],['menuis',3],['plaqu',9],['chef|maître',4],['couvr|charp',2],['livraison|transport|négoce',2]];
+const IV_FB=[7,3,4,9,8,2,5,6,0,1];
+function ivEmoji(m,kind){const t=(m||'').toLowerCase();return /électric/.test(t)?'⚡':/plomb|chauffag/.test(t)?'🚿':/peint|décor/.test(t)?'🎨':/carrel|solier/.test(t)?'🔲':/maçon|façad|terrass|démol/.test(t)?'🧱':/menuis|cuisin|serrur|vitr/.test(t)?'🪚':/plaqu/.test(t)?'🏗️':/couvr|charp/.test(t)?'🏠':/chef|maître|architect/.test(t)?'📐':kind==='four'?'🚚':kind==='st'?'🤝':'👷';}
+function ivUsed(c){const u=new Set(Object.values(c.couleurs||{}));(c.ouvriers||[]).forEach(o=>o.couleur&&u.add(o.couleur));return u;}
+function ivAuto(c,metier){const u=ivUsed(c),t=(metier||'').toLowerCase();for(const[k,i]of IV_MET)if(new RegExp(k).test(t)&&!u.has(IV_PAL[i]))return IV_PAL[i];for(const i of IV_FB)if(!u.has(IV_PAL[i]))return IV_PAL[i];return IV_PAL[u.size%IV_PAL.length];}
+function ivList(c){c.couleurs=c.couleurs||{};const L=[];
+  (c.ouvriers||[]).forEach(o=>{if(!o.couleur)o.couleur=ivAuto(c,o.role);L.push({key:'o:'+o.id,oid:o.id,nom:o.nom,kind:'eq',metier:o.role,couleur:o.couleur,debut:o.debut||'',fin:o.fin||'',postes:o.postes||[],livs:[]});});
+  const grp={};
+  c.mano.filter(l=>l.kind==='st'||l.kind==='four').forEach(l=>{const k=l.kind+':'+(l.source||'').trim().toLowerCase();const g=grp[k]=grp[k]||{key:k,nom:l.source,kind:l.kind,metier:'',debut:'',fin:'',postes:[],livs:[]};
+    if(l.debut&&(!g.debut||l.debut<g.debut))g.debut=l.debut;if(l.fin&&l.fin>g.fin)g.fin=l.fin;if(l.livraison)g.livs.push(l.livraison);(l.postes||[]).forEach(x=>{if(!g.postes.includes(x))g.postes.push(x);});if(l.metier)g.metier=l.metier;});
+  Object.values(grp).forEach(g=>{if(!c.couleurs[g.key])c.couleurs[g.key]=ivAuto(c,g.metier||(g.kind==='four'?'livraison':''));g.couleur=c.couleurs[g.key];L.push(g);});
+  return L;}
+function ivPres(g,ds){if(g.kind==='four')return g.livs.includes(ds);const a=g.debut||g.fin,b=g.fin||g.debut;return !!a&&ds>=a&&ds<=b;}
+let calOnly=null;
+function calPick(k){calOnly=calOnly===k?null:k;renderCal();}
+function ivLeg(c){const L=ivList(c).filter(g=>g.debut||g.fin||g.livs.length);const el=document.getElementById('cal-leg');if(!el)return;
+  el.innerHTML=L.length?L.map(g=>`<button type="button" class="ivchip ${calOnly===g.key?'on':''}" style="--c:${g.couleur}" data-k="${esc(g.key)}" onclick="calPick(this.dataset.k)"><i></i>${ivEmoji(g.metier,g.kind)} ${esc(g.nom)}</button>`).join(''):'<p class="dq-mut" style="margin:0">Indiquez les dates de début et de fin d\'un ouvrier ou d\'un sous-traitant (onglet Dépenses) : ses jours apparaîtront ici en couleur.</p>';}
+function ivBands(c,ds,L){const P=L.filter(g=>(!calOnly||g.key===calOnly)&&ivPres(g,ds));const B=P.filter(g=>g.kind!=='four'),F=P.some(g=>g.kind==='four');
+  return (F?'<span class="cdl">🚚</span>':'')+(B.length?`<div class="cbands">${B.slice(0,4).map(g=>`<i style="background:${g.couleur}"></i>`).join('')}${B.length>4?'<em>+'+(B.length-4)+'</em>':''}</div>`:'');}
+function ivDay(c,ds){const L=ivList(c).filter(g=>(!calOnly||g.key===calOnly)&&ivPres(g,ds));
+  return L.length?`<div class="ivday">${L.map(g=>{const j=g.oid?c.mano.find(l=>l.ouvrierId===g.oid&&l.date===ds&&l.arrivee):null;
+    return `<div class="ivrow"><i style="background:${g.couleur}"></i><div>${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b> <span>${[g.metier,g.kind==='four'?'livraison':'',j?j.arrivee+' → '+j.depart:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`;}).join('')}</div>`:'';}
+function ivSwatches(id,val){return `<div class="ivsw" id="${id}" data-v="${val}">${IV_PAL.map(x=>`<button type="button" data-c="${x}" class="${x===val?'on':''}" style="background:${x}" onclick="ivSw('${id}','${x}')"></button>`).join('')}</div>`;}
+function ivSwAuto(id,metier){const e=document.getElementById(id);if(!e||e.dataset.t==='1')return;const v=ivAuto(getC(),metier);e.dataset.v=v;e.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===v));}
+function ivSw(id,v){const e=document.getElementById(id);e.dataset.v=v;e.dataset.t='1';e.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===v));}
+function ivPostesBox(id,sel,bid){const c=getC();if(!c.dvPostes.length)return '<p class="dq-mut" style="margin:4px 0 8px">Aucun poste de devis pour l\'instant : chargez ou saisissez le devis pour pouvoir rattacher.</p>';
+  return `<div class="ivpo" id="${id}">${c.dvPostes.map(p=>`<label><input type="checkbox" value="${p.id}" ${(sel||[]).includes(p.id)?'checked':''} onchange="ivPoChg('${id}','${bid||''}')"> ${esc((p.emoji||'🔨')+' '+p.name)}</label>`).join('')}</div>`;}
+function ivPoGet(id){return [...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);}
+function ivPoChg(id,bid){const b=bid&&document.getElementById(bid);if(!b)return;if(b.value===''||b.dataset.auto==='1'){const c=getC(),sel=ivPoGet(id);const t=c.dvPostes.filter(p=>sel.includes(p.id)&&(p.type==='mano'||p.type==='mixed')).reduce((a,p)=>a+p.montant,0);b.value=t?Math.round(t*100)/100:'';b.dataset.auto='1';}}
+function ivChips(c,p){const L=ivList(c).filter(g=>g.postes.includes(p.id));return L.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;padding:0 0 6px 22px">${L.map(g=>`<span class="ivtag" style="--c:${g.couleur}">${ivEmoji(g.metier,g.kind)} ${esc(g.nom)}</span>`).join('')}</div>`:'';}
+function ivPoNames(c,ids){return (ids||[]).map(i=>c.dvPostes.find(p=>p.id===i)).filter(Boolean).map(p=>(p.emoji||'🔨')+' '+p.name);}
+
 // ═══ ÉQUIPE : ouvriers, budget alloué, journées pointées ═══
 // Chaque journée saisie est une dépense de main d'œuvre (c.mano avec ouvrierId) : elle entre dans le total
 // main d'œuvre et réduit le restant du devis, comme une facture de sous-traitant.
@@ -2693,7 +2738,7 @@ function eqH(a,d){if(!a||!d)return 0;const[ah,am]=a.split(':').map(Number),[dh,d
 const fmtD=d=>d?new Date(d).toLocaleDateString('fr-FR'):'';
 const fmtH=h=>{const t=Math.round(h*60),hh=Math.floor(t/60),mm=t%60;return hh+' h'+(mm?String(mm).padStart(2,'0'):'');};
 function eqDep(c,o){return c.mano.filter(l=>l.ouvrierId===o.id).reduce((s,l)=>s+l.montant,0);}
-function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];const el=document.getElementById('eq-card');
+function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList(c);const el=document.getElementById('eq-card');
   const O=c.ouvriers,alloue=O.reduce((s,o)=>s+(o.budget||0),0),dep=O.reduce((s,o)=>s+eqDep(c,o),0);
   const dvMano=c.dvPostes.filter(p=>p.type==='mano'||p.type==='mixed').reduce((s,p)=>s+p.montant,0);
   const today=tod();
@@ -2707,7 +2752,8 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];const 
     ${O.length?O.map(o=>{const d=eqDep(c,o),r=(o.budget||0)-d,pct=o.budget?Math.min(d/o.budget*100,100):0,L=c.mano.filter(l=>l.ouvrierId===o.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),nj=L.length;
       return`<div class="eq-o">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <div style="flex:1;min-width:140px;cursor:pointer" onclick="eqOpen=eqOpen==='${o.id}'?null:'${o.id}';renderEq()"><div style="font-weight:600">${esc(o.nom)} <span class="badge b-neu">${esc(o.role)}</span></div>
+        <div style="flex:1;min-width:140px;cursor:pointer" onclick="eqOpen=eqOpen==='${o.id}'?null:'${o.id}';renderEq()"><div style="font-weight:600"><i class="ivdot" style="background:${o.couleur}"></i>${esc(o.nom)} <span class="badge b-neu">${esc(o.role)}</span></div>
+          ${ivPoNames(c,o.postes).length?`<div style="font-size:11px;color:var(--mut)">${ivPoNames(c,o.postes).map(esc).join(' · ')}</div>`:''}
           <div style="font-size:11px;color:var(--mut)">${o.debut||o.fin?`📅 ${o.debut?'Début '+fmtD(o.debut):''}${o.debut&&o.fin?' · ':''}${o.fin?'Fin '+fmtD(o.fin):''}<br>`:''}${o.taux?fmt(o.taux)+' / jour · ':''}${o.horaire?fmt(o.horaire)+' / h · ':''}${nj} journée${nj>1?'s':''} saisie${nj>1?'s':''} ${eqOpen===o.id?'▴':'▾'}</div></div>
         <div class="mono" style="text-align:right;font-size:12px">${fmt(d)}${o.budget?` / ${fmt(o.budget)}<div style="font-size:11px;color:${r<0?'var(--red)':'var(--grn)'}">${r<0?'Dépassé de '+fmt(-r):'Reste '+fmt(r)}</div>`:''}</div></div>
       ${o.budget?`<div class="pbar" style="margin:6px 0"><div class="pb ${d>o.budget?'over':''}" style="width:${pct}%"></div></div>`:''}
@@ -2722,17 +2768,20 @@ function eqForm(id,keep){const c=getC();const o=id?c.ouvriers.find(x=>x.id===id)
   document.getElementById('eq-form').innerHTML=`<div class="eq-f"><div style="font-weight:600;font-size:12px;margin-bottom:6px">${id?'Modifier le profil':'Nouvel ouvrier'}</div>
     <input type="text" id="eqf-nom" placeholder="Nom de l'ouvrier" value="${esc(o.nom)}">
     <select id="eqf-role">${ROLES.map(r=>`<option ${r===o.role?'selected':''}>${r}</option>`).join('')}</select>
+    <div class="ivlab">Couleur sur le calendrier</div><div style="flex-basis:100%">${ivSwatches('eqf-col',o.couleur||ivAuto(c,o.role))}</div>
+    <div class="ivlab">Postes du devis (plusieurs possibles)</div><div style="flex-basis:100%">${ivPostesBox('eqf-po',o.postes,'eqf-bud')}</div>
     <label class="eq-l">Coût par jour €<input type="number" id="eqf-taux" placeholder="ex. 220" value="${o.taux||''}" min="0" step="0.01" inputmode="decimal"></label>
     <label class="eq-l">Coût horaire €/h<input type="number" id="eqf-hor" placeholder="ex. 28" value="${o.horaire||''}" min="0" step="0.01" inputmode="decimal"></label>
     <label class="eq-l">Date de démarrage<input type="date" id="eqf-deb" value="${o.debut||''}"></label>
     <label class="eq-l">Date de fin<input type="date" id="eqf-fin" value="${o.fin||''}"></label>
-    <input type="number" id="eqf-bud" placeholder="Budget alloué sur le devis €" value="${o.budget||''}" min="0" step="0.01" inputmode="decimal">
+    <label class="eq-l" style="flex-basis:100%">Budget alloué sur le devis € (proposé d'après les postes cochés, à ajuster)<input type="number" id="eqf-bud" placeholder="Budget alloué €" value="${o.budget||''}" min="0" step="0.01" inputmode="decimal" oninput="this.dataset.auto=''"></label>
     <div style="display:flex;gap:6px;width:100%"><button class="btn btn-s btn-sm" onclick="eqEdit=null;renderEq()">Annuler</button><button class="btn btn-p btn-sm" onclick="eqSave('${id||''}')">Enregistrer</button></div></div>`;
+  document.getElementById('eqf-role').onchange=function(){if(!id)ivSwAuto('eqf-col',this.value);};
   if(!keep)document.getElementById('eqf-nom').focus();}
 function eqSave(id){const c=getC();const nom=document.getElementById('eqf-nom').value.trim();if(!nom){notif('⚠️ Indiquez le nom');return;}
   const num=k=>{const v=parseFloat(String(document.getElementById(k).value).replace(',','.'));return v>0?Math.round(v*100)/100:0;};
   const deb=document.getElementById('eqf-deb').value,fin=document.getElementById('eqf-fin').value;if(deb&&fin&&fin<deb){notif('⚠️ La date de fin est avant le démarrage');return;}
-  const v={nom,role:document.getElementById('eqf-role').value,taux:num('eqf-taux'),horaire:num('eqf-hor'),debut:deb,fin:fin,budget:num('eqf-bud')};
+  const v={nom,role:document.getElementById('eqf-role').value,taux:num('eqf-taux'),horaire:num('eqf-hor'),debut:deb,fin:fin,budget:num('eqf-bud'),couleur:document.getElementById('eqf-col').dataset.v,postes:ivPoGet('eqf-po')};
   if(id){const o=c.ouvriers.find(x=>x.id===id);Object.assign(o,v);c.mano.filter(l=>l.ouvrierId===id).forEach(l=>{l.desc=o.nom+' — '+o.role;l.source=o.nom;});}
   else c.ouvriers.push({id:uid(),...v});
   eqEdit=null;sv();renderDetail();notif('👷 '+nom+' enregistré');}
@@ -2776,14 +2825,20 @@ function dpOpen(kind,id){const c=getC();if(!c)return;const l=id?c.mano.find(x=>x
     +(kind==='st'?fSel('dp-metier','Activité',METIERS,v.metier)+fSel('dp-forme','Type de société',FORMES,v.forme):'')
     +fIn('dp-desc',kind==='st'?'Prestation':'N° de facture ou contenu',v.desc)
     +fIn('dp-mt','Montant payé, TTC (€)',v.montant,'number','min="0" step="0.01" inputmode="decimal"')
-    +fIn('dp-date','Date',v.date||tod(),'date')
+    +fIn('dp-date','Date de la facture',v.date||tod(),'date')
+    +(kind==='st'?fIn('dp-deb','Début des travaux (pour le calendrier)',v.debut,'date')+fIn('dp-fin','Fin des travaux',v.fin,'date'):fIn('dp-liv','Date de livraison (facultatif, pour le calendrier)',v.livraison,'date'))
+    +`<div style="font-size:12px">Couleur sur le calendrier</div>`+ivSwatches('dp-col',(c.couleurs||{})[kind+':'+(v.source||'').trim().toLowerCase()]||ivAuto(c,v.metier||(kind==='four'?'livraison':'')))
+    +`<div style="font-size:12px">Postes du devis (plusieurs possibles)</div>`+ivPostesBox('dp-po',v.postes,'')
     +`<label style="display:block;font-size:12px">TVA sur la facture<select id="dp-tva" style="${DP_ST}">${[[0,'Pas de TVA'],[5.5,'5,5 %'],[10,'10 %'],[20,'20 %']].map(([x,t])=>`<option value="${x}" ${(v.tva??(kind==='st'?0:20))===x?'selected':''}>${t}</option>`).join('')}</select></label>`
     +`<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dp-rep" ${l?'':'checked'}> Garder dans mon répertoire</label>`;
+  {const m=document.getElementById('dp-metier');if(m)m.onchange=()=>ivSwAuto('dp-col',m.value);}
   oM('m-dp');}
 function dpFromCt(id){const x=ctList().find(y=>y.id===id);if(!x)return;document.getElementById('dp-nom').value=x.nom;if(dpCtx.kind==='st'){document.getElementById('dp-metier').value=x.metier||'';document.getElementById('dp-forme').value=x.forme||'';}}
 function dpSave(){const c=getC(),nom=gv('dp-nom'),mt=toNum(gv('dp-mt'));if(!nom){notif('⚠️ Indiquez le nom');return;}if(!(mt>0)){notif('⚠️ Indiquez le montant');return;}
   const k=dpCtx.kind,metier=k==='st'?gv('dp-metier'):'',forme=k==='st'?gv('dp-forme'):'';
-  const v={kind:k,type:'mano',source:nom,metier,forme,desc:gv('dp-desc')||(k==='st'?metier||'Prestation':'Facture'),montant:r2(mt),date:gv('dp-date')||tod(),tva:toNum(gv('dp-tva'))};
+  const deb=k==='st'?gv('dp-deb'):'',fin=k==='st'?gv('dp-fin'):'';if(deb&&fin&&fin<deb){notif('⚠️ La fin est avant le début');return;}
+  const v={kind:k,type:'mano',source:nom,metier,forme,desc:gv('dp-desc')||(k==='st'?metier||'Prestation':'Facture'),montant:r2(mt),date:gv('dp-date')||tod(),tva:toNum(gv('dp-tva')),debut:deb,fin:fin,livraison:k==='four'?gv('dp-liv'):'',postes:ivPoGet('dp-po')};
+  c.couleurs=c.couleurs||{};c.couleurs[k+':'+nom.trim().toLowerCase()]=document.getElementById('dp-col').dataset.v;
   const old=dpCtx.id&&c.mano.find(x=>x.id===dpCtx.id);if(old)Object.assign(old,v);else c.mano.push({id:uid(),note:'',...v});
   if(document.getElementById('dp-rep').checked){const type=k==='st'?'art':'four';if(!ctList().some(x=>x.type===type&&x.nom.toLowerCase()===nom.toLowerCase()))ctList().push({id:uid(),type,nom,metier,forme});}
   sv();cM('m-dp');renderDetail();notif('✅ Dépense enregistrée');}
@@ -2796,11 +2851,11 @@ async function dpRead(f){if(!f)return;const st=document.getElementById('dp-st');
     if([0,5.5,10,20].includes(toNum(r.taux_tva)))document.getElementById('dp-tva').value=String(toNum(r.taux_tva));
     st.textContent='Vérifiez les champs avant d\'enregistrer.';
   }catch(e){st.textContent='❌ '+e.message;}}
-function dpRender(){const c=getC();if(!c)return;
+function dpRender(){const c=getC();if(!c)return;ivList(c);
   ['st','four'].forEach(k=>{const L=c.mano.filter(l=>l.kind===k).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),tot=L.reduce((s,l)=>s+l.montant,0);
     document.getElementById(k+'-list').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div class="card-title" style="margin:0">${k==='st'?'🤝 Sous-traitants':'🏬 Factures fournisseurs'}</div><div class="amt actual">${fmt(tot)}</div></div>
       <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button>`
-      +(L.length?L.map(l=>`<div class="pay-row"><span style="flex:1;min-width:0"><strong>${esc(l.source)}</strong><div class="dq-mut">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.metier,l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><button class="ib" title="Modifier" onclick="dpOpen('${k}','${l.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delL('mano',null,'${l.id}')">✕</button></div>`).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
+      +(L.length?L.map(l=>`<div class="pay-row"><span style="flex:1;min-width:0"><strong><i class="ivdot" style="background:${(c.couleurs||{})[l.kind+':'+(l.source||'').trim().toLowerCase()]||'#999'}"></i>${esc(l.source)}</strong><div class="dq-mut">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.metier,l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><button class="ib" title="Modifier" onclick="dpOpen('${k}','${l.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delL('mano',null,'${l.id}')">✕</button></div>`).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
 function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';
   document.getElementById('gt-p').className='btn btn-sm '+(t==='p'?'btn-p':'btn-s');document.getElementById('gt-r').className='btn btn-sm '+(t==='r'?'btn-p':'btn-s');if(t==='r')ctRender();}
 function ctRender(){const q=shKey(gv('ct-q')),L=ctList().filter(x=>!q||shKey([x.nom,x.metier].join(' ')).includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
