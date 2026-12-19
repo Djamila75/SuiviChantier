@@ -2135,6 +2135,7 @@ function saveET(){
   sv();cM('m-et');renderCal();renderAllTasks();notif('✅ Tâche modifiée');
 }
 async function delT(tid){if(!await uiConfirm('Supprimer cette tâche ?'))return;const c=getC();c.tasks=c.tasks.filter(t=>t.id!==tid);sv();renderCal();renderAllTasks();notif('🗑️ Supprimée');}
+async function delDone(){const c=getC();const n=(c.tasks||[]).filter(t=>t.done).length;if(!n)return;if(!await uiConfirm('Supprimer définitivement les '+n+' tâche(s) terminée(s) ?'))return;c.tasks=c.tasks.filter(t=>!t.done);sv();renderCal();renderAllTasks();notif('🧹 '+n+' tâche(s) supprimée(s)');}
 function togT(tid){const c=getC();const t=c.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;sv();renderCal();renderAllTasks();}
 
 
@@ -2221,7 +2222,7 @@ function mqList(c){const f=document.getElementById('mq-lf'),el=document.getEleme
   let L=(c.tasks||[]).filter(t=>matCat==='all'||t.cat===matCat);
   if(mqSc==='today')L=L.filter(t=>t.date===ts||(t.date<ts&&!t.done));
   L.sort((a,b)=>(a.done-b.done)||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  el.innerHTML=L.length?L.map(t=>{const late=!t.done&&t.date<ts;const Q=QUADS.find(z=>z[0]===t.q);return `<div class="mq-lr ${t.done?'done':''}"><input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')"><div style="flex:1;min-width:0"><span class="tx">${esc(t.desc)}</span><div class="d"><span class="${late?'late':''}">${late?'En retard · ':''}${t.date.split('-').reverse().join('/')}${t.time?' '+esc(t.time):''}</span> · ${esc(CATS[t.cat]||t.cat)}${Q?' · '+Q[1]:''}</div></div><button class="ib" onclick="openET('${t.id}')">✏️</button></div>`;}).join(''):`<p style="color:var(--mut);font-size:13px;text-align:center;padding:10px">${mqSc==='today'?"Rien de prévu aujourd'hui":'Aucune tâche prévue'}</p>`;}
+  el.innerHTML=L.length?L.map(t=>{const late=!t.done&&t.date<ts;const Q=QUADS.find(z=>z[0]===t.q);return `<div class="mq-lr ${t.done?'done':''}"><input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')"><div style="flex:1;min-width:0"><span class="tx">${esc(t.desc)}</span><div class="d"><span class="${late?'late':''}">${late?'En retard · ':''}${t.date.split('-').reverse().join('/')}${t.time?' '+esc(t.time):''}</span> · ${esc(CATS[t.cat]||t.cat)}${Q?' · '+Q[1]:''}</div></div><button class="ib" onclick="openET('${t.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delT('${t.id}')">✕</button></div>`;}).join('')+((c.tasks||[]).some(t=>t.done)?`<button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="delDone()">🧹 Supprimer les tâches terminées (${(c.tasks||[]).filter(t=>t.done).length})</button>`:''):`<p style="color:var(--mut);font-size:13px;text-align:center;padding:10px">${mqSc==='today'?"Rien de prévu aujourd'hui":'Aucune tâche prévue'}</p>`;}
 function mqAdd(){
   const inp=document.getElementById('mq-in');const desc=inp.value.trim();if(!desc){notif('⚠️ Écrivez la tâche');return;}
   const c=getC();if(!c)return;if(!c.tasks)c.tasks=[];
