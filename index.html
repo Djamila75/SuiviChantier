@@ -727,6 +727,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       </div>
       <div class="acc-body open" id="acc-dep">
         <div id="dep-sum" class="pay-sum"></div>
+        <div id="dep-po" style="margin-top:10px"></div>
         <div class="tabs" style="margin-top:12px">
           <button class="tab active" onclick="swTab('mat')">🧱 Matériaux</button>
           <button class="tab" onclick="swTab('mano')">👷 Main d'œuvre</button>
@@ -3252,12 +3253,30 @@ function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document
 async function payDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cet encaissement ?'))return;const q=c.paiements.find(p=>p.id===id);if(q&&q.echId){const e=(c.echeances||[]).find(x=>x.id===q.echId);if(e)e.recu=false;}c.paiements=c.paiements.filter(p=>p.id!==id);sv();renderPay();renderEch();}
 
 // ═══ DÉPENSES (vue d'ensemble) ═══
-function renderDep(){const c=getC();if(!c)return;renderTva();
+let depCat='all';
+const DP_LIV=/livraison|frais de port|transport|\bport\b/i;
+function dpLivr(c){let t=0;c.postes.forEach(p=>p.lignes.forEach(l=>{if(DP_LIV.test((l.desc||'')+' '+(p.name||'')))t+=l.montant;}));c.mano.filter(l=>l.kind==='four'||!l.kind&&!l.ouvrierId).forEach(l=>{if(DP_LIV.test((l.desc||'')+' '+(l.metier||'')))t+=l.montant;});return r2(t);}
+function dpAgg(c){const R={mat:{},mo:{},st:{},four:{}};
+  const add=(k,lab,l,txt)=>{const o=R[k][lab]=R[k][lab]||{t:0,L:[]};o.t+=l.m;o.L.push({txt,m:l.m,d:l.d});};
+  const nm=id=>{const p=c.dvPostes.find(x=>x.id===id);return p?(p.emoji||'🔨')+' '+p.name:null;};
+  c.postes.forEach(po=>po.lignes.forEach(l=>add('mat',(po.emoji||'🔨')+' '+po.name,{m:l.montant,d:l.date},l.desc||'')));
+  c.mano.forEach(l=>{const k=l.kind==='st'?'st':l.kind==='four'?'four':'mo';let ids=l.postes&&l.postes.length?l.postes:(l.ouvrierId&&((c.ouvriers||[]).find(o=>o.id===l.ouvrierId)||{}).postes)||[];ids=ids.filter(i=>nm(i));
+    const txt=(l.source||l.desc||'')+(l.metier?' · '+l.metier:'');
+    if(!ids.length)add(k,'Sans poste',{m:l.montant,d:l.date},txt);else ids.forEach(i=>add(k,nm(i),{m:r2(l.montant/ids.length),d:l.date},txt+(ids.length>1?' (réparti)':'')));});
+  return R;}
+function dpSetCat(v){depCat=v;renderDpPo();}
+function renderDpPo(){const c=getC(),el=document.getElementById('dep-po');if(!c||!el)return;const R=dpAgg(c),N={mat:'Matériaux',mo:"Main d'œuvre",st:'Sous-traitants',four:'Fournisseurs'};
+  const cats=depCat==='all'?['mat','mo','st','four']:[depCat],P={};
+  cats.forEach(k=>Object.entries(R[k]).forEach(([lab,o])=>{const q=P[lab]=P[lab]||{t:0,C:{}};q.t+=o.t;q.C[k]=o;}));
+  const labs=Object.keys(P).sort((a,b)=>a==='Sans poste'?1:b==='Sans poste'?-1:a.localeCompare(b,'fr'));
+  el.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:13px">📊 Dépenses par poste</b><select onchange="dpSetCat(this.value)" style="padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit">${[['all','Toutes les dépenses'],['mat','Matériaux'],['mo',"Main d'œuvre"],['st','Sous-traitants / artisans'],['four','Fournisseurs']].map(([v,l])=>`<option value="${v}" ${depCat===v?'selected':''}>${l}</option>`).join('')}</select></div>`+
+  (labs.length?labs.map(lab=>`<details class="dp-d" style="border-bottom:1px solid var(--bdr);padding:6px 0"><summary style="display:flex;justify-content:space-between;gap:8px;cursor:pointer"><span>${esc(lab)}</span><b>${fmt(r2(P[lab].t))}</b></summary>${Object.entries(P[lab].C).map(([k,o])=>`<div style="margin:6px 0 0 10px"><div class="dq-mut"><b>${N[k]}</b> · ${fmt(r2(o.t))}</div>${o.L.map(x=>`<div class="dq-mut" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.txt||'—')}</span><span>${fmt(x.m)}</span></div>`).join('')}</div>`).join('')}</details>`).join(''):'<p class="dq-mut">Aucune dépense.</p>');}
+function renderDep(){const c=getC();if(!c)return;renderTva();renderDpPo();
   const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>l.kind==='st').reduce((s,l)=>s+l.montant,0),fo=c.mano.filter(l=>l.kind==='four').reduce((s,l)=>s+l.montant,0),mo=c.mano.filter(l=>!l.kind&&!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
   const tot=mat+eq+mo+st+fo,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
   document.getElementById('dep-total-hdr').textContent=fmt(tot);
   const b=document.getElementById('dep-badge');if(!dv){b.textContent=tot?'Pas de devis':'Aucune dépense';b.className='badge b-neu';}else{const pc=Math.round(tot/dv*100);b.textContent=pc+' % du devis';b.className='badge '+(tot>dv?'b-over':'b-ok');}
-  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Main d'œuvre<b>${fmt(eq+mo)}</b></div><div>Sous-traitants<b>${fmt(st)}</b></div><div>Fournisseurs<b>${fmt(fo)}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;}
+  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Main d'œuvre<b>${fmt(eq+mo)}</b></div><div>Sous-traitants<b>${fmt(st)}</b></div><div>Fournisseurs<b>${fmt(fo)}</b></div><div>Frais de livraison<b>${fmt(dpLivr(c))}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;}
 
 // ═══ FACTURES ═══
 // Une facture est une photo figée du devis au moment de la conversion : on ne la modifie plus (obligation légale).
