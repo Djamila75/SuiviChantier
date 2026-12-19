@@ -531,12 +531,21 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <!-- MA GRILLE -->
 <div class="page" id="page-grille">
   <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">💰 Mes prix</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">📦 Produits</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">💰 Mes prix</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">📦 Produits</button><button class="btn btn-s btn-sm" id="gt-i" onclick="gtTab('i')">🗃️ Inventaire</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button></div>
   <div class="card" id="pd-card" style="display:none">
     <div class="card-title">📦 Mes produits</div>
     <p class="reg-h" style="margin-bottom:6px">Vos produits choisis : prix, référence, photo. Ils viennent de Shopping pro et de vos tickets de caisse. Vous les ajoutez à un devis ou à un chantier ici.</p>
     <input type="search" id="pd-q" placeholder="🔍 Rechercher un produit" oninput="shList()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
     <div id="sh-list"></div>
+  </div>
+  <div class="card" id="inv-card" style="display:none">
+    <div class="card-title">🗃️ Inventaire</div>
+    <p class="reg-h" style="margin-bottom:6px">Le reste de vos achats : ce qui n’a pas été utilisé sur un chantier. Chaque article garde sa date d’achat, sa quantité initiale, ce qu’il reste et où il a servi.</p>
+    <div id="inv-sum" style="margin-bottom:8px"></div>
+    <input type="search" id="inv-q" placeholder="🔍 Rechercher un article" oninput="renderInv()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px"><input type="checkbox" id="inv-all" style="width:auto" onchange="renderInv()"> Afficher aussi les articles épuisés</label>
+    <button class="btn btn-s btn-sm" onclick="invOpen()">+ Ajouter un article en stock</button>
+    <div id="inv-body" style="margin-top:6px"></div>
   </div>
   <input type="file" id="fi-shimg" accept="image/*" style="display:none">
   <div class="card" id="px-card"><div id="px-body"></div></div>
@@ -1192,6 +1201,15 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="fg"><label>Note</label><input type="text" id="cp-nt" placeholder="Ex. carte bancaire, acompte 30 %"></div>
   <div class="fr"><div class="fg"><label>Total de la commande €</label><input type="number" id="cp-tot" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Date du solde</label><input type="date" id="cp-sd"></div></div>
   <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-cpay')">Annuler</button><button class="btn btn-p" onclick="cmPaySave()">✅ Enregistrer</button></div>
+</div></div>
+<div class="mbg" id="m-inv"><div class="modal">
+  <div class="modal-title">Ajouter un article en stock</div>
+  <p class="dq-mut" style="margin-bottom:8px">Pour un reste qui ne vient pas d’un ticket enregistré.</p>
+  <div class="fg"><label>Article</label><input type="text" id="inv-n" placeholder="Ex. peinture blanche mate"></div>
+  <div class="fr"><div class="fg"><label>Référence</label><input type="text" id="inv-r"></div><div class="fg"><label>Fournisseur</label><input type="text" id="inv-f"></div></div>
+  <div class="fr"><div class="fg"><label>Quantité restante</label><input type="text" id="inv-qt" inputmode="decimal"></div><div class="fg"><label>Unité</label><select id="inv-u"><option>u</option><option>L</option><option>kg</option><option>m²</option><option>m</option><option>ml</option><option>sac</option><option>boîte</option><option>lot</option></select></div></div>
+  <div class="fr"><div class="fg"><label>Date d’achat</label><input type="date" id="inv-d"></div><div class="fg"><label>Prix unitaire TTC € (facultatif)</label><input type="text" id="inv-p" inputmode="decimal"></div></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-inv')">Annuler</button><button class="btn btn-p" onclick="invSave()">✅ Ajouter</button></div>
 </div></div>
 <div class="mbg" id="m-rc"><div class="modal">
   <div class="modal-title" id="rc-t">Acompte reçu</div>
@@ -3227,8 +3245,8 @@ function dpRender(){const c=getC();if(!c)return;ivList(c);
     document.getElementById(k+'-list').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div class="card-title" style="margin:0">${k==='st'?'🤝 Sous-traitants':'🏬 Factures fournisseurs'}</div><div class="amt actual">${fmt(tot)}</div></div>
       <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button>`
       +(L.length?L.map(l=>`<div class="pay-row"><span style="flex:1;min-width:0"><strong><i class="ivdot" style="background:${(c.couleurs||{})[l.kind+':'+(l.source||'').trim().toLowerCase()]||'#999'}"></i>${esc(l.source)}</strong><div class="dq-mut">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.metier,l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div></span><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><button class="ib" title="Modifier" onclick="dpOpen('${k}','${l.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="delL('mano',null,'${l.id}')">✕</button></div>`).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
-function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';document.getElementById('pd-card').style.display=t==='d'?'':'none';
-  ['p','d','r'].forEach(k=>document.getElementById('gt-'+k).className='btn btn-sm '+(t===k?'btn-p':'btn-s'));if(t==='r')ctRender();if(t==='d')shList();}
+function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';document.getElementById('pd-card').style.display=t==='d'?'':'none';document.getElementById('inv-card').style.display=t==='i'?'':'none';
+  ['p','d','i','r'].forEach(k=>document.getElementById('gt-'+k).className='btn btn-sm '+(t===k?'btn-p':'btn-s'));if(t==='r')ctRender();if(t==='d')shList();if(t==='i')renderInv();}
 function ctRender(){const q=shKey(gv('ct-q')),L=ctList().filter(x=>!q||shKey([x.nom,x.metier].join(' ')).includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
   document.getElementById('ct-list').innerHTML=L.length?L.map(x=>`<div class="pay-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><strong>${x.type==='four'?'🏬':'🤝'} ${esc(x.nom)}</strong>
     <div class="dq-mut">${[x.metier,x.forme].filter(Boolean).map(esc).join(' · ')}</div>
@@ -3365,7 +3383,7 @@ const TK_TOOL={name:'fournisseur',description:'Enregistre les articles lus sur l
   lignes:{type:'array',items:{type:'object',properties:{designation:{type:'string'},reference:{type:'string'},quantite:{type:'number'},unite:{type:'string'},total_ttc:{type:'number',description:'montant TTC de la ligne, remise déduite'},taux_tva:{type:'number'},poste:{type:'string',description:'corps de métier de cet article'}},required:['designation','quantite','total_ttc','poste']}}},required:['lignes']}};
 let tkCtx='chantier',tkCur=null,tkLO=false,tkAppend=null;
 const tkQ=n=>String(Math.round(n*1000)/1000).replace('.',',');
-const tkRest=l=>Math.round((l.qte-(l.use||[]).reduce((s,u)=>s+(u.cid?u.q:0),0))*1000)/1000;
+const tkRest=l=>Math.round((l.qte-(l.use||[]).reduce((s,u)=>s+(u.cid||u.manuel?u.q:0),0))*1000)/1000;
 const tkCout=l=>tvaRate()===0?l.puTTC:l.puTTC/(1+l.tva/100);
 function tkList(){return db.tickets=db.tickets||[];}
 function tkPick(ctx){if(ctx==='devis'&&!dq){notif('⚠️ Ouvrez d\'abord un devis');return;}tkCtx=ctx;document.getElementById('fi-tk').click();}
@@ -3401,6 +3419,7 @@ function tkOpen(id,ctx){const t=tkList().find(x=>x.id===id);if(!t)return;if(ctx)
   document.getElementById('tk-aide').textContent=devis?'Indiquez la quantité à chiffrer au client. Le ticket reste entier : rien n\'est retiré du stock.':'Indiquez la quantité dépensée sur ce chantier. Le reste est gardé pour plus tard.';
   document.getElementById('tk-rows').innerHTML=t.lignes.map(l=>{const rest=tkRest(l);
     const hist=(l.use||[]).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=(db.devis||[]).find(x=>x.id===u.devisId);const ou=[d&&'devis '+esc(d.num),u.cid&&'chantier '+esc(c?.name||'supprimé')].filter(Boolean).join(' + ')||'devis';
+      if(u.manuel)return `<div class="dq-mut">✋ ${tkQ(u.q)} retiré du stock${u.note?' · '+esc(u.note):''}</div>`;
       return `<div class="dq-mut">${u.cid?'✔ '+tkQ(u.q)+' dépensé → '+ou:'📄 '+tkQ(u.q)+' chiffré → '+ou} <button class="ib" onclick="tkUndo('${l.id}','${u.id}')">↩ Annuler</button></div>`;}).join('');
     return `<div class="tk-row" data-id="${l.id}" style="border-bottom:1px solid var(--bdr);padding:9px 0">
       <div style="font-size:13px;font-weight:600">${esc(l.des)}</div>
@@ -3442,7 +3461,7 @@ async function tkUndo(lid,uidU){const t=tkList().find(x=>x.id===tkCur),l=t?.lign
   if(u.devisLineId){const sans=d=>{d.lignes=d.lignes.filter(x=>x.id!==u.devisLineId);};(db.devis||[]).filter(d=>d.id===u.devisId).forEach(sans);if(dq&&dq.id===u.devisId){sans(dq);dvRender();}}
   l.use=l.use.filter(x=>x!==u);sv();if(cId&&getC())renderDetail();tkRender();tkOpen(tkCur);}
 async function tkDel(id){const t=tkList().find(x=>x.id===id);if(!t||!await uiConfirm('Retirer ce ticket de la mémoire ? Les lignes déjà ajoutées aux devis et chantiers restent.'))return;db.tickets=tkList().filter(x=>x!==t);sv();tkRender();}
-function tkRender(){const L=db.tickets||[];const html=L.length?`<details style="margin-top:10px" ${tkLO?'open':''} ontoggle="tkLO=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13px">🧾 Mes tickets (${L.length})</summary>${L.map(t=>{const n=t.lignes.filter(l=>tkRest(l)>0).length;
+function tkRender(){const L=(db.tickets||[]).filter(t=>!t.hidden);const html=L.length?`<details style="margin-top:10px" ${tkLO?'open':''} ontoggle="tkLO=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13px">🧾 Mes tickets (${L.length})</summary>${L.map(t=>{const n=t.lignes.filter(l=>tkRest(l)>0).length;
     return `<div class="pay-row"><span style="flex:1;min-width:0">${esc(t.fournisseur)} · ${new Date(t.date).toLocaleDateString('fr-FR')}<div class="dq-mut">${n?n+' article(s) avec un reste':'Entièrement utilisé'}</div></span><button class="btn btn-s btn-sm" onclick="tkOpen('${t.id}',this.closest('#page-detail, #tab-mat')?'chantier':'devis')">Ouvrir</button><button class="ib" title="Retirer" onclick="tkDel('${t.id}')">✕</button></div>`;}).join('')}</details>`:'';
   document.querySelectorAll('.tk-list').forEach(e=>e.innerHTML=html);}
 document.getElementById('fi-tk').addEventListener('change',e=>{const f=Array.from(e.target.files);e.target.value='';const ap=tkAppend;tkAppend=null;tkImport(f,ap);});
@@ -3573,6 +3592,39 @@ function tkKeep(id){const t=tkList().find(x=>x.id===id);if(!t)return;let add=0,u
     const old=shData().prods.find(x=>shProdKey(x)===shProdKey(pr));
     if(old){if(Math.abs(old.ttc-ttc)>0.004){old.ttc=ttc;old.ht=ht;old.tva=tva;upd++;}if(l.ref&&!old.ref)old.ref=l.ref;}else{shData().prods.unshift(pr);add++;}});
   sv();shList();notif('📦 '+add+' produit(s) ajouté(s)'+(upd?', '+upd+' prix mis à jour':'')+(skip?' · '+skip+' ligne(s) de frais ignorée(s)':'')+' · voir Ma grille > Produits');}
+// ═══ INVENTAIRE (reste des tickets) ═══
+const invFr=ts=>new Date(ts).toLocaleDateString('fr-FR');
+function invUse(l){return(l.use||[]).slice().sort((a,b)=>a.at-b.at).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=u.devisId?(db.devis||[]).find(x=>x.id===u.devisId):(c?dvOfC(c):null);
+  if(u.manuel)return`<div class="dq-mut">✋ ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} retiré du stock${u.note?' · '+esc(u.note):''} <button class="ib" onclick="invUndo('${l.id}','${u.id}')">↩</button></div>`;
+  if(u.cid)return`<div class="dq-mut">🔨 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} utilisé · chantier ${esc(c?c.name:'supprimé')}${d?' · devis '+esc(d.num):''}</div>`;
+  return`<div class="dq-mut">📄 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} chiffré · devis ${d?esc(d.num):'?'} (non retiré du stock)</div>`;}).join('');}
+function renderInv(){const el=document.getElementById('inv-body');if(!el)return;const all=document.getElementById('inv-all').checked,q=shKey(document.getElementById('inv-q').value||'');
+  let R=[];tkList().forEach(t=>t.lignes.forEach(l=>R.push({t,l,rest:tkRest(l)})));
+  const stock=R.filter(x=>x.rest>0.0005);
+  R=R.filter(x=>(all||x.rest>0.0005)&&(!q||shKey([x.l.des,x.l.ref,x.l.four||x.t.fournisseur].join(' ')).includes(q)));
+  R.sort((a,b)=>String(b.l.date||b.t.date).localeCompare(String(a.l.date||a.t.date)));
+  const val=stock.reduce((s,x)=>s+(x.l.puTTC>0?x.rest*x.l.puTTC:0),0);
+  document.getElementById('inv-sum').innerHTML=`<b>${stock.length}</b> article(s) en stock${val>0?' · valeur estimée <b>'+fmt(r2(val))+'</b> TTC':''}`;
+  el.innerHTML=R.length?R.map(({t,l,rest})=>{const pct=l.qte>0?Math.max(0,Math.min(100,rest/l.qte*100)):0,done=rest<=0.0005;
+    return`<div style="padding:10px 0;border-bottom:1px solid var(--s2)"><div style="font-weight:600">${esc(l.des)}</div>
+      <div class="dq-mut">${esc([l.ref?'réf. '+l.ref:'',l.four||t.fournisseur].filter(Boolean).join(' · '))} · acheté le ${D8(l.date||t.date)}${l.puTTC>0?' · '+fmt(l.puTTC)+' TTC l’unité':''}</div>
+      <div style="font-size:13px;margin:4px 0">Acheté ${tkQ(l.qte)} ${esc(l.unite)} · reste <b>${tkQ(rest)} ${esc(l.unite)}</b> ${done?'<span class="badge b-neu">Épuisé</span>':''}</div>
+      <div style="height:6px;border-radius:3px;background:var(--s2);overflow:hidden;margin-bottom:5px"><div style="height:100%;width:${pct}%;background:var(--grn,#2e7d32)"></div></div>
+      ${invUse(l)}
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${done?'':`<button class="btn btn-s btn-sm" onclick="invAdj('${t.id}','${l.id}')">✋ Ajuster le reste</button>`}${t.id==='stock'?`<button class="ib del" title="Retirer de l’inventaire" onclick="invDel('${l.id}')">✕</button>`:''}</div></div>`;}).join(''):'<div class="dq-mut">Rien en stock. Quand vous utilisez une partie d’un ticket, le reste apparaît ici.</div>';}
+async function invAdj(tid,lid){const t=tkList().find(x=>x.id===tid),l=t&&t.lignes.find(x=>x.id===lid);if(!l)return;const rest=tkRest(l);
+  const a=await uiPrompt('Quantité utilisée ou perdue ('+l.unite+'). Il reste '+tkQ(rest)+' '+l.unite+'. Pour un pourcentage de la quantité achetée, écrivez par exemple 30%.','');if(!a)return;
+  const pc=/%/.test(a),n=toNum(String(a).replace('%','').replace(',','.')),q=pc?l.qte*n/100:n;
+  if(!(q>0)){notif('⚠️ Quantité invalide');return;}if(q>rest+1e-9){notif('⚠️ Il ne reste que '+tkQ(rest)+' '+l.unite);return;}
+  const nt=(await uiPrompt('Note facultative, par exemple « utilisé chez M. Dupont » ou « jeté » :',''))||'';
+  (l.use=l.use||[]).push({id:uid(),q:Math.round(q*1000)/1000,at:Date.now(),manuel:true,note:String(nt).trim()});sv();renderInv();tkRender();notif('✅ Stock mis à jour');}
+async function invUndo(lid,uidU){let hit=null;tkList().forEach(t=>t.lignes.forEach(l=>{if(l.id===lid)hit=l;}));if(!hit||!await uiConfirm('Annuler cet ajustement et remettre la quantité en stock ?',{ok:'Annuler l’ajustement'}))return;hit.use=hit.use.filter(u=>u.id!==uidU);sv();renderInv();tkRender();}
+async function invDel(lid){const t=tkList().find(x=>x.id==='stock');if(!t||!await uiConfirm('Retirer cet article de l’inventaire ?'))return;t.lignes=t.lignes.filter(l=>l.id!==lid);sv();renderInv();}
+function invOpen(){['inv-n','inv-r','inv-f','inv-p'].forEach(i=>document.getElementById(i).value='');document.getElementById('inv-qt').value='';document.getElementById('inv-d').value=tod();document.getElementById('inv-u').value='u';oM('m-inv');}
+function invSave(){const g=i=>document.getElementById(i).value.trim(),nom=g('inv-n'),q=toNum(g('inv-qt'));if(!nom||!(q>0)){notif('⚠️ Nom et quantité requis');return;}
+  let st=tkList().find(x=>x.id==='stock');if(!st){st={id:'stock',hidden:true,at:Date.now(),date:tod(),fournisseur:'Stock',lignes:[]};tkList().push(st);}
+  st.lignes.push({id:uid(),des:nom,ref:g('inv-r'),qte:q,unite:g('inv-u'),puTTC:toNum(g('inv-p')),tva:20,poste:'Stock',use:[],date:g('inv-d')||tod(),four:g('inv-f')});
+  sv();cM('m-inv');renderInv();notif('✅ Ajouté à l’inventaire');}
 function shPoNames(cid,devisOn){const names=[],add=n=>{n=(n||'').trim();if(n&&!names.some(x=>shKey(x)===shKey(n)))names.push(n);};const c=db.chantiers.find(x=>x.id===cid);
   if(devisOn&&dq)dq.lignes.forEach(l=>{if(!l.hon)add(l.lot);});if(c){c.dvPostes.forEach(p=>add(p.name));c.postes.forEach(p=>add(p.name));}add('Fournitures');return names;}
 function shRef(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);const el=g('t'),cur=el.value;
