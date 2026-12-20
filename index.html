@@ -190,6 +190,8 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .p-lot td{font-weight:700;background:#f0f0f0}.p-gm{font-size:9pt;color:#555}
 .p-sum{margin:12px 0 0 auto;border-collapse:collapse;min-width:45%;font-size:11pt}.p-sum td{padding:4px 6px}.p-sum .b td{font-weight:700;border-top:1.5px solid #000}
 .p-m{font-size:9.5pt;margin-top:8px}
+.p-h{font-size:13pt;font-weight:700;border-bottom:1.5px solid #000;margin:16px 0 6px;padding-bottom:3px}.p-s{font-size:10.5pt;font-weight:700;margin:8px 0 3px}
+.p-g{width:100%;border-collapse:collapse;font-size:9.5pt}.p-g th{border-bottom:1.5px solid #000;text-align:left;padding:4px}.p-g td{border-bottom:1px solid #ccc;padding:4px;vertical-align:top}.p-g .r{text-align:right;white-space:nowrap}
 .p-ded td{color:#333;font-size:10pt}
 .p-sig{margin-top:30px;display:flex;justify-content:flex-end}.p-sig div{border:1px solid #000;width:55%;height:90px;padding:8px;font-size:10pt}
 .pdf-prev{background:#fff;color:#000;border:1px solid var(--bdr);border-radius:8px;padding:18px;max-height:62vh;overflow:auto;font-size:11pt;font-family:'DM Sans',Arial,sans-serif}
@@ -647,7 +649,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <details class="faq-q"><summary>Comment ajouter un ticket de caisse ?</summary><p>Dans le chantier, encart « Dépenses », onglet « Matériaux » : photographiez ou choisissez le ticket, puis indiquez la quantité de chaque ligne utilisée sur ce chantier. Vérifiez toujours les prix lus.</p></details>
       <details class="faq-q"><summary>Que devient le reste d’un ticket ?</summary><p>Le ticket est gardé avec les quantités restantes. Vous pourrez les utiliser plus tard sur ce chantier ou sur un autre.</p></details>
       <details class="faq-q"><summary>Comment ajouter de la main d’œuvre, un sous-traitant ou un fournisseur ?</summary><p>Dans l’encart « Dépenses », choisissez l’onglet correspondant puis ajoutez la ligne. Pour un sous-traitant ou une facture fournisseur, l’IA peut lire la facture en photo ou en PDF.</p></details>
-      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ». Dans ce dernier, le bouton « Matrice » classe vos tâches en quatre cases : urgent et important, important, urgent, ni l’un ni l’autre.</p></details>
+      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ». Dans ce dernier, le bouton « Planning » classe vos tâches en quatre cases : urgent et important, important, urgent, ni l’un ni l’autre.</p></details>
     </details>
     <details class="faq-g"><summary>📝 Devis</summary>
       <details class="faq-q"><summary>Comment faire un devis ?</summary><p>Dans « Devis », décrivez les travaux (par écrit ou à la voix), ajoutez des photos si vous le souhaitez, puis touchez « Générer le devis ». Vérifiez chaque ligne avant de l’envoyer.</p></details>
@@ -696,6 +698,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="sum-box"><div class="lbl">Budget restant</div><div class="val" id="s-rs">—</div></div>
   </div>
 
+    <button class="btn btn-p" style="width:100%;margin:0 0 12px;padding:12px" onclick="vxOpen()">🎙️ Dire une dépense ou un encaissement</button>
+
     <!-- DEVIS ACCORDION -->
     <div class="acc">
       <div class="acc-hdr" onclick="toggleAcc('acc-devis')">
@@ -722,10 +726,10 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div class="acc-hdr-l">💸 Dépenses <span id="dep-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600" id="dep-total-hdr">—</span>
-          <span id="acc-dep-chev">▴</span>
+          <span id="acc-dep-chev">▾</span>
         </div>
       </div>
-      <div class="acc-body open" id="acc-dep">
+      <div class="acc-body" id="acc-dep">
         <div id="dep-sum" class="pay-sum"></div>
         <div id="dep-po" style="margin-top:10px"></div>
         <div class="tabs" style="margin-top:12px">
@@ -911,7 +915,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div class="fr"><div class="fg"><label>Début des travaux</label><input type="date" id="av-d1" onchange="avDates()"></div><div class="fg"><label>Fin prévue</label><input type="date" id="av-d2" onchange="avDates()"></div></div>
         <div id="av-stat" class="dq-mut" style="margin:4px 0 10px;line-height:1.6"></div>
         <div style="font-size:11px;font-weight:700;color:var(--mut);margin:4px 0">🤖 ESTIMER L’AVANCEMENT</div>
-        <p class="dq-mut" style="margin-bottom:6px">L’IA regarde le planning, les tâches faites, les journées d’équipe, les livraisons et vos dernières mises à jour. Vous pouvez ajouter ce que vous savez, en le dictant ou en l’écrivant.</p>
+        <p class="dq-mut" style="margin-bottom:6px">Planning · Tâches · Journées d’équipe · Livraisons · Mises à jour</p>
         <textarea id="av-est" rows="2" placeholder="Ex. la dépose est finie, le carrelage est posé au sol, il reste les murs de la douche" style="width:100%"></textarea>
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin:6px 0"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('av-est',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="avEstimate()">🤖 Estimer l’avancement</button></div>
         <div id="av-est-st" class="dq-mut"></div><div id="av-est-res"></div>
@@ -925,12 +929,17 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
           <div><button class="btn btn-p btn-sm" onclick="avAdd()">+ Ajouter cette mise à jour</button></div>
         </div>
         <div id="av-list"></div>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:18px 0 4px">👷 COMPTES RENDUS DES INTERVENANTS</div>
-        <p class="dq-mut" style="margin-bottom:6px">Envoyez à chaque artisan, ouvrier ou fournisseur un lien personnel : il écrit ou dicte où il en est, sans compte. Vous recevez son message ici.</p>
-        <div id="cr-iv"></div>
-        <button class="btn btn-s btn-sm" style="margin-top:8px" onclick="crRpOpen()">📣 Planifier des rappels</button>
-        <div id="cr-rp"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:18px 0 4px">👷 NOUVELLES DES INTERVENANTS</div>
+        <p class="dq-mut" style="margin-bottom:6px">Chacun répond depuis son téléphone, sans compte.</p>
         <div id="cr-msgs"></div>
+        <details style="margin:8px 0"><summary style="cursor:pointer;font-size:13px">✍️ Noter une info reçue par téléphone</summary>
+          <select id="fp-who" style="width:100%;margin:6px 0;padding:7px;border:1px solid var(--bdr);border-radius:8px;font:inherit"></select>
+          <textarea id="fp-tx" rows="2" placeholder="Ex. plomberie finie, il manque le siphon, je reviens lundi" style="width:100%"></textarea>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('fp-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="fpFromNote()">🤖 Faire le point</button></div></details>
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:14px 0 6px">👥 DEMANDER DES NOUVELLES</div>
+        <div id="cr-iv"></div>
+        <div id="cr-rp"></div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="fpPdf()">📕 Fait / Manque / Prévu : PDF</button><button class="btn btn-s btn-sm" onclick="fpWord()">📝 Word</button></div>
       </div>
     </div>
 
@@ -968,7 +977,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <span id="acc-cal-chev">▾</span>
       </div>
       <div class="acc-body" id="acc-cal">
-  <div class="cv-sw"><button type="button" id="cv-b-cal" class="on" onclick="setCv('cal')">📅 Calendrier</button><button type="button" id="cv-b-mat" onclick="setCv('mat')">🎯 Matrice</button></div>
+  <button type="button" class="btn btn-s btn-sm" style="margin-bottom:10px" onclick="plOpen()">📄 Exporter le planning (Word / PDF)</button>
+  <div class="cv-sw"><button type="button" id="cv-b-cal" class="on" onclick="setCv('cal')">📅 Calendrier</button><button type="button" id="cv-b-mat" onclick="setCv('mat')">🎯 Planning</button></div>
   <div class="tq" id="tq"><div class="tq-r"><input type="text" id="tq-in" placeholder="Écrire ou dicter : livraison le 20 décembre à 16h…" onkeydown="if(event.key==='Enter')tqAdd()"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('tq-in',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="tqAdd()">➕</button></div><div id="tq-chip"></div></div>
   <div id="mq-wrap" style="display:none">
     <div class="mq-add"><input type="text" id="mq-in" placeholder="Ajouter une tâche…" onkeydown="if(event.key==='Enter')mqAdd()"><select id="mq-q"><option value="ui">🔥 Urgent &amp; important</option><option value="ip" selected>🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select><button type="button" class="btn btn-p btn-sm" onclick="mqAdd()">➕ Ajouter</button></div>
@@ -1143,6 +1153,34 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
 </div></div>
 
+<!-- FAIT / MANQUE / PRÉVU -->
+<div class="mbg" id="m-fp"><div class="modal">
+  <div class="modal-title" id="fp-t">🤖 Faire le point</div>
+  <div id="fp-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-fp')">Fermer</button><button class="btn btn-p" id="fp-ok" style="display:none" onclick="fpSave()">✅ Enregistrer</button></div>
+</div></div>
+
+<!-- PLANNING DU CHANTIER -->
+<div class="mbg" id="m-pl"><div class="modal">
+  <div class="modal-title">📄 Exporter le planning</div>
+  <p class="dq-mut" style="margin-bottom:8px">Cochez les chapitres à mettre dans le document (un seul ou tous).</p>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="pl-c" value="mo" checked> 👷 Main-d'œuvre : équipe, artisans, fournisseurs</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="pl-c" value="liv" checked> 🚚 Livraisons et retraits, avec les articles</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="pl-c" value="enc" checked> 💰 Acomptes et encaissements</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="pl-c" value="tsk" checked> ✅ Autres tâches planifiées</label>
+  <div class="modal-actions" style="flex-wrap:wrap"><button class="btn btn-s" onclick="cM('m-pl')">Fermer</button><button class="btn btn-s" onclick="plWord()">📝 Word</button><button class="btn btn-p" onclick="plPdf()">📕 PDF</button></div>
+</div></div>
+
+<!-- SAISIE PAR LA PAROLE -->
+<div class="mbg" id="m-vx"><div class="modal">
+  <div class="modal-title">🎙️ Dire une dépense ou un encaissement</div>
+  <p class="dq-mut" style="margin-bottom:8px">Dictez ou écrivez, comme à voix haute. Exemples : « Aujourd'hui j'ai acheté 6 m² de carrelage chez Leroy Merlin et du joint, 150 € », « J'ai donné 100 € à Alan », « Le client m'a versé 2 000 € », « Il doit me verser 1 500 € le 15 janvier ». Vous vérifiez avant d'enregistrer.</p>
+  <textarea id="vx-tx" rows="4" style="width:100%" placeholder="Dictez ou écrivez ici"></textarea>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('vx-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" id="vx-go" onclick="vxRun()">🤖 Comprendre</button></div>
+  <div id="vx-res" style="margin-top:12px"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="dictStop();cM('m-vx')">Fermer</button><button class="btn btn-p" id="vx-ok" style="display:none" onclick="vxSave()">✅ Enregistrer</button></div>
+</div></div>
+
 <!-- MANUAL -->
 <input type="file" id="fi-dp" accept="image/*,.pdf" style="display:none">
 <div class="mbg" id="m-dp"><div class="modal">
@@ -1188,7 +1226,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="fg"><label>Catégorie</label><select id="at-cat"><option value="general">Général</option><option value="mano">Main d'œuvre</option><option value="mat">Matériaux</option><option value="livraison">Livraison</option><option value="rdv">Rendez-vous</option></select></div>
     <div class="fg"><label>Heure</label><input type="time" id="at-hr"></div>
   </div>
-  <div class="fr"><div class="fg"><label>Priorité (matrice)</label><select id="at-q"><option value="">Non classée</option><option value="ui">🔥 Urgent &amp; important</option><option value="ip">🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select></div></div>
+  <div class="fr"><div class="fg"><label>Priorité</label><select id="at-q"><option value="">Non classée</option><option value="ui">🔥 Urgent &amp; important</option><option value="ip">🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select></div></div>
   <div class="fr"><div class="fg"><label>Note</label><input type="text" id="at-note"></div></div>
   <div class="modal-actions">
     <button class="btn btn-s" onclick="cM('m-at')">Annuler</button>
@@ -1281,7 +1319,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <div class="fg"><label>Heure</label><input type="time" id="et-hr"></div>
   </div>
   <div class="fr"><div class="fg"><label>Catégorie</label><select id="et-cat"><option value="general">Général</option><option value="mano">Main d'œuvre</option><option value="mat">Matériaux</option><option value="livraison">Livraison</option><option value="rdv">Rendez-vous</option></select></div></div>
-  <div class="fr"><div class="fg"><label>Priorité (matrice)</label><select id="et-q"><option value="">Non classée</option><option value="ui">🔥 Urgent &amp; important</option><option value="ip">🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select></div></div>
+  <div class="fr"><div class="fg"><label>Priorité</label><select id="et-q"><option value="">Non classée</option><option value="ui">🔥 Urgent &amp; important</option><option value="ip">🎯 Important, pas urgent</option><option value="up">⚡ Urgent, pas important</option><option value="pn">🗑️ Ni urgent ni important</option></select></div></div>
   <div class="fr"><div class="fg"><label>Note</label><input type="text" id="et-note"></div></div>
   <div class="modal-actions">
     <button class="btn btn-s" onclick="cM('m-et')">Annuler</button>
@@ -1664,8 +1702,13 @@ function swTab(name){
 }
 
 // ═══ POSTES MAT ═══
+function mergeDupPostes(c){let ch=false;const seen={};
+  c.postes=c.postes.filter(p=>{const k=shKey(p.name||'');const f=seen[k];if(!f){seen[k]=p;return true;}
+    f.lignes=(f.lignes||[]).concat(p.lignes||[]);f.budget=(+f.budget||0)+(+p.budget||0);ch=true;return false;});
+  if(ch)sv();return ch;}
 function renderPostes(){
   const c=getC();if(!c)return;
+  mergeDupPostes(c);
   const el=document.getElementById('postes-list');
   if(!c.postes.length){el.innerHTML=`<div class="empty"><div class="ei">🧱</div><div class="et">Aucun poste matériaux</div><p>Analysez une facture ou ajoutez un poste</p></div>`;return;}
   el.innerHTML=c.postes.map(p=>{
@@ -1812,7 +1855,7 @@ function saveMan(){
   const l={id:uid(),desc,montant,date:document.getElementById('mm-dt')?.value||tod(),source:document.getElementById('mm-s')?.value?.trim()||'',note:document.getElementById('mm-n')?.value?.trim()||''};
   if(type==='mat'){
     let p2=document.getElementById('mm-p')?.value;
-    if(p2==='__new__'){const np={id:uid(),name:desc,budget:0,lignes:[]};c.postes.push(np);p2=np.id;}
+    if(p2==='__new__'){p2=posteOf(c,desc).id;}
     const p=c.postes.find(x=>x.id===p2);if(p){l.type=document.getElementById('mm-t')?.value||'achat';p.lignes.push(l);}
   } else {l.type='mano';c.mano.push(l);}
   sv();cM('m-man');renderDetail();notif('✅ Ajouté');
@@ -1971,6 +2014,164 @@ function dictate(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechR
   // Une phrase par écoute : on relance tant que l'utilisateur n'a pas arrêté
   rec.onend=()=>{if(dictRec===rec){try{rec.start();}catch(e){dictStop();}}};
   dictRec=rec;dictBtn=btn;btn.textContent='⏹ Arrêter';try{rec.start();}catch(e){dictStop();}}
+// ═══ SAISIE PAR LA PAROLE : achats, paiements, encaissements ═══
+let vxA=[];
+const VX_T={achat:['🧱','Achat de matériaux'],equipe:['👷','Main d\'œuvre (équipe)'],artisan:['🤝','Sous-traitant / artisan'],fournisseur:['🏬','Fournisseur'],encaissement:['💰','Encaissement du client'],echeance:['📅','Encaissement à venir']};
+function vxOpen(){const c=getC();if(!c)return;vxA=[];document.getElementById('vx-tx').value='';document.getElementById('vx-res').innerHTML='';document.getElementById('vx-ok').style.display='none';document.getElementById('vx-go').disabled=false;oM('m-vx');}
+function vxPrompt(c,t){const jours=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  const postes=[...new Set([...(c.postes||[]).map(p=>p.name),...(c.dvPostes||[]).map(p=>p.name)])].filter(Boolean);
+  return `Tu aides un artisan français à saisir ses dépenses et encaissements de chantier. Aujourd'hui : ${tod()} (${jours[new Date().getDay()]}).
+Équipe du chantier : ${(c.ouvriers||[]).map(o=>o.nom).join(', ')||'aucune'}.
+Artisans et fournisseurs connus : ${ctList().map(x=>x.nom).join(', ')||'aucun'}.
+Postes du chantier : ${postes.join(', ')||'aucun'}.
+Client du chantier : ${c.client||'non renseigné'}.
+
+Texte de l'artisan : « ${t.replace(/[«»]/g,'"')} »
+
+Réponds UNIQUEMENT par un objet JSON : {"actions":[{"type":"","date":"AAAA-MM-JJ","montant":0,"description":"","magasin":"","personne":"","poste":"","mode":"","nature":""}],"remarque":""}
+Règles :
+- type : "achat" (matériaux ou fournitures achetés en magasin), "equipe" (argent donné à quelqu'un de l'équipe du chantier), "artisan" (sous-traitant ou artisan payé), "fournisseur" (facture d'un fournisseur), "encaissement" (le client a déjà versé de l'argent), "echeance" (le client doit verser de l'argent à une date future).
+- Si le détail par article est donné avec un prix pour chacun, fais une action par article. Sinon, une seule action avec le montant total et une description courte qui regroupe tout (ex. « Carrelage 6 m² + joint »).
+- date : calcule les dates relatives (aujourd'hui, hier, vendredi dernier, le 15 janvier…) à partir d'aujourd'hui. Sans date dite, utilise aujourd'hui. Pour "echeance", la date est celle annoncée ; si elle manque, laisse "".
+- montant : nombre en euros, sans inventer. S'il manque, ne crée pas l'action et explique dans "remarque".
+- magasin : nom du magasin ou du fournisseur pour un achat. personne : nom de la personne payée (equipe, artisan, fournisseur) ou du client (encaissement, echeance).
+- poste : choisis le poste le plus proche dans la liste, sinon "".
+- mode : "Virement", "Chèque", "Espèces" ou "Carte" si dit, sinon "". nature (encaissement/echeance) : "acompte", "situation" ou "solde", par défaut "acompte".`;}
+async function vxRun(){dictStop();const c=getC(),t=gv('vx-tx');if(!t){notif('Dictez ou écrivez quelque chose');return;}
+  const go=document.getElementById('vx-go'),R=document.getElementById('vx-res');go.disabled=true;R.innerHTML='<div class="dq-mut">Analyse en cours…</div>';
+  try{const txt=await apiCall([{role:'user',content:vxPrompt(c,t)}]);const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse illisible');const d=JSON.parse(m[0]);
+    vxA=(d.actions||[]).filter(a=>VX_T[a.type]).map(a=>({...a,montant:+a.montant||0,date:a.date||(a.type==='echeance'?'':tod())}));
+    if(!vxA.length){R.innerHTML='<div class="dq-mut">'+esc(d.remarque||'Je n\'ai rien compris d\'enregistrable. Précisez le montant et ce qui a été acheté, payé ou encaissé.')+'</div>';}
+    else{vxRender(d.remarque);document.getElementById('vx-ok').style.display='';}
+  }catch(e){R.innerHTML='<div style="color:var(--red);font-size:13px">⚠️ '+esc(e.message||'Erreur')+'</div>';}
+  go.disabled=false;}
+function vxFindOuv(c,n){const k=shKey(n||'');if(!k)return null;return(c.ouvriers||[]).find(o=>{const x=shKey(o.nom||'');return x===k||x.startsWith(k)||k.startsWith(x);})||null;}
+function vxRender(rem){const c=getC();
+  document.getElementById('vx-res').innerHTML='<div class="dq-mut" style="margin-bottom:6px">Vérifiez, corrigez si besoin, puis enregistrez.</div>'+vxA.map((a,i)=>{const T=VX_T[a.type],pers=['equipe','artisan','fournisseur'].includes(a.type);
+    let dest='';
+    if(a.type==='achat')dest='Dépenses › Matériaux › '+esc(vxPoste(c,a.poste))+(a.magasin?' · '+esc(a.magasin):'');
+    else if(a.type==='equipe'){const o=vxFindOuv(c,a.personne);dest=o?'Dépenses › Main d\'œuvre › '+esc(o.nom):'Dépenses › Sous-traitants › '+esc(a.personne||'?');}
+    else if(pers)dest='Dépenses › '+(a.type==='artisan'?'Sous-traitants':'Fournisseurs')+' › '+esc(a.personne||'?');
+    else if(a.type==='encaissement')dest='Encaissements › '+esc(a.nature||'acompte')+(a.personne?' · '+esc(a.personne):'');
+    else dest='Encaissements à venir'+(a.personne?' · '+esc(a.personne):'');
+    return `<div style="border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:13px">${T[0]} ${T[1]}</b><button class="ib del" title="Retirer" onclick="vxDel(${i})">✕</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input type="text" value="${esc(a.description||'')}" placeholder="Description" oninput="vxA[${i}].description=this.value" style="flex:1 1 100%;padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit">
+      <input type="number" step="0.01" value="${a.montant||''}" placeholder="Montant €" oninput="vxA[${i}].montant=+this.value" style="flex:1 1 90px;padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit">
+      <input type="date" value="${esc(a.date||'')}" oninput="vxA[${i}].date=this.value" style="flex:1 1 130px;padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit"></div>
+      <div class="dq-mut" style="margin-top:5px">→ ${dest}</div></div>`;}).join('')+(rem?'<div class="dq-mut">'+esc(rem)+'</div>':'');}
+function vxDel(i){vxA.splice(i,1);if(!vxA.length){document.getElementById('vx-res').innerHTML='';document.getElementById('vx-ok').style.display='none';}else vxRender();}
+function vxPoste(c,n){const k=shKey(n||'');if(k){const all=[...c.postes,...(c.dvPostes||[])],p=all.find(x=>shKey(x.name)===k)||all.find(x=>{const y=shKey(x.name);return y.includes(k)||k.includes(y);});if(p)return p.name;}return 'Matériaux divers';}
+async function vxSave(){const c=getC();
+  for(const a of vxA){if(!(a.montant>0)){notif('⚠️ Un montant est vide ou à zéro');return;}if(!a.date){notif('⚠️ Indiquez la date de l\'encaissement à venir');return;}}
+  const dmin=vxA.filter(a=>a.type!=='echeance').map(a=>a.date).sort()[0];
+  if(dmin&&!await vdGuard(c,dmin,'Enregistrer'))return;
+  let n=0;c.paiements=c.paiements||[];c.echeances=c.echeances||[];
+  vxA.forEach(a=>{const m=r2(a.montant),d=a.date,ds=(a.description||'').trim();n++;
+    if(a.type==='achat'){const p=posteOf(c,vxPoste(c,a.poste));p.lignes.push({id:uid(),desc:ds||'Achat',montant:m,date:d,type:'achat',source:a.magasin||'Saisie vocale',note:''});}
+    else if(a.type==='equipe'&&vxFindOuv(c,a.personne)){const o=vxFindOuv(c,a.personne);c.mano.push({id:uid(),desc:o.nom+' — '+o.role,montant:m,date:d,type:'mano',source:o.nom,note:ds,ouvrierId:o.id});}
+    else if(a.type==='equipe'||a.type==='artisan')c.mano.push({id:uid(),note:'',kind:'st',type:'mano',source:a.personne||'Artisan',metier:'',forme:'',desc:ds||'Prestation',montant:m,date:d,debut:'',fin:'',livraison:'',postes:[]});
+    else if(a.type==='fournisseur')c.mano.push({id:uid(),note:'',kind:'four',type:'mano',source:a.personne||a.magasin||'Fournisseur',metier:'',forme:'',desc:ds||'Facture',montant:m,date:d,debut:'',fin:'',livraison:'',postes:[]});
+    else if(a.type==='encaissement'){const ty=['acompte','situation','solde'].includes(a.nature)?a.nature:'acompte';c.paiements.push({id:uid(),date:d,montant:m,type:ty,mode:a.mode||'',note:(ds||(a.personne?'Versé par '+a.personne:'')).trim()});}
+    else if(a.type==='echeance')c.echeances.push({id:uid(),date:d,montant:m,label:ds||('Acompte'+(a.personne?' '+a.personne:'')),recu:false});});
+  sv();cM('m-vx');renderDetail();notif('✅ '+n+' ligne'+(n>1?'s':'')+' enregistrée'+(n>1?'s':''));}
+// ═══ PLANNING DU CHANTIER : Word et PDF ═══
+function plOpen(){if(!getC())return;oM('m-pl');}
+function plData(c,cats){const E=[],pn=id=>((c.dvPostes||[]).find(p=>p.id===id)||{}).name||'';const dd=d=>d?D8(d):'—';
+  if(cats.includes('mo')){const L=ivList(c),sec=(t,kind)=>{const G=L.filter(g=>g.kind===kind);if(!G.length)return null;
+      return{s:t,h:kind==='four'?['Nom','Activité','Livraisons prévues']:['Nom','Fonction','Du','Au','Postes'],w:kind==='four'?[26,24,50]:[24,22,13,13,28],
+        rows:G.map(g=>kind==='four'?[g.nom,g.metier||'',g.livs.length?[...new Set(g.livs)].sort().map(dd).join(', '):'—']:[g.nom,g.metier||'',dd(g.debut),dd(g.fin),(g.postes||[]).map(pn).filter(Boolean).join(', ')])};};
+    const S=[sec('Équipe','eq'),sec('Artisans et sous-traitants','st'),sec('Fournisseurs','four')].filter(Boolean);E.push({t:'Main-d\'œuvre, artisans et fournisseurs',S,vide:'Aucune personne enregistrée sur ce chantier.'});}
+  if(cats.includes('liv')){const m=cmSync(c),R=[];
+    m.orders.forEach(o=>{if(!o.dl)return;const its=m.items.filter(i=>i.orderId===o.id).map(i=>i.nom+(i.qty?' ('+i.qty+')':'')).join(' ; ');
+      R.push([o.dl,[dd(o.dl),cmSlotTxt(o)||'—',o.mag||'—',/retrait/i.test(o.tr||'')?'Retrait':'Livraison'+(o.tr&&!/^Livraison par le magasin$/.test(o.tr)?' · '+o.tr:''),its||'—',o.statut==='livree'?'Livré':'Prévu']]);});
+    m.items.forEach(i=>{if(i.orderId||!i.date)return;R.push([i.date,[dd(i.date),'—',i.mag||'—',i.liv?'Livraison':i.rec?'Retrait':'À commander',i.nom+(i.qty?' ('+i.qty+')':''),'Prévu']]);});
+    ivList(c).filter(g=>g.kind==='four').forEach(g=>[...new Set(g.livs)].forEach(d=>R.push([d,[dd(d),'—',g.nom,'Livraison','—','Prévu']])));
+    R.sort((a,b)=>a[0].localeCompare(b[0]));E.push({t:'Livraisons et retraits de marchandises',S:[{h:['Date','Horaire','Magasin / fournisseur','Mode','Articles','État'],w:[11,10,18,15,36,10],rows:R.map(x=>x[1])}],vide:'Aucune livraison ni retrait planifié.'});}
+  if(cats.includes('enc')){const R=[],a=(c.echeances||[]).filter(e=>!e.recu).map(e=>[e.date,[dd(e.date),e.label||'Acompte',fmt(e.montant),'À recevoir']]),b=(c.paiements||[]).map(p=>[p.date||'',[dd(p.date),(p.type||'acompte')+(p.note?' · '+p.note:''),fmt(p.montant),'Reçu'+(p.mode?' ('+p.mode+')':'')]]);
+    [...a,...b].sort((x,y)=>x[0].localeCompare(y[0])).forEach(x=>R.push(x[1]));
+    const rec=(c.paiements||[]).reduce((t,p)=>t+(+p.montant||0),0),att=(c.echeances||[]).filter(e=>!e.recu).reduce((t,e)=>t+(+e.montant||0),0);
+    E.push({t:'Acomptes et encaissements',S:[{h:['Date','Détail','Montant','État'],w:[14,46,16,24],right:[2],rows:R}],note:'Total reçu : '+fmt(r2(rec))+' · Reste à recevoir : '+fmt(r2(att)),vide:'Aucun acompte ni encaissement enregistré.'});}
+  if(cats.includes('tsk')){const T=(c.tasks||[]).filter(t=>t.cat!=='livraison'&&!(t.src&&t.src.indexOf('cm:')===0)).slice().sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));
+    E.push({t:'Autres tâches planifiées',S:[{h:['Date','Heure','Tâche','Catégorie','État'],w:[13,9,46,18,14],rows:T.map(t=>[dd(t.date),t.time||'—',t.desc+(t.note?' — '+t.note:''),CATS[t.cat]||t.cat||'',t.done?'Faite':'À faire'])}],vide:'Aucune autre tâche planifiée.'});}
+  return E;}
+function plCats(){const L=[...document.querySelectorAll('.pl-c:checked')].map(x=>x.value);if(!L.length)notif('⚠️ Cochez au moins un chapitre');return L;}
+function plHtml(c,E,word,title){title=title||'PLANNING DU CHANTIER';const e=entGet(),H=x=>esc(x),tabs=S=>(S.rows.length?`<table class="p-g" data-w="${S.w.join(',')}"${word?' style="width:100%;border-collapse:collapse" border="1" cellpadding="4"':''}><thead><tr>${S.h.map((h,i)=>`<th${(S.right||[]).includes(i)?' class="r"':''}>${H(h)}</th>`).join('')}</tr></thead><tbody>${S.rows.map(r=>`<tr>${r.map((v,i)=>`<td${(S.right||[]).includes(i)?' class="r"':''}>${H(v).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'');
+  const chap=ch=>{const any=ch.S.some(S=>S.rows.length);return `<div class="p-h">${H(ch.t)}</div>`+(any?ch.S.map(S=>(S.s?`<div class="p-s">${H(S.s)}</div>`:'')+tabs(S)).join(''):(ch.note?'':`<p class="p-m">${H(ch.vide)}</p>`))+(ch.note?`<p class="p-m"><b>${H(ch.note)}</b></p>`:'');};
+  const head=word?`<h1 style="font-size:18pt;margin:0">${H(title)}</h1><p style="margin:2px 0">${H(e.nm||'')}${e.tel?' · '+H(e.tel):''}</p><p class="p-m">Établi le ${new Date().toLocaleDateString('fr-FR')}</p>`
+    :`<div class="p-head"><div><div class="p-ent">${H(e.nm||'Mon entreprise')}</div><div>${H(e.ad||'')}</div><div>${H([e.tel,e.mail].filter(Boolean).join(' · '))}</div></div><div class="p-box"><div class="p-ti">${H(title)}</div><div>Établi le ${new Date().toLocaleDateString('fr-FR')}</div></div></div>`;
+  return head+`<div class="p-cl"><strong>Chantier :</strong> ${H(c.name||'')}<br><strong>Client :</strong> ${H(c.client||'—')}<br><strong>Adresse :</strong> ${H(c.addr||'—')}</div>`+E.map(chap).join('');}
+function plPdf(){const c=getC(),cats=plCats();if(!c||!cats.length)return;document.getElementById('print-devis').innerHTML=plHtml(c,plData(c,cats),false);cM('m-pl');pdfShow('Planning du chantier','Planning-'+fileName(c.name)+'-'+tod());}
+function plWord(){const c=getC(),cats=plCats();if(!c||!cats.length)return;
+  const css='body{font-family:Arial,sans-serif;font-size:10.5pt}.p-h{font-size:14pt;font-weight:bold;border-bottom:1.5pt solid #000;margin-top:16pt}.p-s{font-weight:bold;margin-top:8pt}.p-g{width:100%;border-collapse:collapse;font-size:9.5pt}.p-g th{background:#eee;text-align:left}.p-g .r{text-align:right}.p-m{font-size:9.5pt}';
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Planning du chantier</title><style>'+css+'</style></head><body>'+plHtml(c,plData(c,cats),true)+'</body></html>';
+  downloadFile('Planning-'+fileName(c.name)+'-'+tod()+'.doc','\ufeff'+html,'application/msword;charset=utf-8');cM('m-pl');notif('📝 Document Word téléchargé');}
+// ═══ FAIT / MANQUE / PRÉVU (à partir des messages et des infos reçues) ═══
+const FP_L={fait:['✅','Fait','var(--grn)'],manque:['⚠️','Manque','var(--red)'],prevu:['📅','Prévu','#b8860b']};
+function fpItems(c,key){return(c.suivi||[]).filter(x=>x.key===key);}
+function fpRow(c,g){const I=fpItems(c,g.key),n=t=>I.filter(x=>x.type===t).length;
+  const sec=t=>{const L=I.filter(x=>x.type===t).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));return L.length?`<div style="padding:0 10px 6px"><b style="font-size:11px;color:${FP_L[t][2]}">${FP_L[t][0]} ${(t==='fait'&&g.kind==='four'?'Livré':FP_L[t][1]).toUpperCase()}</b>${L.map(x=>`<div style="display:flex;gap:6px;align-items:center;font-size:13px;margin:3px 0"><span style="flex:1">${esc(x.txt)}${x.date?' <span class="dq-mut">· '+D8(x.date)+'</span>':''}</span>${t==='manque'?`<button class="btn btn-s btn-sm" onclick="fpResolu('${x.id}')">✔ Résolu</button>`:''}<button class="ib del" onclick="fpDel('${x.id}')">✕</button></div>`).join('')}</div>`:'';};
+  return `<details style="border:1px solid var(--bdr);border-radius:10px;margin-top:6px;background:var(--bg)"><summary style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px;cursor:pointer"><span>${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b>${g.metier?'<div class="dq-mut">'+esc(g.metier)+'</div>':''}</span><span style="font-size:13px;white-space:nowrap">✅${n('fait')} &nbsp;⚠️${n('manque')} &nbsp;📅${n('prevu')}</span></summary>${sec('fait')}${sec('manque')}${sec('prevu')}${I.length?'':'<div class="dq-mut" style="padding:0 10px 8px">Rien d’enregistré pour le moment.</div>'}</details>`;}
+function fpBody(c,g){const I=fpItems(c,g.key);
+  const sec=t=>{const L=I.filter(x=>x.type===t).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));return`<div style="margin-top:6px"><b style="font-size:11px;color:${FP_L[t][2]}">${FP_L[t][0]} ${(t==='fait'&&g.kind==='four'?'Livré':FP_L[t][1]).toUpperCase()}</b>`+(L.length?L.map(x=>`<div style="display:flex;gap:6px;align-items:center;font-size:13px;margin:3px 0"><span style="flex:1">${esc(x.txt)}${x.date?' <span class="dq-mut">· '+D8(x.date)+'</span>':''}</span>${t==='manque'?`<button class="btn btn-s btn-sm" onclick="fpResolu('${x.id}')">✔ Résolu</button>`:''}<button class="ib del" onclick="fpDel('${x.id}')">✕</button></div>`).join(''):'<div class="dq-mut" style="font-size:12px">—</div>')+'</div>';};
+  return `<div style="border-top:1px solid var(--bdr);margin-top:10px;padding-top:8px"><div style="font-size:11px;font-weight:700;color:var(--mut)">📋 FAIT / MANQUE / PRÉVU</div>${sec('fait')}${sec('manque')}${sec('prevu')}</div>`;}
+function suiviHtml(c,kind){const L=ivList(c).filter(g=>g.kind===kind);if(!L.length)return'';
+  return `<div style="margin-top:14px"><div style="font-size:11px;font-weight:700;color:var(--mut)">📋 FAIT / MANQUE / PRÉVU</div>${L.map(g=>fpRow(c,g)).join('')}</div>`;}
+function fpDel(id){const c=getC();if(!c)return;c.suivi=(c.suivi||[]).filter(x=>x.id!==id);c.tasks=(c.tasks||[]).filter(t=>t.src!=='sv:'+id);sv();renderDetail();}
+function fpResolu(id){const c=getC();if(!c)return;const x=(c.suivi||[]).find(y=>y.id===id);if(!x)return;x.type='fait';x.txt+=' (résolu)';sv();renderDetail();notif('✅ Marqué comme résolu');}
+let fpCtx=null,fpA=null;
+function fpFromMsg(id){const m=crMsgs.find(x=>x.id===id),c=getC();if(!m||!c)return;const l=crLiens.find(x=>x.token===m.token)||{};
+  let key=Object.keys(c.crLiens||{}).find(k=>c.crLiens[k].token===m.token);let g=ivList(c).find(x=>x.key===key);if(!g)g=ivList(c).find(x=>shKey(x.nom)===shKey(l.nom||''));
+  fpRun({key:g?g.key:'',nom:g?g.nom:(l.nom||'?'),kind:g?g.kind:'st',txt:m.texte,msgId:id});}
+function fpFromNote(){const c=getC(),k=gv('fp-who'),t=gv('fp-tx');if(!c)return;const g=ivList(c).find(x=>x.key===k);if(!g){notif('⚠️ Choisissez la personne');return;}if(!t){notif('⚠️ Écrivez ou dictez l’info');return;}
+  dictStop();fpRun({key:g.key,nom:g.nom,kind:g.kind,txt:t,msgId:''});}
+function fpPrompt(c,X){const jours=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  const T=(c.tasks||[]).filter(t=>!t.done).slice(0,30).map(t=>t.id+' | '+t.date+' | '+t.desc).join('\n')||'aucune';
+  return `Tu aides un artisan français à faire le point sur un chantier. ${X.kind==='four'?'Un fournisseur':X.kind==='st'?'Un artisan':'Un ouvrier de l’équipe'} nommé ${X.nom} a envoyé ce message : « ${String(X.txt).replace(/[«»]/g,'"').slice(0,2500)} »
+Aujourd'hui : ${tod()} (${jours[new Date().getDay()]}).
+Tâches du planning pas encore faites (id | date | description) :
+${T}
+
+Classe le contenu du message en trois listes. Réponds UNIQUEMENT par un objet JSON : {"fait":[{"txt":"","tache":""}],"manque":[{"txt":""}],"prevu":[{"txt":"","date":""}]}
+- fait : travaux terminés ou marchandises livrées. "tache" = id de la tâche du planning qui correspond clairement, sinon "".
+- manque : matériaux, outils, informations ou accès qui manquent ou bloquent le travail.
+- prevu : ce que la personne annonce pour plus tard. "date" au format AAAA-MM-JJ calculée à partir d'aujourd'hui si elle est donnée (ex. lundi), sinon "".
+- Phrases courtes (3 à 6 mots), sans rien inventer. Liste vide s'il n'y a rien.`;}
+async function fpRun(X){const c=getC();fpCtx=X;fpA=null;document.getElementById('fp-t').textContent='🤖 Faire le point · '+X.nom;
+  const B=document.getElementById('fp-body'),ok=document.getElementById('fp-ok');ok.style.display='none';B.innerHTML='<div class="dq-mut">Analyse en cours…</div>';oM('m-fp');
+  try{const txt=await apiCall([{role:'user',content:fpPrompt(c,X)}]);const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse illisible');const d=JSON.parse(m[0]);
+    const cl=a=>(Array.isArray(a)?a:[]).map(x=>typeof x==='string'?{txt:x}:x).filter(x=>x&&String(x.txt||'').trim());
+    fpA={fait:cl(d.fait).map(x=>({txt:String(x.txt),tache:x.tache||''})),manque:cl(d.manque).map(x=>({txt:String(x.txt)})),prevu:cl(d.prevu).map(x=>({txt:String(x.txt),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:''}))};
+    if(!fpA.fait.length&&!fpA.manque.length&&!fpA.prevu.length){B.innerHTML='<div class="dq-mut">Rien à classer dans ce message.</div>';return;}
+    fpRender();ok.style.display='';}
+  catch(e){B.innerHTML='<div style="color:var(--red);font-size:13px">⚠️ '+esc(e.message||'Erreur')+'</div>';}}
+function fpRender(){const c=getC(),B=document.getElementById('fp-body'),inp='padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit';
+  const card=(t,body)=>body?`<div style="border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)"><b style="color:${FP_L[t][2]}">${FP_L[t][0]} ${FP_L[t][1]}</b>${body}</div>`:'';
+  const row=(t,i,x,extra)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><input type="text" value="${esc(x.txt)}" oninput="fpA.${t}[${i}].txt=this.value" style="flex:1 1 140px;${inp}">${extra||''}<button class="ib del" onclick="fpA.${t}.splice(${i},1);fpRender()">✕</button></div>`;
+  const hint=(t,x)=>t==='fait'?(x.tache&&(c.tasks||[]).some(k=>k.id===x.tache)?'<span class="dq-mut">→ tâche cochée</span>':''):t==='manque'?'<span class="dq-mut">→ liste d’achat</span>':'';
+  B.innerHTML='<div class="dq-mut" style="margin-bottom:8px">Vérifiez, corrigez si besoin, puis enregistrez.</div>'
+   +card('fait',fpA.fait.map((x,i)=>row('fait',i,x,hint('fait',x))).join(''))+card('manque',fpA.manque.map((x,i)=>row('manque',i,x,hint('manque',x))).join(''))
+   +card('prevu',fpA.prevu.map((x,i)=>row('prevu',i,x,`<input type="date" value="${esc(x.date||'')}" oninput="fpA.prevu[${i}].date=this.value" style="flex:0 1 140px;${inp}">`)).join(''));}
+function fpSave(){const c=getC(),X=fpCtx;if(!c||!X||!fpA)return;c.suivi=c.suivi||[];c.tasks=c.tasks||[];const at=Date.now();let n=0;
+  const add=(type,x,more)=>{const t=String(x.txt||'').trim();if(!t)return null;const it={id:uid(),key:X.key,nom:X.nom,type,txt:t,at,msg:X.msgId||'',...(more||{})};c.suivi.push(it);n++;return it;};
+  fpA.fait.forEach(x=>{add('fait',x);if(x.tache){const k=c.tasks.find(y=>y.id===x.tache);if(k)k.done=true;}});
+  fpA.manque.forEach(x=>{if(add('manque',x))cmGet(c).items.push({id:uid(),key:'man:'+uid(),nom:String(x.txt).trim(),qty:'',mag:'',ref:'',src:'man',date:'',orderId:'',note:'Signalé par '+X.nom});});
+  fpA.prevu.forEach(x=>{const it=add('prevu',x,{date:x.date||''});if(it&&x.date)c.tasks.push({id:uid(),date:x.date,desc:String(x.txt).trim()+' ('+X.nom+')',cat:'general',time:'',note:'',q:'',done:false,src:'sv:'+it.id});});
+  if(!n){notif('⚠️ Rien à enregistrer');return;}
+  sv();cM('m-fp');if(X.msgId)crTraite(X.msgId,true);const tx=document.getElementById('fp-tx');if(tx&&!X.msgId)tx.value='';renderDetail();notif('✅ '+n+' point'+(n>1?'s':'')+' enregistré'+(n>1?'s':''));}
+function fpDoc(c){const G={eq:['Équipe',[]],st:['Artisans et sous-traitants',[]],four:['Fournisseurs',[]]},rec=[];
+  ivList(c).forEach(g=>{const I=fpItems(c,g.key);const L=t=>I.filter(x=>x.type===t).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
+    const f=L('fait').map(x=>x.txt),m=L('manque').map(x=>x.txt),p=L('prevu').map(x=>x.txt+(x.date?' — '+D8(x.date):''));
+    m.forEach(x=>rec.push(x+' ('+g.nom+')'));
+    G[g.kind][1].push({s:g.nom+(g.metier?' · '+g.metier:''),h:[g.kind==='four'?'Livré':'Fait','Manque','Prévu'],w:[34,33,33],rows:[[f.join('\n')||'—',m.join('\n')||'—',p.join('\n')||'—']]});});
+  const E=Object.values(G).filter(x=>x[1].length).map(x=>({t:x[0],S:x[1],vide:''}));
+  E.push({t:'À commander (tout ce qui manque)',S:[],note:rec.join(' · '),vide:'Rien ne manque pour le moment.'});
+  return E.length?E:[{t:'Suivi des intervenants',S:[],vide:'Aucun intervenant enregistré sur ce chantier.'}];}
+function fpPdf(){const c=getC();if(!c)return;document.getElementById('print-devis').innerHTML=plHtml(c,fpDoc(c),false,'SUIVI DES INTERVENANTS');pdfShow('Suivi des intervenants','Suivi-intervenants-'+fileName(c.name)+'-'+tod());}
+function fpWord(){const c=getC();if(!c)return;
+  const css='body{font-family:Arial,sans-serif;font-size:10.5pt}.p-h{font-size:14pt;font-weight:bold;border-bottom:1.5pt solid #000;margin-top:16pt}.p-s{font-weight:bold;margin-top:8pt}.p-g{width:100%;border-collapse:collapse;font-size:9.5pt}.p-g th{background:#eee;text-align:left}.p-m{font-size:9.5pt}';
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Suivi des intervenants</title><style>'+css+'</style></head><body>'+plHtml(c,fpDoc(c),true,'SUIVI DES INTERVENANTS')+'</body></html>';
+  downloadFile('Suivi-intervenants-'+fileName(c.name)+'-'+tod()+'.doc','\ufeff'+html,'application/msword;charset=utf-8');notif('📝 Document Word téléchargé');}
 function noteAdd(){dictStop();const c=getC(),ta=document.getElementById('nt-tx'),t=ta.value.trim();if(!t){notif('La note est vide');return;}
   (c.notes=c.notes||[]).unshift({id:uid(),at:Date.now(),txt:t});ta.value='';sv();renderNotes(c);notif('✅ Note ajoutée');}
 async function noteDel(id){const c=getC();if(!await uiConfirm('Supprimer cette note ?'))return;c.notes=c.notes.filter(n=>n.id!==id);sv();renderNotes(c);}
@@ -2083,7 +2284,7 @@ function renderCal(){
   for(let i=0;i<dow;i++){const pv=new Date(calY,calM,1-dow+i);grid.innerHTML+=`<div class="cd om"><div class="cdn2">${pv.getDate()}</div></div>`;}
   for(let d=1;d<=dim;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds)||vdEvents(c).some(e=>e.date===ds);
+    const ht=c.tasks.some(t=>t.date===ds)||(c.echeances||[]).some(e=>e.date===ds)||(c.paiements||[]).some(p=>p.date===ds)||vdEvents(c).some(e=>e.date===ds);
     grid.innerHTML+=`<div class="cd ${ds===ts?'tod':''} ${ds===selDate?'sel':''} ${ht?'ht':''}" data-ds="${ds}" onclick="calClick('${ds}')"><div class="cdn2">${d}</div>${ivBands(c,ds,IVL)}${vdMark(c,ds)}</div>`;
   }
   if(selDate)renderDayT();
@@ -2095,7 +2296,7 @@ function renderDayT(){
   const c=getC();if(!c||!selDate)return;
   const tasks=(c.tasks||[]).filter(t=>t.date===selDate);
   const el=document.getElementById('tsk-day');
-  const ecH=vdDay(c,selDate)+ivDay(c,selDate)+(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('');
+  const ecH=vdDay(c,selDate)+ivDay(c,selDate)+(c.echeances||[]).filter(e=>e.date===selDate).map(e=>`<div class="tsk"><div class="tsk-txt">💶 Acompte à recevoir : <b>${fmt(e.montant)}</b> · ${esc(e.label)} ${e.recu?'(reçu)':''}</div></div>`).join('')+(c.paiements||[]).filter(p=>p.date===selDate).map(p=>`<div class="tsk"><div class="tsk-txt">💰 Encaissé : <b>${fmt(p.montant)}</b> · ${esc(p.type||'acompte')}${p.note?' · '+esc(p.note):''}</div></div>`).join('');
   if(!tasks.length){el.innerHTML=ecH||`<p style="color:var(--mut);font-size:13px;text-align:center;padding:12px">Aucune tâche ce jour</p>`;return;}
   el.innerHTML=ecH+tasks.map(t=>`<div class="tsk ${t.cat} ${t.done?'done':''}">
     <input type="checkbox" class="tchk" ${t.done?'checked':''} onchange="togT('${t.id}')">
@@ -2631,6 +2832,9 @@ function pdfParse(){const root=document.getElementById('print-devis'),M=[];
     else if(n.classList.contains('p-cl')){const h=n.innerHTML.split(/<br\s*\/?>/i).map(x=>{const d=document.createElement('div');d.innerHTML=x;const st=d.querySelector('strong');return{lab:st?tx(st):'',t:tx(d).slice(st?tx(st).length:0).trim()};});M.push({k:'cl',h});}
     else if(n.tagName==='TABLE'&&n.classList.contains('p-t')){const rows=[...n.tBodies[0].rows].map(r=>r.classList.contains('p-lot')?{lot:tx(r)}:{d:(r.cells[0].firstChild?.textContent||'').trim(),g:tx(r.cells[0].querySelector('.p-gm')||{textContent:''}),q:tx(r.cells[1]),u:tx(r.cells[2]),pu:tx(r.cells[3]),t:tx(r.cells[4])});M.push({k:'tab',rows});}
     else if(n.tagName==='TABLE'&&n.classList.contains('p-sum')){M.push({k:'sum',rows:[...n.rows].map(r=>({a:tx(r.cells[0]),v:tx(r.cells[1]),b:r.classList.contains('b')}))});}
+    else if(n.classList.contains('p-h')){M.push({k:'h',t:tx(n)});}
+    else if(n.classList.contains('p-s')){M.push({k:'s',t:tx(n)});}
+    else if(n.tagName==='TABLE'&&n.classList.contains('p-g')){M.push({k:'gt',w:(n.dataset.w||'').split(',').map(Number),h:[...n.tHead.rows[0].cells].map(c=>({t:tx(c),r:c.classList.contains('r')})),rows:[...n.tBodies[0].rows].map(r=>[...r.cells].map(c=>{const d=document.createElement('div');d.innerHTML=c.innerHTML.replace(/<br\s*\/?>/gi,'\n');return{t:(d.textContent||'').replace(/[ \t]+/g,' ').trim(),r:c.classList.contains('r')};}))});}
     else if(n.classList.contains('p-m')){M.push({k:'m',t:tx(n)});}
     else if(n.classList.contains('p-sig')){M.push({k:'sig',t:[...n.querySelector('div').childNodes].map(c=>c.textContent.trim()).filter(Boolean)});}
   });return M;}
@@ -2658,6 +2862,12 @@ function pdfBuild(M){
         let yy=y;dl.forEach(s=>{T(cx[0],yy+10,s,10,false);yy+=13;});gl.forEach(s=>{cur.push('0.4 g');T(cx[0],yy+8.5,s,8.5,false);cur.push('0 g');yy+=11;});
         T(cx[1]+30,y+10,r.q,10,false,'r');T(cx[2],y+10,r.u,10,false);T(cx[3]+30,y+10,r.pu,10,false,'r');T(cx[4],y+10,r.t,10,false,'r');y+=h;LN(MX,y-3,MX+CW,0.4,0.8);});y+=8;}
     else if(m.k==='sum'){const x0=PW-MX-250;m.rows.forEach(r=>{need(20);if(r.b){LN(x0,y,PW-MX,1,0);y+=3;}T(x0+6,y+12,r.a,11,r.b);T(PW-MX-6,y+12,r.v,11,r.b,'r');y+=19;});y+=6;}
+    else if(m.k==='h'){need(50);y+=8;T(MX,y+13,m.t,13,true);y+=18;LN(MX,y,MX+CW,1,0);y+=8;}
+    else if(m.k==='s'){need(30);T(MX,y+10.5,m.t,10.5,true);y+=17;}
+    else if(m.k==='gt'){const n=m.h.length,tw=m.w.length===n?m.w.reduce((a,b)=>a+b,0):n,ws=m.w.length===n?m.w:m.h.map(()=>1),cw=ws.map(v=>v/tw*(CW-8)),cx=[];let ax=MX+4;cw.forEach(w=>{cx.push(ax);ax+=w;});
+      const wl=(t,w,b)=>String(t).split('\n').flatMap(p=>wrap(p,w,9,b));const put=(c,i,yy,b)=>{const ls=wl(c.t,cw[i]-6,b);ls.forEach((sx,k)=>T(c.r?cx[i]+cw[i]-6:cx[i],yy+9+k*11,sx,9,b,c.r?'r':undefined));return ls.length;};
+      const hdr=()=>{need(30);m.h.forEach((c,i)=>put(c,i,y,true));y+=15;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
+      m.rows.forEach(r=>{const h=Math.max(...r.map((c,i)=>wl(c.t,cw[i]-6,false).length))*11+6;if(y+h>PH-MB){newPage();hdr();}r.forEach((c,i)=>put(c,i,y,false));y+=h;LN(MX,y-2,MX+CW,0.4,0.8);});y+=8;}
     else if(m.k==='m'){const ls=wrap(m.t,CW,9.5,false);need(13*ls.length);ls.forEach(s=>{T(MX,y+9.5,s,9.5,false);y+=13;});y+=4;}
     else if(m.k==='bar'){need(40);T(MX,y+11,'Avancement du chantier : '+m.pct+' %',11,true);y+=18;cur.push(`0.6 w 0 G ${MX} ${(PH-y-10).toFixed(2)} ${CW} 10 re S`);cur.push(`0.25 g ${MX} ${(PH-y-10).toFixed(2)} ${(CW*Math.max(0,Math.min(100,m.pct))/100).toFixed(2)} 10 re f 0 g`);y+=26;}
     else if(m.k==='p'){String(m.t).split('\n').forEach(par=>{wrap(par,CW,10.5,false).forEach(sx=>{need(15);T(MX,y+10.5,sx,10.5,false);y+=15;});if(!par)y+=6;});y+=8;}
@@ -3139,11 +3349,18 @@ async function crSendPub(){dictStop();const tx=document.getElementById('cr-tx').
     pb.innerHTML='<h2 style="margin:0 0 8px">✅ Merci, c’est envoyé</h2><p>Votre compte rendu a bien été transmis.</p><button class="btn btn-s" onclick="crPublic()">Envoyer un autre message</button>';}
   catch(e){notif('❌ '+e.message);}}
 // Côté professionnel
+function crLast(c,key){const t=(c.crLiens&&c.crLiens[key]||{}).token;if(!t)return null;const M=crMsgs.filter(m=>m.token===t).sort((a,b)=>b.created_at.localeCompare(a.created_at));return M.length?M[0].created_at:null;}
+function crAgo(iso){if(!iso)return 'aucun message';const j=Math.round((new Date(tod())-new Date(iso.slice(0,10)))/864e5);return j<=0?'dernier message : aujourd’hui':j===1?'dernier message : hier':'dernier message : il y a '+j+' j';}
 function crRender(){const c=getC();if(!c)return;const el=document.getElementById('cr-iv');if(!el)return;const L=ivList(c);
-  el.innerHTML=L.length?L.map(g=>`<div class="pay-row"><span style="flex:1">${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b><div class="dq-mut">${esc([g.metier,g.kind==='four'?'fournisseur':g.kind==='st'?'sous-traitant':'équipe'].filter(Boolean).join(' · '))}${c.crLiens&&c.crLiens[g.key]?' · 🔗 lien créé':''}</div></span><button class="btn btn-s btn-sm" data-k="${esc(g.key)}" onclick="crOpenLink(this.dataset.k)">🔗 Lien et message</button></div>`).join(''):'<div class="dq-mut">Ajoutez d’abord vos intervenants dans « Équipe », « Sous-traitants » ou « Fournisseurs » (rubrique Dépenses).</div>';
-  const R=(c.crRappels||[]).filter(r=>!r.fait).sort((a,b)=>a.date.localeCompare(b.date));
-  document.getElementById('cr-rp').innerHTML=R.length?`<div class="dq-mut" style="margin:6px 0">📣 ${R.length} rappel(s) prévu(s) : ${R.slice(0,4).map(r=>D8(r.date)+' '+esc(r.nom)).join(', ')}${R.length>4?'…':''} <button class="ib del" title="Tout effacer" onclick="crRpClear()">✕</button></div>`:'<div class="dq-mut" style="margin:6px 0">Aucun rappel prévu.</div>';
+  el.innerHTML=L.length?L.map(g=>`<div class="pay-row"><span style="flex:1">${ivEmoji(g.metier,g.kind)} <b>${esc(g.nom)}</b><div class="dq-mut">${esc([g.metier,g.kind==='four'?'fournisseur':g.kind==='st'?'artisan':'équipe',crAgo(crLast(c,g.key))].filter(Boolean).join(' · '))}</div></span><button class="btn btn-s btn-sm" data-k="${esc(g.key)}" onclick="crOpenLink(this.dataset.k)">📨 Demander</button></div>`).join(''):'<div class="dq-mut">Ajoutez d’abord vos intervenants dans « Main d’œuvre », « Sous-traitants » ou « Fournisseurs ».</div>';
+  const f=c.crFreq||'none';
+  document.getElementById('cr-rp').innerHTML=`<div style="margin-top:12px;padding:10px;border:1px dashed var(--bdr);border-radius:10px;font-size:13px">🔔 Me rappeler de demander des nouvelles <select onchange="crFreq(this.value)" style="padding:5px;border:1px solid var(--bdr);border-radius:8px;font:inherit"><option value="none" ${f==='none'?'selected':''}>jamais</option><option value="ven" ${f==='ven'?'selected':''}>chaque vendredi</option><option value="ouv" ${f==='ouv'?'selected':''}>tous les jours ouvrés</option></select></div>`;
+  const w=document.getElementById('fp-who');if(w){const cur=w.value;w.innerHTML=L.map(g=>`<option value="${esc(g.key)}">${esc(g.nom)}${g.metier?' · '+esc(g.metier):''}</option>`).join('');if(cur)w.value=cur;}
   crMsgRender();}
+function crFreq(v){const c=getC();if(!c)return;const L=ivList(c);if(v!=='none'&&!L.length){notif('⚠️ Ajoutez d’abord des intervenants');crRender();return;}
+  c.crFreq=v;c.crRappels=(c.crRappels||[]).filter(r=>r.fait);
+  if(v!=='none'){const end=vdAdd(tod(),v==='ven'?56:14);for(let d=tod(),n=0;d<=end&&n<120;d=vdAdd(d,1),n++){const w=new Date(d+'T12:00:00').getDay();if(v==='ven'?w===5:(w>=1&&w<=5))L.forEach(g=>c.crRappels.push({id:uid(),key:g.key,nom:g.nom,date:d,fait:false}));}}
+  sv();crRender();renderCal();notif(v==='none'?'🔕 Rappels retirés':'🔔 Rappels programmés');}
 async function crOpenLink(key){if(!crOk())return;const c=getC();if(!c)return;const g=ivList(c).find(x=>x.key===key);if(!g)return;c.crLiens=c.crLiens||{};let l=c.crLiens[key];
   if(!l){const lab=await uiPrompt('Nom du chantier montré à '+g.nom+' (évitez le nom du client) :',c.name);if(!lab||!String(lab).trim())return;
     try{const r=await crRest('POST','cr_liens',{chantier_id:c.id,chantier_nom:String(lab).trim(),nom:g.nom,role:g.metier||''});l=c.crLiens[key]={token:r[0].token,lab:String(lab).trim()};sv();crRender();}catch(e){notif('❌ '+e.message);return;}}
@@ -3189,7 +3406,7 @@ function crMsgRender(){const c=getC(),el=document.getElementById('cr-msgs');if(!
   const M=crMsgs.filter(m=>{const l=crLiens.find(x=>x.token===m.token);return l&&l.chantier_id===c.id;});
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px"><b style="font-size:13px">📥 Messages reçus (${M.filter(m=>!m.traite).length} nouveau(x))</b><button class="btn btn-s btn-sm" onclick="crFetch()">↻ Actualiser</button></div>`
   +(M.length?M.map(m=>{const l=crLiens.find(x=>x.token===m.token),d=new Date(m.created_at);return`<div style="border-top:1px solid var(--bdr);padding:9px 0;${m.traite?'opacity:.6':''}"><div class="dq-mut"><b>${esc(l.nom)}</b>${l.role?' · '+esc(l.role):''} · ${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="white-space:pre-wrap;margin:4px 0">${esc(m.texte)}</div>${m.photo?`<img class="dq-th" src="data:image/jpeg;base64,${m.photo}" alt="" onclick="this.classList.toggle('big')">`:''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-p btn-sm" onclick="crEstim('${m.id}')">🤖 Estimer l’avancement avec ce message</button><button class="btn btn-s btn-sm" onclick="crTraite('${m.id}',${!m.traite})">${m.traite?'↩ Remettre en nouveau':'✅ Traité'}</button><button class="ib del" onclick="crMsgDel('${m.id}')">✕</button></div></div>`;}).join(''):'<div class="dq-mut">Aucun message reçu pour ce chantier.</div>');}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-p btn-sm" onclick="fpFromMsg('${m.id}')">🤖 Faire le point</button><button class="btn btn-s btn-sm" onclick="crTraite('${m.id}',${!m.traite})">${m.traite?'↩ Remettre en nouveau':'✅ Lu'}</button><button class="ib del" onclick="crMsgDel('${m.id}')">✕</button></div></div>`;}).join(''):'<div class="dq-mut">Aucun message reçu pour ce chantier.</div>');}
 function crEstim(id){const m=crMsgs.find(x=>x.id===id);if(!m)return;const l=crLiens.find(x=>x.token===m.token);const ta=document.getElementById('av-est');
   ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+'Compte rendu de '+l.nom+' du '+new Date(m.created_at).toLocaleDateString('fr-FR')+' : '+m.texte;avEstimate();ta.scrollIntoView({block:'center'});}
 async function crTraite(id,v){try{await crRest('PATCH','cr_messages?id=eq.'+id,{traite:v});const m=crMsgs.find(x=>x.id===id);if(m)m.traite=v;crCount();crMsgRender();}catch(e){notif('❌ '+e.message);}}
@@ -3299,7 +3516,7 @@ function renderDpPo(){const c=getC(),el=document.getElementById('dep-po');if(!c|
   cats.forEach(k=>Object.entries(R[k]).forEach(([lab,o])=>{const q=P[lab]=P[lab]||{t:0,C:{}};q.t+=o.t;q.C[k]=o;}));
   const labs=Object.keys(P).sort((a,b)=>a==='Sans poste'?1:b==='Sans poste'?-1:a.localeCompare(b,'fr'));
   el.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:13px">📊 Dépenses par poste</b><select onchange="dpSetCat(this.value)" style="padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit">${[['all','Toutes les dépenses'],['mat','Matériaux'],['mo',"Main d'œuvre"],['st','Sous-traitants / artisans'],['four','Fournisseurs']].map(([v,l])=>`<option value="${v}" ${depCat===v?'selected':''}>${l}</option>`).join('')}</select></div>`+
-  (labs.length?labs.map(lab=>`<details class="dp-d" style="border-bottom:1px solid var(--bdr);padding:6px 0"><summary style="display:flex;justify-content:space-between;gap:8px;cursor:pointer"><span>${esc(lab)}</span><b>${fmt(r2(P[lab].t))}</b></summary>${Object.entries(P[lab].C).map(([k,o])=>`<div style="margin:6px 0 0 10px"><div class="dq-mut"><b>${N[k]}</b> · ${fmt(r2(o.t))}</div>${o.L.map(x=>`<div class="dq-mut" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.txt||'—')}</span><span>${fmt(x.m)}</span></div>`).join('')}</div>`).join('')}</details>`).join(''):'<p class="dq-mut">Aucune dépense.</p>');}
+  (labs.length?labs.map(lab=>`<details class="dp-d" style="border-bottom:1px solid var(--bdr);padding:6px 0"><summary style="display:flex;justify-content:space-between;gap:8px;cursor:pointer"><span>${esc(lab)}</span><b>${fmt(r2(P[lab].t))}</b></summary>${Object.entries(P[lab].C).map(([k,o])=>`<div style="margin:6px 0 0 10px"><div class="dq-mut"><b>${N[k]}</b> · ${fmt(r2(o.t))}</div>${k==='mat'?`<div class="dq-mut" style="font-size:11px">${o.L.length} achat${o.L.length>1?'s':''} · détail dans l'onglet Matériaux</div>`:o.L.map(x=>`<div class="dq-mut" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.txt||'—')}</span><span>${fmt(x.m)}</span></div>`).join('')}</div>`).join('')}</details>`).join(''):'<p class="dq-mut">Aucune dépense.</p>');}
 function renderDep(){const c=getC();if(!c)return;renderTva();renderDpPo();
   const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>l.kind==='st').reduce((s,l)=>s+l.montant,0),fo=c.mano.filter(l=>l.kind==='four').reduce((s,l)=>s+l.montant,0),mo=c.mano.filter(l=>!l.kind&&!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
   const tot=mat+eq+mo+st+fo,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
@@ -3535,7 +3752,7 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList
         <div class="eq-j"><label class="eq-l" style="flex-basis:100%">Date<input type="date" id="eqd-${o.id}" value="${today}"></label><label class="eq-l">Arrivée<input type="time" id="eqa-${o.id}"></label><label class="eq-l">Départ<input type="time" id="eqp-${o.id}"></label></div>
         <div class="eq-j"><label class="eq-l">${o.horaire?'Montant € (vide = heures × '+fmt(o.horaire)+')':'Montant €'}<input type="number" id="eqm-${o.id}" value="${o.horaire?'':(o.taux||'')}" placeholder="${o.horaire?'calculé':'Montant €'}" min="0" step="0.01" inputmode="decimal"></label><label class="eq-l">Note<input type="text" id="eqn-${o.id}" placeholder="Demi-journée…"></label><button class="btn btn-p btn-sm" style="align-self:flex-end" onclick="eqJour('${o.id}')">+ Journée</button></div>
         <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--mut)">${nj} journée${nj>1?'s':''} saisie${nj>1?'s':''}</summary>${L.length?L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1;color:var(--mut)">${l.arrivee&&l.depart?esc(l.arrivee)+' → '+esc(l.depart)+' ('+fmtH(eqH(l.arrivee,l.depart))+')'+(l.note?' · ':''):''}${esc(l.note||'')}</span><span class="mono">${fmt(l.montant)}</span><button class="ib del" onclick="eqDelJ('${l.id}')">✕</button></div>`).join(''):'<p style="font-size:12px;color:var(--mut)">Aucune journée saisie.</p>'}</details>
-        <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="eqForm('${o.id}')">✏️ Modifier la fiche</button><button class="btn btn-s btn-sm" onclick="eqDel('${o.id}')">🗑️ Retirer</button></div></div>`:''}
+        ${fpBody(c,{key:'o:'+o.id,kind:'eq',nom:o.nom})}<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="eqForm('${o.id}')">✏️ Modifier la fiche</button><button class="btn btn-s btn-sm" onclick="eqDel('${o.id}')">🗑️ Retirer</button></div></div>`:''}
     </div>`;}).join(''):'<p style="color:var(--mut);font-size:12px">Ajoutez vos ouvriers avec leur rôle et le budget du devis qui leur est alloué, puis saisissez leurs journées au fur et à mesure.</p>'}
   </div>`;
 }
@@ -3649,7 +3866,7 @@ function dpRender(){const c=getC();if(!c)return;ivList(c);
       <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button><div style="margin-top:10px">${ivDicHtml(k)}</div>`
       +(L.length?L.map(l=>{const col=(c.couleurs||{})[l.kind+':'+(l.source||'').trim().toLowerCase()]||'#999',open=dpOp===l.id;
         return `<div class="eq-o" style="margin-top:8px;${open?'border-color:var(--txt)':''}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="dpOp=dpOp==='${l.id}'?null:'${l.id}';dpRender()"><i class="ivdot" style="background:${col}"></i><div style="flex:1;min-width:0"><span style="font-weight:600">${esc(l.source)}</span>${l.metier?` <span class="dq-mut">· ${esc(l.metier)}</span>`:''}</div><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
-        ${open?`<div class="dq-mut" style="margin-top:6px">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="dpOpen('${k}','${l.id}')">✏️ Modifier</button><button class="btn btn-s btn-sm" onclick="delL('mano',null,'${l.id}')">🗑️ Supprimer</button></div>`:''}</div>`;}).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
+        ${open?`<div class="dq-mut" style="margin-top:6px">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div>${fpBody(c,{key:k+':'+(l.source||'').trim().toLowerCase(),kind:k,nom:l.source||''})}<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="dpOpen('${k}','${l.id}')">✏️ Modifier</button><button class="btn btn-s btn-sm" onclick="delL('mano',null,'${l.id}')">🗑️ Supprimer</button></div>`:''}</div>`;}).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
 function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';document.getElementById('pd-card').style.display=t==='d'?'':'none';document.getElementById('inv-card').style.display=t==='i'?'':'none';
   ['p','d','i','r'].forEach(k=>document.getElementById('gt-'+k).className='btn btn-sm '+(t===k?'btn-p':'btn-s'));if(t==='r')ctRender();if(t==='d')shList();if(t==='i')renderInv();}
 function ctRender(){const q=shKey(gv('ct-q')),L=ctList().filter(x=>!q||shKey([x.nom,x.metier].join(' ')).includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
