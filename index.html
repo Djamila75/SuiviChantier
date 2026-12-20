@@ -66,20 +66,24 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 
 /* Première page du chantier : carrés */
 #page-detail .sum-strip{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
-#page-detail .sum-box{grid-column:span 5;padding:11px 12px;min-height:76px}
-#page-detail .sum-box .val{font-size:16px}
-@media(max-width:600px){#page-detail .sum-strip .sum-box{grid-column:span 5!important}#page-detail .sum-strip .sum-box .val{font-size:15px}}
+#page-detail .sum-strip{gap:6px}
+#page-detail .sum-box{grid-column:span 5;padding:7px 10px;min-height:56px}
+#page-detail .sum-box .lbl{font-size:9px;letter-spacing:.3px;margin-bottom:2px;white-space:nowrap}
+#page-detail .sum-box .val{font-size:15px;line-height:1.2}
+#page-detail .sum-box .pbar{margin-top:4px!important;height:4px}
+@media(max-width:600px){#page-detail .sum-strip .sum-box{grid-column:span 5!important}#page-detail .sum-strip .sum-box .val{font-size:14px}}
 @media(min-width:601px){#page-detail .sum-strip .sum-box{grid-column:span 5}}
-#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(97px,auto);gap:7px;margin-bottom:14px}
 #tiles .acc{display:contents}
-#tiles .acc-hdr{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:9px 8px;border-radius:12px;min-height:98px;min-width:0;overflow:hidden;position:relative;color:#2f2a24;border:1px solid rgba(0,0,0,.07);background:var(--tc,#eee)}
+#tiles .acc-hdr{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:7px 8px;border-radius:12px;min-height:0;min-width:0;overflow:hidden;position:relative;color:#2f2a24;border:1px solid rgba(0,0,0,.07);background:var(--tc,#eee)}
 #tiles .acc-hdr:hover{background:var(--tc,#eee);filter:brightness(.97)}
 #tiles .acc-hdr>div:last-child:not(.acc-hdr-l){display:contents!important}
 #tiles .acc-hdr-l{display:contents}
-#tiles .acc-hdr-l{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+#tiles .acc-hdr-l{font-size:11px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
+@media(max-width:380px){#tiles .acc-hdr-l{font-size:9.5px;letter-spacing:-.1px}#tiles .acc-hdr{padding:7px 5px}}
 #tiles .acc-hdr [id$="-chev"]{display:none}
-#tiles .acc-hdr .badge{order:3;background:none;border:0;padding:0;margin:auto 0 0!important;font-size:10.5px;font-weight:400;line-height:1.2;text-transform:none;letter-spacing:0;color:#2f2a24;opacity:.8;white-space:normal;max-width:100%;text-align:left}
-#tiles .acc-hdr [id$="-total-hdr"]{order:2;font-size:13px!important;margin-top:auto;letter-spacing:-.3px}
+#tiles .acc-hdr .badge{order:3;background:none;border:0;padding:0;margin:auto 0 0!important;font-size:10px;font-weight:400;line-height:1.15;text-transform:none;letter-spacing:0;color:#2f2a24;opacity:.8;white-space:normal;max-width:100%;text-align:left}
+#tiles .acc-hdr [id$="-total-hdr"]{order:2;font-size:12px!important;margin-top:auto;letter-spacing:-.3px}
 #tiles .acc-hdr [id$="-total-hdr"]+*{display:none}
 #tiles .acc-body{grid-column:1/-1;order:100}
 #tiles .acc:has(.acc-body.open) .acc-hdr{outline:2px solid #7d9a78;outline-offset:-1px}
@@ -727,6 +731,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois : 5 avec un compte gratuit, 50 avec un abonnement. Au-delà, vous pouvez toujours saisir à la main.</p></details>
       <details class="faq-q"><summary>La dictée ne fonctionne pas.</summary><p>Autorisez le micro pour le site. La dictée dépend du navigateur : essayez Chrome, Edge ou Safari.</p></details>
       <details class="faq-q"><summary>Comment noter un fournisseur, un artisan ou un produit, et les mettre sur liste noire ?</summary><p>Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit : étoiles, étiquettes (qualité, ponctualité…), statut (Favori, Correct, À surveiller, Liste noire) et commentaire dicté si vous voulez. La note vaut pour tous vos chantiers. Ma grille puis « ⭐ Bons plans / À éviter » les regroupe. Vous êtes averti si vous choisissez quelqu’un de la liste noire, et vos produits favoris passent en premier dans les suggestions vocales. Ces notes restent pour vous : jamais sur un devis ni dans un message envoyé.</p></details>
+      <details class="faq-q"><summary>Un produit est dans la mauvaise rubrique, comment le déplacer ?</summary><p>Dans « Fournitures », ouvrez la rubrique, puis sur le produit touchez la liste « 📂 » sous son nom et choisissez la bonne rubrique. Il y reste ensuite.</p></details>
       <details class="faq-q"><summary>Où sont passés « Mes prix » ?</summary><p>L’onglet s’appelle maintenant « Main d’œuvre » : il ne garde que vos prix de pose. Les fournitures sont dans « Fournitures » (ancien « Produits ») : ouvrez une rubrique pour voir l’estimation du pro (modifiable) puis la liste de vos produits de cette rubrique. Touchez les étoiles ou le ⛔ à côté d’un nom pour relire la note et le motif.</p></details>
       <details class="faq-q"><summary>Comment récupérer mes données ?</summary><p>« Mon compte et mes données » puis « Exporter mes données ». Pour un seul chantier, utilisez « Dossier » en haut du chantier. Téléchargez aussi les PDF de vos devis et factures.</p></details>
       <details class="faq-q"><summary>Comment supprimer mon compte ?</summary><p>« Mon compte et mes données » puis « Supprimer mon compte ». C’est définitif : exportez vos données avant.</p></details>
@@ -2818,7 +2823,7 @@ function dvRender(){
     h+=`<div class="dq-l ${l.on?'':'off'}">
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
       ${l.src==='grille'?'<span class="src g">📗 Ma grille</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
-      ${l.produit?`<div class="dq-gm">${l.produit.img?`<img class="dq-th" src="data:image/jpeg;base64,${l.produit.img}" alt="" onclick="this.classList.toggle('big')">`:''}🛒 ${l.produit.url?`<a href="${esc(l.produit.url)}" target="_blank" rel="noopener">${esc(prodTxt(l)||'Voir le produit')}</a>`:esc(prodTxt(l))}${l.produit.prix?` <span class="dq-mut">· ${prodPrix(l.produit)}</span>`:''}</div>`:l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
+      ${l.produit?`<div class="dq-gm">${l.produit.img?`<img class="dq-th" src="data:image/jpeg;base64,${l.produit.img}" alt="" onclick="this.classList.toggle('big')">`:''}🛒 ${l.produit.url?`<a href="${esc(l.produit.url)}" target="_blank" rel="noopener">${esc(prodTxt(l)||'Voir le produit')}</a>`:esc(prodTxt(l,1))}${l.produit.prix?` <span class="dq-mut">· ${prodPrix(l.produit)}</span>`:''}</div>`:l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
       <div style="margin:6px 0 2px"><button class="dq-pb" onclick="dvxOpen(${i})">🎤 Modifier par la voix</button></div>
       ${orgBadge(l.origine||(l.produit&&l.produit.origine),l)}
       ${dvBlocs(l,i)}
@@ -2979,7 +2984,7 @@ function dvPrint(){
   const fin=new Date(dq.date);fin.setDate(fin.getDate()+(e.val||30));
   let lot=null,rows='';
   dq.lignes.filter(l=>l.on).forEach(l=>{if(l.lot!==lot){lot=l.lot;rows+=`<tr class="p-lot"><td colspan="5">${esc(lot)}</td></tr>`;}
-    const sub=[l.fourni&&l.produit?esc(prodTxt(l)):l.fourni&&l.gamme[dqG]?esc(l.gamme[dqG]):'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ');
+    const sub=[l.fourni&&l.produit?esc(prodTxt(l,1)):l.fourni&&l.gamme[dqG]?esc(l.gamme[dqG]):'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ');
     rows+=`<tr><td>${esc(l.designation)}${sub?`<div class="p-gm">${sub}</div>`:''}</td><td class="r">${String(dvDisp(l,dqG)[0]).replace('.',',')}</td><td>${esc(dvDisp(l,dqG)[1])}</td><td class="r">${fmt(lpu(l,dqG))}</td><td class="r">${fmt(lt(l,dqG))}</td></tr>`;});
   document.getElementById('print-devis').innerHTML=`
   <div class="p-head"><div>${logoImg()}<div class="p-ent">${esc(e.nm||'Nom de l\'entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div>${entLeg(e)}</div>
@@ -3638,7 +3643,7 @@ async function fcFromDevis(){
   const f={id:uid(),num:fcNextNum(),date:tod(),echeance:ech.toISOString().slice(0,10),devisId:dq.id,devisNum:dq.num,chantierId:c?c.id:null,
     client:dq.client,adresse:dq.adresse,titre:dq.titre,pro,ent:{...e,logo:undefined},
     lignes:dq.lignes.filter(l=>l.on).map(l=>({lot:l.lot,designation:l.designation,unite:dvDisp(l,dqG)[1],qte:dvDisp(l,dqG)[0],pu:lpu(l,dqG),total:lt(l,dqG),
-      sub:[l.fourni&&l.produit?prodTxt(l):l.fourni&&l.gamme[dqG]?l.gamme[dqG]:'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ')})),
+      sub:[l.fourni&&l.produit?prodTxt(l,1):l.fourni&&l.gamme[dqG]?l.gamme[dqG]:'',(l.fo[dqG]>0)?(l.fourni?(l.mo[dqG]>0?'Fourniture et pose':'Fourniture seule'):'Pose seule — fourniture par le client'):''].filter(Boolean).join(' · ')})),
     ht:T.ht,t:T.t,tva:T.tva,ttc:T.ttc,acomptes:acs,deduit:ded,net:Math.round((T.ttc-ded)*100)/100,statut:'emise'};
   if(!await uiConfirm(`Créer la facture ${f.num} ?\n\nTotal TTC : ${fmt(f.ttc)}${ded?`\nAcomptes déjà reçus : − ${fmt(ded)}`:''}\nReste à payer : ${fmt(f.net)}\n\nUne facture ne se modifie plus une fois créée.`))return;
   db.factures=db.factures||[];db.factures.unshift(f);sv();fcRender();notif('🧾 Facture '+f.num+' créée');fcPrint(f.id);}
@@ -4253,7 +4258,7 @@ function prView(id){const l=(dq&&dq.lignes||[]).find(x=>x.id===id);if(!l)return;
   const d=o.doc?(dq.docs||[]).find(x=>x.id===o.doc):null,imgs=d?d.imgs:(l.produit&&l.produit.img?[l.produit.img]:[]);
   document.getElementById('ddv-body').innerHTML=`<div style="margin-bottom:8px"><b>${esc(l.designation||'(sans nom)')}</b><br><span class="dq-mut">${ORG[o.t][0]} ${ORG[o.t][1]}${o.s?' · '+esc(o.s):''}${o.d?' · '+esc(o.d):''}</span>${l.produit&&l.produit.ref?'<br><span class="dq-mut">Référence : '+esc(l.produit.ref)+'</span>':''}</div>`+imgs.map(i=>`<img src="data:image/jpeg;base64,${i}" style="width:100%;border-radius:8px;margin-bottom:8px">`).join('')+'<p class="dq-mut">Ces informations restent pour vous : elles ne figurent pas sur le devis envoyé au client.</p>';oM('m-ddv');}
 function ddView(id){const d=(dq&&dq.docs||[]).find(x=>x.id===id);if(!d)return;document.getElementById('ddv-t').textContent=ORG[d.t][0]+' '+ORG[d.t][1]+(d.s?' · '+d.s:'')+' · '+d.d;document.getElementById('ddv-body').innerHTML=d.imgs.map(i=>`<img src="data:image/jpeg;base64,${i}" style="width:100%;border-radius:8px;margin-bottom:8px">`).join('');oM('m-ddv');}
-function prodTxt(l){const p=l.produit;if(!p)return '';return [p.nom&&p.nom!==l.designation?p.nom:'',p.ref?'réf. '+p.ref:'',p.fournisseur].filter(Boolean).join(' — ');}
+function prodTxt(l,cli){const p=l.produit;if(!p)return '';return [p.nom&&p.nom!==l.designation?p.nom:'',p.ref?'réf. '+p.ref:'',cli?'':p.fournisseur].filter(Boolean).join(' — ');}
 
 // ═══ TICKETS DE CAISSE EN MÉMOIRE ═══
 // db.tickets[].lignes[] garde la quantité achetée. Seules les dépenses de chantier (use.cid) retirent du stock ;
@@ -4522,6 +4527,7 @@ function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}
   el.innerHTML=shGroups(L,p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
     <div style="display:flex;gap:10px;align-items:flex-start">${p.img?`<img class="dq-th" src="data:image/jpeg;base64,${p.img}" alt="" onclick="this.classList.toggle('big')">`:''}<div style="flex:1;min-width:0"><div style="font-weight:600;${(rtGet('prod',p.nom)||{}).statut==='noir'?'text-decoration:line-through':''}">${esc(p.nom)}${rtBadge('prod',p.nom)}</div>
     <div style="font-size:11px;color:var(--mut)">${esc([p.fournisseur,p.ref?'réf. '+p.ref:'',p.src==='ticket'?'🧾 ticket du '+D8(p.date):''].filter(Boolean).join(' · '))}</div>
+    <div style="margin-top:4px"><select aria-label="Rubrique" onchange="shSetRub('${p.id}',this.value)" style="max-width:100%;padding:4px 6px;border:1px solid var(--bdr);border-radius:6px;font-size:11px;background:var(--s2)">${rubOpts(p)}</select></div>
     <button class="btn btn-s btn-sm" style="margin-top:4px;padding:3px 8px;font-size:11px" onclick="shImgPick('${p.id}')">📷 ${p.img?'Changer':'Ajouter'} la photo</button> ${rtBtn('prod',p.nom,rtGet('prod',p.nom)?'Modifier la note':'Noter')}</div></div>
     <div class="mono" style="margin:3px 0 6px">${fmt(p.ht)} HT · ${fmt(p.ttc)} TTC / ${esc(p.unite)}</div>
     <details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:var(--blu);padding:4px 0">Ajouter au devis ou à un chantier ▾</summary>
@@ -4540,8 +4546,12 @@ function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}
     </div></details></div>`);
   L.forEach(p=>{if(document.getElementById('t-'+p.id))shRef(p.id);});}
 let pdOpen=null;
+function rubLots(){return [...new Set(prixL().filter(p=>!p.hon).map(p=>p.lot))];}
+function rubCur(p){const L=rubLots();if(p.rub==='__autres')return '';if(p.rub&&L.includes(p.rub))return p.rub;const m=shMatch(p.nom,L.map(n=>({name:n})));return m?m.name:'';}
+function rubOpts(p){const cur=rubCur(p);return `<option value="__autres" ${cur?'':'selected'}>📂 Autres produits</option>`+rubLots().map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>📂 ${esc(l)}</option>`).join('');}
+function shSetRub(id,v){const p=shData().prods.find(x=>x.id===id);if(!p)return;p.rub=v;sv();pdOpen=v==='__autres'?'Autres produits':v;shList();notif('✅ Produit classé dans '+(v==='__autres'?'Autres produits':v));}
 function shGroups(L,card){const P=prixL().filter(p=>!p.hon),lots=[...new Set(P.map(p=>p.lot))],q=((document.getElementById('pd-q')||{}).value||'').trim(),G={};lots.forEach(l=>G[l]=[]);G['Autres produits']=[];
-  L.forEach(p=>{const m=p.rub&&G[p.rub]?{name:p.rub}:shMatch(p.nom,lots.map(n=>({name:n})));(G[m?m.name:'Autres produits']).push(p);});
+  L.forEach(p=>{const m=p.rub==='__autres'?null:p.rub&&G[p.rub]?{name:p.rub}:shMatch(p.nom,lots.map(n=>({name:n})));(G[m?m.name:'Autres produits']).push(p);});
   const fi=(p,g)=>`<input type="number" step="0.01" value="${p.fo[g]}" onchange="prixSet('${p.id}','fo','${g}',this.value)" style="width:100%;padding:6px 4px;border:1px solid var(--bdr);border-radius:6px;text-align:center">`;
   return Object.keys(G).filter(l=>G[l].length||(!q&&P.some(p=>p.lot===l))).map(l=>{const open=q||pdOpen===l,R=P.filter(p=>p.lot===l),n=G[l].length;
     return`<div class="px-lot" data-l="${esc(l)}" onclick="pdOpen=pdOpen===this.dataset.l?null:this.dataset.l;shList()">${esc(l)} <span class="dq-mut">(${n} produit${n>1?'s':''}) ${open?'▴':'▾'}</span></div>`
