@@ -906,20 +906,29 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 
     <!-- AVANCEMENT ACCORDION -->
     <div class="acc">
-      <div class="acc-hdr" onclick="toggleAcc('acc-av');crFetch()">
+      <div class="acc-hdr" onclick="toggleAcc('acc-av')">
         <div class="acc-hdr-l">📈 Avancement <span id="av-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
         <div style="display:flex;align-items:center;gap:8px"><span id="acc-av-chev">▾</span></div>
       </div>
       <div class="acc-body" id="acc-av">
         <div id="av-bar"></div>
+        <div id="av-tabs" style="display:flex;gap:4px;margin:6px 0 10px">
+          <button type="button" class="btn btn-sm btn-p" id="av-t-pt" style="flex:1;padding:8px 2px;font-size:11.5px" onclick="avTab('pt')">📊 Point</button>
+          <button type="button" class="btn btn-sm btn-s" id="av-t-es" style="flex:1;padding:8px 2px;font-size:11.5px" onclick="avTab('es')">🤖 Estimer</button>
+          <button type="button" class="btn btn-sm btn-s" id="av-t-mj" style="flex:1;padding:8px 2px;font-size:11.5px" onclick="avTab('mj')">✍️ Mise à jour</button>
+          <button type="button" class="btn btn-sm btn-s" id="av-t-iv" style="flex:1;padding:8px 2px;font-size:11.5px" onclick="avTab('iv');crFetch()">👷 Intervenants</button>
+        </div>
+        <div id="av-pn-pt">
         <div class="fr"><div class="fg"><label>Début des travaux</label><input type="date" id="av-d1" onchange="avDates()"></div><div class="fg"><label>Fin prévue</label><input type="date" id="av-d2" onchange="avDates()"></div></div>
         <div id="av-stat" class="dq-mut" style="margin:4px 0 10px;line-height:1.6"></div>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:4px 0">🤖 ESTIMER L’AVANCEMENT</div>
+        </div>
+        <div id="av-pn-es" style="display:none">
         <p class="dq-mut" style="margin-bottom:6px">Planning · Tâches · Journées d’équipe · Livraisons · Mises à jour</p>
         <textarea id="av-est" rows="2" placeholder="Ex. la dépose est finie, le carrelage est posé au sol, il reste les murs de la douche" style="width:100%"></textarea>
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin:6px 0"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('av-est',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="avEstimate()">🤖 Estimer l’avancement</button></div>
         <div id="av-est-st" class="dq-mut"></div><div id="av-est-res"></div>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:14px 0 4px">✍️ ENREGISTRER UNE MISE À JOUR</div>
+        </div>
+        <div id="av-pn-mj" style="display:none">
         <div class="pay-form" style="flex-direction:column;align-items:stretch">
           <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="number" id="av-pct" min="0" max="100" step="1" placeholder="Avancement %" inputmode="numeric" style="max-width:150px"><input type="date" id="av-dt"></div>
           <textarea id="av-tx" rows="3" placeholder="Note pour le client : ce qui a été fait, ce qui vient ensuite, une demande particulière…"></textarea>
@@ -928,18 +937,21 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
           <div id="av-th" style="display:flex;gap:6px;flex-wrap:wrap"></div>
           <div><button class="btn btn-p btn-sm" onclick="avAdd()">+ Ajouter cette mise à jour</button></div>
         </div>
-        <div id="av-list"></div>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:18px 0 4px">👷 NOUVELLES DES INTERVENANTS</div>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;font-weight:600;padding:6px 0">🕘 Historique des mises à jour</summary><div id="av-list"></div></details>
+        </div>
+        <div id="av-pn-iv" style="display:none">
         <p class="dq-mut" style="margin-bottom:6px">Chacun répond depuis son téléphone, sans compte.</p>
         <div id="cr-msgs"></div>
-        <details style="margin:8px 0"><summary style="cursor:pointer;font-size:13px">✍️ Noter une info reçue par téléphone</summary>
+        <div style="border:1px solid var(--bdr);border-radius:10px;padding:10px;margin:10px 0;background:var(--bg)">
+          <div style="font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">🎤 DICTER OU ÉCRIRE UNE INFO REÇUE (message, appel…)</div>
           <select id="fp-who" style="width:100%;margin:6px 0;padding:7px;border:1px solid var(--bdr);border-radius:8px;font:inherit"></select>
           <textarea id="fp-tx" rows="2" placeholder="Ex. plomberie finie, il manque le siphon, je reviens lundi" style="width:100%"></textarea>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('fp-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="fpFromNote()">🤖 Faire le point</button></div></details>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:14px 0 6px">👥 DEMANDER DES NOUVELLES</div>
-        <div id="cr-iv"></div>
-        <div id="cr-rp"></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('fp-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="fpFromNote()">🤖 Faire le point</button></div>
+        </div>
+        <details style="margin:6px 0"><summary style="cursor:pointer;font-size:13px;padding:6px 0">👥 Demander des nouvelles</summary><div id="cr-iv"></div></details>
+        <details style="margin:6px 0"><summary style="cursor:pointer;font-size:13px;padding:6px 0">🔔 Rappels</summary><div id="cr-rp"></div></details>
         <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="fpPdf()">📕 Fait / Manque / Prévu : PDF</button><button class="btn btn-s btn-sm" onclick="fpWord()">📝 Word</button></div>
+</div>
       </div>
     </div>
 
@@ -3313,11 +3325,14 @@ async function avEstimate(){const c=getC();if(!c)return;dictStop();const st=docu
   const prompt=`Aujourd'hui : ${tod()}. Chantier « ${c.name} ». Début des travaux : ${c.startDate||'non indiqué'}. Fin prévue : ${c.endDate||'non indiquée'}.${t!==null?' Temps écoulé : '+t+' %.':''}\n\nTâches du planning (date | description | catégorie | état) :\n${tasks}\n\nJournées d'équipe et de sous-traitants (date | qui) :\n${team}\n\nLivraisons de fournitures (date | magasin | état) :\n${liv}\n\nDernières mises à jour d'avancement (date | % | note) :\n${prev}\n\nPostes du devis : ${postes}\n\nCe que dit le professionnel : « ${dire||'rien de plus'} »\n\nEstime l'avancement global du chantier. Réponds UNIQUEMENT en JSON valide sans backticks : {"pourcentage":0,"resume":"2 phrases maximum sur ce qui est fait","retard_jours":0,"points_attention":[],"prochaine_etape":"","confiance":"faible, moyenne ou forte"}\nRègles : sois prudent ; ne dépasse pas 95 tant que les finitions et le nettoyage ne sont pas faits ; retard_jours est négatif si le chantier est en avance ; n'invente aucun fait absent des données ; si les données sont minces, dis-le dans le résumé et mets une confiance faible.`;
   try{const r=parseAIJSON(await apiCall([{role:'user',content:prompt}]));const pc=Math.max(0,Math.min(100,Math.round(toNum(r.pourcentage))));avEst={pct:pc,txt:[r.resume,r.prochaine_etape&&'Prochaine étape : '+r.prochaine_etape].filter(Boolean).join(' ')};
     const rj=Math.round(toNum(r.retard_jours));
-    box.innerHTML=`<div class="dq-warn" style="margin-top:8px"><b>🤖 Estimation : ${pc} %</b> <span class="dq-mut">(confiance ${esc(r.confiance||'moyenne')})</span><br>${esc(r.resume||'')}${rj?`<br>${rj>0?'⚠️ Retard estimé : '+rj+' jour(s)':'🟢 Avance estimée : '+(-rj)+' jour(s)'}`:''}${(r.points_attention||[]).length?'<br>• '+r.points_attention.map(esc).join('<br>• '):''}${r.prochaine_etape?'<br>➡️ '+esc(r.prochaine_etape):''}<div style="margin-top:8px"><button class="btn btn-p btn-sm" onclick="avUse()">Utiliser cette estimation</button></div></div>`;st.textContent='';
+    box.innerHTML=`<div class="dq-warn" style="margin-top:8px"><b>🤖 Estimation : ${pc} %</b> <span class="dq-mut">(confiance ${esc(r.confiance||'moyenne')})</span><div style="margin-top:4px">${esc(r.resume||'')}</div><div id="av-est-det" style="display:none;margin-top:6px">${rj?`${rj>0?'⚠️ Retard estimé : '+rj+' jour(s)':'🟢 Avance estimée : '+(-rj)+' jour(s)'}<br>`:''}${(r.points_attention||[]).length?'• '+r.points_attention.map(esc).join('<br>• '):''}${r.prochaine_etape?'<br>➡️ '+esc(r.prochaine_etape):''}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="avUse()">Utiliser</button><button class="btn btn-s btn-sm" onclick="const d=document.getElementById('av-est-det');d.style.display=d.style.display==='none'?'':'none'">Détails ▾</button><button class="btn btn-s btn-sm" onclick="avClear()">Fermer</button></div></div>`;st.textContent='';
   }catch(e){const T=(c.tasks||[]),tp=T.length?Math.round(T.filter(x=>x.done).length/T.length*100):null,parts=[tp,t].filter(x=>x!==null);
     st.textContent='❌ '+e.message+(parts.length?' · Estimation simple sans IA : '+Math.round(parts.reduce((a,b)=>a+b,0)/parts.length)+' % (moyenne des tâches faites et du temps écoulé).':'');}}
+function avTab(t){['pt','es','mj','iv'].forEach(k=>{const p=document.getElementById('av-pn-'+k),b=document.getElementById('av-t-'+k);if(p)p.style.display=k===t?'':'none';if(b)b.className='btn btn-sm '+(k===t?'btn-p':'btn-s');});}
+function avClear(){['av-pct','av-tx','av-est'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});avPh=[];avThumbs();avEst=null;const r=document.getElementById('av-est-res'),t=document.getElementById('av-est-st');if(r)r.innerHTML='';if(t)t.textContent='';}
+function crBadge(c){const b=document.getElementById('av-t-iv');if(!b||!c)return;const n=crUnread[c.id]||0;b.textContent='👷 Intervenants'+(n?' ('+n+')':'');}
 function avUse(){if(!avEst)return;document.getElementById('av-pct').value=avEst.pct;document.getElementById('av-tx').value=avEst.txt;document.getElementById('av-dt').value=tod();
-  document.getElementById('av-pct').scrollIntoView({block:'center'});notif('✅ Estimation reprise : vérifiez puis « Ajouter cette mise à jour »');}
+  {const e=document.getElementById('av-est'),r=document.getElementById('av-est-res'),t=document.getElementById('av-est-st');if(e)e.value='';if(r)r.innerHTML='';if(t)t.textContent='';}avTab('mj');notif('✅ Estimation reprise : vérifiez puis « Ajouter cette mise à jour »');}
 // ═══ COMPTES RENDUS DES INTERVENANTS ═══
 const CR_TOKEN=new URLSearchParams(location.search).get('cr');
 const crUrl=t=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?cr='+t;
@@ -3397,11 +3412,11 @@ function crRappelsHtml(){const t=tod(),out=[];db.chantiers.forEach(c=>(c.crRappe
    +Object.values(grp).slice(0,6).map(({c,r,n})=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap"><span>📣 Demander le compte rendu à <b>${esc(r.nom)}</b> · ${esc(c.client||c.name)}${n>1?' ('+n+' rappels)':''}</span><span style="display:flex;gap:6px"><button class="btn btn-p btn-sm" onclick="crPrep('${c.id}','${esc(r.key)}')">💬 Préparer le message</button><button class="btn btn-s btn-sm" onclick="crSkip('${c.id}','${esc(r.key)}')">✅ Fait</button></span></div>`).join('')+`</div>`;}
 function crPrep(cid,key){openC(cid);setTimeout(()=>crOpenLink(key),60);}
 function crSkip(cid,key){const c=db.chantiers.find(x=>x.id===cid);if(!c)return;(c.crRappels||[]).forEach(r=>{if(r.key===key&&r.date<=tod())r.fait=true;});sv();renderList();}
-function crGoMsgs(cid){openC(cid);setTimeout(()=>{const b=document.getElementById('acc-av');if(b&&!b.classList.contains('open'))toggleAcc('acc-av');crFetch();document.getElementById('cr-msgs').scrollIntoView();},80);}
+function crGoMsgs(cid){openC(cid);setTimeout(()=>{const b=document.getElementById('acc-av');if(b&&!b.classList.contains('open'))toggleAcc('acc-av');avTab('iv');crFetch();document.getElementById('cr-msgs').scrollIntoView();},80);}
 // Messages reçus
 async function crFetch(){if(DEMO||!SESS){crMsgRender();return;}try{const[m,l]=await Promise.all([crRest('GET','cr_messages?select=id,token,texte,photo,created_at,traite&order=created_at.desc&limit=60'),crRest('GET','cr_liens?select=token,nom,role,chantier_id')]);crMsgs=m||[];crLiens=l||[];crCount();crMsgRender();}catch(e){const el=document.getElementById('cr-msgs');if(el)el.innerHTML='<div class="dq-mut">Messages indisponibles : '+esc(e.message)+'</div>';}}
 function crCount(){crUnread={};crMsgs.forEach(m=>{if(m.traite)return;const l=crLiens.find(x=>x.token===m.token);if(l)crUnread[l.chantier_id]=(crUnread[l.chantier_id]||0)+1;});}
-function crMsgRender(){const c=getC(),el=document.getElementById('cr-msgs');if(!c||!el)return;
+function crMsgRender(){const c=getC(),el=document.getElementById('cr-msgs');if(!c||!el)return;crBadge(c);
   if(DEMO||!SESS){el.innerHTML='<div class="dq-mut">Les liens et les messages reçus sont disponibles avec un compte connecté.</div>';return;}
   const M=crMsgs.filter(m=>{const l=crLiens.find(x=>x.token===m.token);return l&&l.chantier_id===c.id;});
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px"><b style="font-size:13px">📥 Messages reçus (${M.filter(m=>!m.traite).length} nouveau(x))</b><button class="btn btn-s btn-sm" onclick="crFetch()">↻ Actualiser</button></div>`
@@ -3416,7 +3431,7 @@ async function crPoll(){if(DEMO||!SESS||Date.now()-crPollT<60000)return;crPollT=
 function avPct(c){const L=[...(c.avanc||[])].sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));return L.length?L[L.length-1].pct:0;}
 function avAdd(){const c=getC();if(!c)return;const pct=parseFloat(document.getElementById('av-pct').value),tx=document.getElementById('av-tx').value.trim();
   if(isNaN(pct)||pct<0||pct>100){notif('⚠️ Indiquez un avancement entre 0 et 100');return;}if(!tx&&!avPh.length){notif('⚠️ Ajoutez une note ou une photo');return;}
-  (c.avanc=c.avanc||[]).push({id:uid(),date:document.getElementById('av-dt').value||tod(),pct:Math.round(pct),txt:tx,ph:avPh});avPh=[];avThumbs();['av-pct','av-tx'].forEach(i=>document.getElementById(i).value='');sv();renderAv();notif('📈 Mise à jour ajoutée');}
+  (c.avanc=c.avanc||[]).push({id:uid(),date:document.getElementById('av-dt').value||tod(),pct:Math.round(pct),txt:tx,ph:avPh});avPh=[];avThumbs();avClear();sv();renderAv();avTab('pt');notif('📈 Mise à jour ajoutée');}
 async function avDel(id){const c=getC();if(!c||!await uiConfirm('Supprimer cette mise à jour et ses photos ?'))return;c.avanc=(c.avanc||[]).filter(a=>a.id!==id);sv();renderAv();}
 function renderAv(){const c=getC();if(!c)return;const p=avPct(c),L=[...(c.avanc||[])].sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
   const b=document.getElementById('av-badge');b.textContent=L.length?p+' %':'Aucune mise à jour';b.className='badge '+(p>=100?'b-ok':'b-neu');
