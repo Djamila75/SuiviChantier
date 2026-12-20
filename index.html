@@ -477,7 +477,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 </header>
 <nav class="bnav" id="bnav">
   <button data-p="list" onclick="nav('list')"><span class="ni">🏗️</span>Chantiers</button>
-  <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis</button>
+  <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis<b id="rq-nav" style="color:#c0392b"></b></button>
   <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
   <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Ma grille</button>
@@ -505,6 +505,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <div class="page active" id="page-list">
   <div class="list-hdr"><div class="pg-title">Mes chantiers</div></div>
   <div id="rappels"></div>
+  <div id="rq-home"></div>
   <div class="c-grid" id="listEl"></div>
 </div>
 
@@ -513,7 +514,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="list-hdr">
     <div class="pg-title">Devis</div>
   </div>
-  <div class="stabs"><button class="stab on" id="st-new" onclick="dvTab('new')">✏️ Nouveau devis</button><button class="stab" id="st-mes" onclick="dvTab('mes')">📁 Mes devis <span id="dq-n"></span></button></div>
+  <div class="stabs"><button class="stab on" id="st-new" onclick="dvTab('new')">✏️ Nouveau devis</button><button class="stab" id="st-mes" onclick="dvTab('mes')">📁 Mes devis <span id="dq-n"></span></button><button class="stab" id="st-req" onclick="dvTab('req')">📥 Demandes <span id="rq-n"></span></button></div>
+  <div id="dvt-req" style="display:none"><div class="card" id="rq-card"></div></div>
   <div id="dvt-mes" style="display:none">
     <div class="card" id="dq-saved-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px" class="card-title">📁 Mes devis<button class="btn btn-p btn-sm" onclick="dvNew()">+ Nouveau devis</button></div>
@@ -1576,7 +1578,7 @@ function nav(p){document.getElementById('accMenu')?.classList.remove('open');
 }
 function refreshPg(){if(cId&&getC())return renderDetail();if(curPg==='devis'){dvRenderSaved();return;}if(curPg==='detail'||curPg==='list')return goHome();nav(curPg);}
 function fcTab(t){document.getElementById('fc-card').style.display=t==='f'?'':'none';document.getElementById('tvg').style.display=t==='t'?'':'none';document.getElementById('ft-f').classList.toggle('on',t==='f');document.getElementById('ft-t').classList.toggle('on',t==='t');if(t==='t')tvaGlobal();}
-function dvTab(t){dvTabCur=t;document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
+function dvTab(t){dvTabCur=t;{const q=document.getElementById('dvt-req');if(q)q.style.display=t==='req'?'':'none';const b=document.getElementById('st-req');if(b)b.classList.toggle('on',t==='req');if(t==='req')rqFetch();}document.getElementById('dvt-new').style.display=t==='new'?'':'none';document.getElementById('dvt-mes').style.display=t==='mes'?'':'none';
   document.getElementById('st-new').classList.toggle('on',t==='new');document.getElementById('st-mes').classList.toggle('on',t==='mes');if(t==='mes')dvRenderSaved();window.scrollTo(0,0);}
 function dvTabLbl(){document.getElementById('dq-neuf').style.display=dq?'':'none';const n=dq&&dq.lignes?dq.lignes.length:0,b=document.getElementById('btn-dq'),h=document.getElementById('dq-addhint');if(b)b.textContent=n?'➕ Ajouter ces travaux au devis':'🤖 Générer le devis';if(h){h.style.display=n?'block':'none';h.textContent=n?'Ce devis contient déjà '+n+(n>1?' lignes':' ligne')+'. Décrivez les travaux à AJOUTER : ils s\'ajoutent à la suite, rien n\'est écrasé. Pour repartir de zéro, utilisez « + Nouveau devis » dans Mes devis.':'';}
   const sv=dq&&(db.devis||[]).some(d=>d.id===dq.id);document.getElementById('st-new').textContent=sv?'✏️ Devis '+dq.num:'✏️ Nouveau devis';}
@@ -1612,7 +1614,7 @@ function openC(id){dictStop();document.getElementById('nt-tx').value='';cId=id;d
 
 // ═══ LIST ═══
 function renderList(){
-  trashSync();
+  trashSync();rqPoll();rqHome();
   const el=document.getElementById('listEl');const rb=document.getElementById('rappels');if(rb)rb.innerHTML=rappelsHtml();crPoll();
   if(!db.chantiers.length){el.innerHTML=`<div class="empty"><div class="ei">🏗️</div><div class="et">Aucun chantier</div><p>Cliquez sur "+ Nouveau" pour démarrer</p></div>`;return;}
   el.innerHTML=db.chantiers.map(c=>{
@@ -3469,6 +3471,89 @@ async function crRest(method,path,body){const t=await token();if(!t)throw new Er
   const r=await fetch(SB_URL+'/rest/v1/'+path,{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});
   if(!r.ok)throw new Error(((await r.text())||r.status).toString().slice(0,160));return r.status===204?null:r.json();}
 function crOk(){if(DEMO||!SESS){notif('Disponible avec un compte connecté (pas en démonstration)');return false;}return true;}
+// ═══ DEMANDES DE DEVIS REÇUES (lien à partager) ═══
+const RQ_TOKEN=new URLSearchParams(location.search).get('dv');
+let rqL=[],rqLink=null,rqOpen=null,rqFil='todo',rqPollT=0;
+const RQ_ST={nouvelle:['🆕','Nouvelle'],vue:['👀','Vue'],devis:['📝','Devis en cours'],refus:['✖️','Classée']};
+const rqUrl=t=>location.origin+location.pathname+'?dv='+t;
+async function rqRest(m,p,b){return crRest(m,p,b);}
+function rqDemo(){const d=new Date(Date.now()-864e5).toISOString();return[{id:'d1',nom:'Sophie Martin',tel:'06 12 34 56 78',mail:'sophie.martin@exemple.fr',adresse:'8 rue des Tilleuls, 95290 L\'Isle-Adam',delai:'Début des travaux en février',budget:'8 000 à 10 000 €',texte:'Rénovation complète de la salle de bain (6 m²) : dépose de la baignoire, douche à l\'italienne, carrelage mural et sol, meuble vasque.',photos:[],statut:'nouvelle',created_at:d,source:'lien'},{id:'d2',nom:'Paul Durand',tel:'',mail:'paul.durand@exemple.fr',adresse:'Pontoise',delai:'Dès que possible',budget:'',texte:'Peinture de deux chambres et du couloir, murs et plafonds.',photos:[],statut:'vue',created_at:new Date(Date.now()-3*864e5).toISOString(),source:'lien'}];}
+async function rqFetch(){const el=document.getElementById('rq-card');if(!el)return;
+  if(DEMO||!SESS){rqL=rqL.length?rqL:(DEMO?rqDemo():[]);rqRender();return;}
+  try{const[m,l]=await Promise.all([rqRest('GET','dv_demandes?select=*&order=created_at.desc&limit=100'),rqRest('GET','dv_liens?select=token,entreprise,actif&actif=eq.true&order=created_at.asc&limit=1')]);rqL=m||[];rqLink=(l&&l[0])||null;rqRender();}
+  catch(e){el.innerHTML='<div class="dq-mut">Demandes indisponibles : '+esc(e.message)+'</div>';}}
+const rqTodo=x=>x.statut==='nouvelle'||x.statut==='vue';
+function rqCount(){const n=rqL.filter(rqTodo).length,b=document.getElementById('rq-n');if(b)b.textContent=n?'('+n+')':'';const nv=document.getElementById('rq-nav');if(nv)nv.textContent=n?' ('+n+')':'';rqHome();}
+function rqHome(){const el=document.getElementById('rq-home');if(!el)return;const L=rqL.filter(rqTodo),nw=L.filter(x=>x.statut==='nouvelle').length;
+  el.innerHTML=L.length?`<div class="card" style="cursor:pointer;margin-bottom:10px;border-left:4px solid #c0392b" onclick="rqFil='todo';nav('devis');dvTab('req')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>📥 ${L.length} demande${L.length>1?'s':''} de devis à traiter</b><span class="dq-mut">Voir ›</span></div><div class="dq-mut" style="font-size:12px;margin-top:4px">${nw?nw+' nouvelle'+(nw>1?'s':'')+' · ':''}${esc(L.slice(0,3).map(x=>x.nom).join(', '))}${L.length>3?'…':''}</div></div>`:'';}
+async function rqPoll(){if(DEMO||!SESS||Date.now()-rqPollT<60000)return;rqPollT=Date.now();try{rqL=await rqRest('GET','dv_demandes?select=*&order=created_at.desc&limit=100')||[];rqCount();}catch(e){}}
+async function rqMkLink(){if(DEMO||!SESS){notif('Disponible avec un compte connecté (pas en démonstration)');return;}
+  const nm=(entGet().nm||'').trim()||await uiPrompt('Nom de votre entreprise, tel que vos clients le verront :','');if(!nm||!String(nm).trim())return;
+  try{const r=await rqRest('POST','dv_liens',{entreprise:String(nm).trim()});rqLink=r[0];rqRender();}catch(e){notif('❌ '+e.message);}}
+function rqMsg(){const e=entGet();return `Bonjour,\n\nPour une demande de devis, décrivez vos travaux et joignez quelques photos ici (cela prend 2 minutes) :\n${rqUrl(rqLink.token)}\n\nJe reviens vers vous rapidement.\n\n${e.nm||''}${e.tel?'\n'+e.tel:''}`;}
+async function rqCopy(){try{await navigator.clipboard.writeText(rqMsg());notif('✅ Message copié');}catch(e){notif('Copie impossible');}}
+function rqShare(){const a=document.createElement('a');a.href='mailto:?subject='+encodeURIComponent('Votre demande de devis')+'&body='+encodeURIComponent(rqMsg());a.click();}
+function rqSms(){const a=document.createElement('a');a.href='sms:?&body='+encodeURIComponent(rqMsg());a.click();}
+async function rqOff(){if(!rqLink||!await uiConfirm('Désactiver ce lien ? Il ne recevra plus de demandes. Vous pourrez en créer un nouveau.',{ok:'Désactiver'}))return;try{await rqRest('PATCH','dv_liens?token=eq.'+encodeURIComponent(rqLink.token),{actif:false});rqLink=null;rqRender();notif('🔒 Lien désactivé');}catch(e){notif('❌ '+e.message);}}
+async function rqSet(id,st){const x=rqL.find(r=>r.id===id);if(!x)return;x.statut=st;if(!DEMO&&SESS){try{await rqRest('PATCH','dv_demandes?id=eq.'+encodeURIComponent(id),{statut:st});}catch(e){notif('❌ '+e.message);}}rqRender();}
+async function rqDel(id){if(!await uiConfirm('Supprimer cette demande et les coordonnées du client ?',{ok:'Supprimer'}))return;if(!DEMO&&SESS){try{await rqRest('DELETE','dv_demandes?id=eq.'+encodeURIComponent(id));}catch(e){notif('❌ '+e.message);return;}}rqL=rqL.filter(r=>r.id!==id);rqRender();}
+function rqTog(id){rqOpen=rqOpen===id?null:id;const x=rqL.find(r=>r.id===id);if(x&&x.statut==='nouvelle')rqSet(id,'vue');else rqRender();}
+function rqChantier(id){const x=rqL.find(r=>r.id===id);if(!x)return;const c={id:uid(),name:'Devis · '+x.nom,client:x.nom,clientMail:x.mail||'',clientTel:x.tel||'',addr:x.adresse||'',startDate:'',dvPostes:[],postes:[],mano:[],tasks:[],paiements:[],notes:[{id:uid(),at:Date.now(),txt:'Demande de devis du '+D8(x.created_at)+' :\n'+x.texte+(x.delai?'\nDélai : '+x.delai:'')+(x.budget?'\nBudget indicatif : '+x.budget:'')}]};
+  db.chantiers.push(c);sv();rqSet(id,'devis');notif('✅ Chantier créé pour '+x.nom);openC(c.id);}
+function rqRender(){const el=document.getElementById('rq-card');if(!el)return;rqCount();
+  const link=rqLink?`<div class="eq-box" style="margin-bottom:10px"><b style="font-size:13px">🔗 Votre lien de demande de devis</b><div class="dq-mut" style="margin:4px 0 8px;font-size:12px">Envoyez-le à vos clients : ils décrivent leurs travaux, joignent des photos, et la demande arrive ici.</div><input type="text" readonly value="${esc(rqUrl(rqLink.token))}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bdr);border-radius:8px;font-size:12px;margin-bottom:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="rqCopy()">📋 Copier le message</button><button class="btn btn-s btn-sm" onclick="rqShare()">✉️ Mail</button><button class="btn btn-s btn-sm" onclick="rqSms()">💬 SMS</button><button class="btn btn-s btn-sm" onclick="rqOff()">🔒 Désactiver</button></div></div>`
+    :`<div class="eq-box" style="margin-bottom:10px"><b style="font-size:13px">🔗 Lien de demande de devis</b><div class="dq-mut" style="margin:4px 0 8px;font-size:12px">Créez votre lien et envoyez-le à vos clients pour recevoir leurs demandes ici.</div><button class="btn btn-p btn-sm" onclick="rqMkLink()">Créer mon lien</button></div>`;
+  const nT=rqL.filter(rqTodo).length,L=rqL.filter(x=>rqFil==='all'||rqTodo(x)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+  el.innerHTML=`<div class="card-title">📥 Demandes de devis</div><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn btn-sm ${rqFil==='todo'?'btn-p':'btn-s'}" onclick="rqFil='todo';rqRender()">À traiter (${nT})</button><button class="btn btn-sm ${rqFil==='all'?'btn-p':'btn-s'}" onclick="rqFil='all';rqRender()">Toutes (${rqL.length})</button></div>`+link+(L.length?L.map(x=>{const open=rqOpen===x.id,st=RQ_ST[x.statut]||RQ_ST.nouvelle;
+    return `<div class="eq-o" style="margin-top:8px;${open?'border-color:var(--txt)':''}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="rqTog('${x.id}')"><div style="flex:1;min-width:0"><b>${esc(x.nom)}</b> <span class="badge ${x.statut==='nouvelle'?'b-warn':'b-neu'}">${st[0]} ${st[1]}</span><div class="dq-mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${D8(x.created_at)} · ${esc((x.texte||'').replace(/\s+/g,' ').slice(0,70))}</div></div><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
+    ${open?`<div style="margin-top:10px"><div class="eq-h">👤 Coordonnées du client</div><div class="eq-box" style="font-size:13.5px">${x.tel?`📞 <a href="tel:${esc(String(x.tel).replace(/[^+\d]/g,''))}">${esc(x.tel)}</a><br>`:''}${x.mail?`✉️ <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a><br>`:''}${x.adresse?`📍 ${esc(x.adresse)}`:''}</div>
+      <div class="eq-h">🛠️ Demande</div><div class="eq-box" style="font-size:13.5px;white-space:pre-wrap">${esc(x.texte)}${x.delai?'\n\n⏱️ '+esc(x.delai):''}${x.budget?'\n💶 '+esc(x.budget):''}</div>
+      ${(x.photos||[]).length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${x.photos.map(p=>`<img src="${esc(p)}" style="width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--bdr)">`).join('')}</div>`:''}
+      <div class="eq-act" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="rqChantier('${x.id}')">📝 Créer le chantier et le devis</button>${x.statut!=='refus'?`<button class="btn btn-s btn-sm" onclick="rqSet('${x.id}','refus')">Classer</button>`:`<button class="btn btn-s btn-sm" onclick="rqSet('${x.id}','vue')">Rouvrir</button>`}<button class="btn btn-s btn-sm" onclick="rqDel('${x.id}')">🗑️</button></div></div>`:''}</div>`;}).join(''):`<p class="dq-mut" style="margin-top:8px">${rqFil==='todo'?'Aucune demande à traiter.':'Aucune demande pour le moment.'}</p>`);}
+// Page publique ouverte par le client (aucune donnée du professionnel hors son nom d'entreprise)
+const RQ_TR={
+ plomberie:{l:'🚰 Plomberie',f:[['Type de travaux',['Fuite / dégât des eaux','Installation sanitaire','Remplacement chauffe-eau','Débouchage','Chauffage / chaudière','Rénovation salle de bain','Autre'],1],['Urgence',['Urgence immédiate','Dans 24 h','Cette semaine','Planifié']],['Logement',['Appartement','Maison','Local commercial','Immeuble']],['Surface approximative',['Moins de 50 m²','50 - 100 m²','100 - 200 m²','Plus de 200 m²']],['Accès au logement',['Disponible immédiatement','Matin uniquement','Après-midi uniquement','Week-end']]]},
+ electricite:{l:'💡 Électricité',f:[['Type de travaux',['Panne / dépannage','Tableau électrique','Prises / interrupteurs','Éclairage','Borne de recharge VE','Mise aux normes','Domotique','Autre'],1],['Urgence',['Panne totale, urgent','Dans 24 h','Cette semaine','Planifié']],['Bâtiment',['Appartement','Maison','Bureau / commerce','Industriel']],['Année de construction ou état de l\'installation','t']]},
+ peinture:{l:'🎨 Peinture',f:[['Pièces à peindre',['Salon / séjour','Chambre(s)','Cuisine','Salle de bain','Couloir / entrée','Façade extérieure','Autre'],1],['À peindre',['Murs','Plafonds','Boiseries / portes','Volets / façade'],1],['État actuel',['Bon état','Quelques réparations','Papier peint à enlever','Enduit à refaire']],['Surface à peindre (m² ou nombre de pièces)','t'],['Fournitures',['Je fournis la peinture','Le professionnel fournit','À conseiller']]]},
+ carrelage:{l:'🧱 Carrelage et sols',f:[['Où ?',['Sol','Murs','Salle de bain','Cuisine','Terrasse extérieure','Escalier'],1],['Travaux',['Pose sur support neuf','Dépose de l\'ancien puis pose','Parquet / sol souple','Réparation']],['Surface approximative (m²)','t'],['Carreaux / revêtement',['Déjà choisis','À choisir avec conseils','Je fournis']]]},
+ maconnerie:{l:'🏗️ Maçonnerie',f:[['Type de travaux',['Mur / cloison','Ouverture (porte, fenêtre)','Dalle / chape','Extension','Fondations','Fissures / réparation','Terrasse / dallage','Clôture / muret'],1],['Plans ou étude existants',['Oui','Non','En cours']],['Accès au chantier',['Facile (camion)','Limité','Difficile']],['Dimensions approximatives','t']]},
+ menuiserie:{l:'🪚 Menuiserie',f:[['Type de travaux',['Fenêtres','Portes','Volets','Escalier','Cuisine équipée','Placards / dressing','Parquet','Terrasse bois'],1],['Matériau',['PVC','Bois','Aluminium','À conseiller']],['Prestation',['Pose seule','Fourniture et pose']],['Nombre et dimensions','t']]},
+ toiture:{l:'🏠 Toiture',f:[['Type de travaux',['Réparation de fuite','Rénovation de toiture','Isolation des combles','Gouttières / zinguerie','Charpente','Fenêtre de toit'],1],['Type de toit',['Tuiles','Ardoises','Zinc','Bac acier','Toit plat','Je ne sais pas']],['Surface approximative (m²)','t'],['Urgence',['Fuite en cours','Dans le mois','Planifié']]]},
+ renovation:{l:'🔨 Rénovation complète',f:[['Type de projet',['Rénovation complète','Rénovation partielle','Extension','Aménagement intérieur','Mise aux normes'],1],['Logement',['Appartement','Maison','Local commercial','Immeuble']],['Surface (m²)','t'],['Pièces concernées','t'],['État actuel',['Bon état','Rafraîchissement','Gros travaux']],['Permis ou déclaration',['Déjà obtenu','À obtenir','Non nécessaire','Je ne sais pas']]]},
+ autre:{l:'✏️ Autre métier',f:[]}};
+function rqMetDraw(){const el=document.getElementById('rq-met');if(!el)return;const cur=window.rqMet||'';
+  el.innerHTML=Object.keys(RQ_TR).map(k=>`<button type="button" class="btn btn-sm ${cur===k?'btn-p':'btn-s'}" style="margin:0 6px 6px 0" onclick="rqPickMet('${k}')">${RQ_TR[k].l}</button>`).join('');
+  const t=document.getElementById('rq-tr');if(!t)return;const T=RQ_TR[cur];window.rqAns=window.rqAns||{};
+  t.innerHTML=T?T.f.map((f,i)=>f[1]==='t'?`<label style="font-size:13px;font-weight:600">${esc(f[0])}</label><input type="text" maxlength="200" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 10px;font-family:inherit" oninput="rqAns[${i}]=this.value" value="${esc(window.rqAns[i]||'')}">`:`<div style="font-size:13px;font-weight:600;margin-top:2px">${esc(f[0])}${f[2]?' <span class="dq-mut" style="font-weight:400">(plusieurs choix possibles)</span>':''}</div><div style="margin:6px 0 10px">${f[1].map((o,j)=>{const on=f[2]?(window.rqAns[i]||[]).includes(o):window.rqAns[i]===o;return `<button type="button" class="btn btn-sm ${on?'btn-p':'btn-s'}" style="margin:0 6px 6px 0" onclick="rqChip(${i},${j})">${esc(o)}</button>`;}).join('')}</div>`).join(''):'';}
+function rqPickMet(k){window.rqMet=window.rqMet===k?'':k;window.rqAns={};rqMetDraw();}
+function rqChip(i,j){const f=RQ_TR[window.rqMet].f[i],o=f[1][j],A=window.rqAns;if(f[2]){const L=A[i]||[];A[i]=L.includes(o)?L.filter(x=>x!==o):[...L,o];}else A[i]=A[i]===o?'':o;rqMetDraw();}
+function rqCompose(tx){const T=RQ_TR[window.rqMet],A=window.rqAns||{};let L=[];if(T){L.push('Métier : '+T.l.replace(/^\S+\s/,''));T.f.forEach((f,i)=>{const v=Array.isArray(A[i])?A[i].join(', '):(A[i]||'').trim();if(v)L.push('• '+f[0]+' : '+v);});}
+  if(tx)L.push((L.length?'\n':'')+(L.length?'Précisions : ':'')+tx);return L.join('\n');}
+async function rqPublic(){document.querySelectorAll('body > *').forEach(e=>{if(e.id!=='notif'&&e.tagName!=='SCRIPT')e.style.display='none';});
+  const w=document.createElement('div');w.id='rq-pub';w.style.cssText='max-width:520px;margin:0 auto;padding:22px 16px';document.body.appendChild(w);
+  w.innerHTML='<div id="rq-pb">Chargement…</div>';const pb=document.getElementById('rq-pb');let info=null;
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/dv_info',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:RQ_TOKEN})});const j=await r.json();info=Array.isArray(j)?j[0]:null;}catch(e){}
+  if(!info){pb.innerHTML='<p>Ce lien n’est plus valide. Demandez-en un nouveau à l’entreprise.</p>';return;}
+  const I='width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;font-family:inherit;margin:4px 0 10px';
+  pb.innerHTML=`<h2 style="margin:0 0 4px;font-size:21px">Demande de devis</h2><p class="dq-mut" style="font-size:14px;margin-bottom:14px">à <b>${esc(info.entreprise||'l’entreprise')}</b></p>
+    <label style="font-size:13px;font-weight:600">Votre nom *</label><input id="rq-nom" maxlength="120" style="${I}" autocomplete="name">
+    <label style="font-size:13px;font-weight:600">Téléphone</label><input id="rq-tel" type="tel" maxlength="40" style="${I}" autocomplete="tel">
+    <label style="font-size:13px;font-weight:600">E-mail</label><input id="rq-mail" type="email" maxlength="160" style="${I}" autocomplete="email">
+    <label style="font-size:13px;font-weight:600">Adresse des travaux</label><input id="rq-ad" maxlength="240" style="${I}" autocomplete="street-address">
+    <label style="font-size:13px;font-weight:600">Quel type de travaux ? *</label><div id="rq-met" style="margin:6px 0 10px"></div><div id="rq-tr"></div>
+    <label style="font-size:13px;font-weight:600">Décrivez vos travaux</label><textarea id="rq-tx" rows="5" maxlength="3000" style="${I}" placeholder="Décrivez ce que vous souhaitez faire (vous pouvez dicter)"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px"><button type="button" class="btn btn-s mic" onclick="dictate('rq-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-s" onclick="document.getElementById('rq-ph').click()">📷 Ajouter des photos (3 max)</button><input type="file" id="rq-ph" accept="image/*" multiple style="display:none"></div><div id="rq-pv" class="dq-mut" style="margin-bottom:8px"></div>
+    <label style="font-size:13px;font-weight:600">Délai souhaité</label><input id="rq-dl" maxlength="120" style="${I}" placeholder="Ex. début en février">
+    <label style="font-size:13px;font-weight:600">Budget indicatif</label><input id="rq-bu" maxlength="80" style="${I}" placeholder="Ex. 5 000 à 7 000 €">
+    <p class="dq-mut" style="font-size:12px">Indiquez au moins un téléphone ou un e-mail. Ces informations sont transmises uniquement à <b>${esc(info.entreprise||'l’entreprise')}</b>, pour répondre à votre demande de devis. Vous pouvez demander leur suppression à tout moment.</p>
+    <button class="btn btn-p" style="width:100%;margin-top:8px;padding:12px;font-size:16px" onclick="rqSend()">Envoyer ma demande</button>`;
+  window.rqPh=[];window.rqMet='';window.rqAns={};rqMetDraw();
+  document.getElementById('rq-ph').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';for(const f of F){if(window.rqPh.length>=3)break;try{window.rqPh.push((await shrinkP(f,1000,0.6)).d);}catch(err){notif('Photo illisible');}}document.getElementById('rq-pv').textContent=window.rqPh.length?'📷 '+window.rqPh.length+' photo'+(window.rqPh.length>1?'s':'')+' jointe'+(window.rqPh.length>1?'s':''):'';});}
+async function rqSend(){dictStop();const g=k=>document.getElementById(k).value.trim(),nom=g('rq-nom'),tx=g('rq-tx'),tel=g('rq-tel'),ml=g('rq-mail');
+  const texte=rqCompose(tx);if(!nom||!texte){notif('Indiquez votre nom et vos travaux');return;}if(!tel&&!ml){notif('Indiquez un téléphone ou un e-mail');return;}
+  const pb=document.getElementById('rq-pb');try{const r=await fetch(SB_URL+'/rest/v1/rpc/dv_envoyer',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:RQ_TOKEN,p_nom:nom,p_tel:tel,p_mail:ml,p_adresse:g('rq-ad'),p_delai:g('rq-dl'),p_budget:g('rq-bu'),p_texte:texte,p_photos:window.rqPh||[]})});
+    if(!r.ok){const e=await r.text();throw new Error(/trop de demandes/.test(e)?'Trop de demandes aujourd’hui, réessayez demain.':/invalide/.test(e)?'Ce lien n’est plus valide.':'Envoi impossible, réessayez.');}
+    pb.innerHTML='<h2 style="margin:0 0 8px">✅ Merci, c’est envoyé</h2><p>Votre demande a bien été transmise. L’entreprise vous répondra rapidement.</p>';}catch(e){notif(e.message);}}
 // Page publique ouverte par l'intervenant (aucune donnée du professionnel n'y figure)
 async function crPublic(){document.querySelectorAll('body > *').forEach(e=>{if(e.id!=='notif'&&e.tagName!=='SCRIPT')e.style.display='none';});
   const w=document.createElement('div');w.id='cr-pub';w.style.cssText='max-width:520px;margin:0 auto;padding:22px 16px';document.body.appendChild(w);
@@ -4727,7 +4812,7 @@ async function shRead(f){const box=document.getElementById('sh-ai');box.textCont
   }catch(e){box.textContent='❌ '+e.message;}}
 document.getElementById('fi-sh').addEventListener('change',e=>{if(e.target.files[0])shRead(e.target.files[0]);e.target.value='';});
 
-if(CR_TOKEN)crPublic();else if(DEMO)renderList();else authBoot();
+if(CR_TOKEN)crPublic();else if(RQ_TOKEN)rqPublic();else if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
 </body>
