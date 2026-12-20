@@ -63,6 +63,35 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .d-meta{font-size:12px;color:var(--mut);margin-bottom:14px}
 
 /* DEVIS ACCORDION */
+
+/* Première page du chantier : carrés */
+#page-detail .sum-strip{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+#page-detail .sum-box{grid-column:span 5;padding:11px 12px;min-height:76px}
+#page-detail .sum-box .val{font-size:16px}
+@media(max-width:600px){#page-detail .sum-strip .sum-box{grid-column:span 5!important}#page-detail .sum-strip .sum-box .val{font-size:15px}}
+@media(min-width:601px){#page-detail .sum-strip .sum-box{grid-column:span 5}}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#tiles .acc{display:contents}
+#tiles .acc-hdr{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:9px 8px;border-radius:12px;min-height:98px;min-width:0;overflow:hidden;position:relative;color:#2f2a24;border:1px solid rgba(0,0,0,.07);background:var(--tc,#eee)}
+#tiles .acc-hdr:hover{background:var(--tc,#eee);filter:brightness(.97)}
+#tiles .acc-hdr>div:last-child:not(.acc-hdr-l){display:contents!important}
+#tiles .acc-hdr-l{display:contents}
+#tiles .acc-hdr-l{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+#tiles .acc-hdr [id$="-chev"]{display:none}
+#tiles .acc-hdr .badge{order:3;background:none;border:0;padding:0;margin:auto 0 0!important;font-size:10.5px;font-weight:400;line-height:1.2;text-transform:none;letter-spacing:0;color:#2f2a24;opacity:.8;white-space:normal;max-width:100%;text-align:left}
+#tiles .acc-hdr [id$="-total-hdr"]{order:2;font-size:13px!important;margin-top:auto;letter-spacing:-.3px}
+#tiles .acc-hdr [id$="-total-hdr"]+*{display:none}
+#tiles .acc-body{grid-column:1/-1;order:100}
+#tiles .acc:has(.acc-body.open) .acc-hdr{outline:2px solid #7d9a78;outline-offset:-1px}
+#tiles .acc:nth-child(1) .acc-hdr{--tc:#dfe7ee}
+#tiles .acc:nth-child(2) .acc-hdr{--tc:#efe0d6}
+#tiles .acc:nth-child(3) .acc-hdr{--tc:#e7e1ee}
+#tiles .acc:nth-child(4) .acc-hdr{--tc:#e1eadc}
+#tiles .acc:nth-child(5) .acc-hdr{--tc:#f1e7c9}
+#tiles .acc:nth-child(6) .acc-hdr{--tc:#dae7e3}
+#tiles .acc:nth-child(7) .acc-hdr{--tc:#ebe7e0}
+#tiles .acc:nth-child(8) .acc-hdr{--tc:#f0dde0}
+#tiles .acc:nth-child(9) .acc-hdr{--tc:#e4d9cc}
 .acc{border:1px solid var(--bdr);border-radius:8px;overflow:hidden;margin-bottom:14px}
 .acc-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--s2);cursor:pointer;user-select:none}
 .acc-hdr:hover{background:var(--bdr)}
@@ -71,6 +100,7 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-body.open{display:block}
 .c-del{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--bdr);background:var(--sur);color:var(--red);font-size:13px;cursor:pointer;z-index:2}.c-del:hover{background:var(--rl)}
 .px-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.px-top label{font-size:12px;display:flex;gap:6px;align-items:center}.px-top input[type=search]{flex:1 1 160px;min-width:0;padding:7px 10px;border:1px solid var(--bdr);border-radius:8px}
+.pxb{background:var(--s2);border-radius:10px;padding:10px;margin:2px 0 10px}.pxg{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px) 16px;gap:8px 2px;align-items:center;font-size:13px}.pxg b{font-size:11px;text-align:center;color:var(--mut)}.pxni{resize:none;overflow:hidden;display:block;line-height:1.25}.pxni,.pxu{border:0;background:transparent;font:inherit;color:inherit;padding:0;width:100%;min-width:0}.pxu{width:46px;font-size:11px}.pxa{display:flex;align-items:center;justify-content:center;font-size:13px;white-space:nowrap}.pxa input{width:26px;border:0;border-bottom:1px dotted var(--mut);background:transparent;text-align:right;font:inherit;padding:2px 0;border-radius:0}
 .px-lot{font-weight:700;font-size:13px;padding:9px 4px;border-bottom:1px solid var(--bdr);cursor:pointer}
 .px-r{padding:8px 0;border-bottom:1px dashed var(--bdr)}.px-u{width:60px;flex:0 0 60px}
 .px-g{display:grid;grid-template-columns:52px repeat(3,1fr);gap:4px;align-items:center;font-size:11px;margin-top:5px}.px-g b{text-align:center;font-weight:600;color:var(--mut)}.px-g input{width:100%;min-width:0;padding:5px;font-size:12px;box-sizing:border-box}
@@ -92,8 +122,20 @@ main{max-width:900px;margin:0 auto;padding:18px 14px}
 .acc-btn::after{content:'';position:absolute;right:1px;bottom:1px;width:9px;height:9px;border-radius:50%;background:#3bb36b;border:2px solid var(--txt)}
 .acc-btn[data-s="…"]::after{background:#e0a030}.acc-btn[data-s="off"]::after{background:#c03030}
 .acc-menu{display:none;position:absolute;right:0;top:42px;background:var(--sur);color:var(--txt);border:1px solid var(--bdr);border-radius:10px;padding:12px;width:220px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:300}.acc-menu.open{display:block}
+.pay-sum.dt-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dt-grid .dt{grid-column:span 2;background:var(--tc);color:#2f2a24;border:1px solid rgba(0,0,0,.07);border-radius:12px;padding:9px 8px;min-height:80px;display:flex;flex-direction:column;font-size:11px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;cursor:pointer;min-width:0}
+.dt-grid .dt b{margin-top:auto;font-size:13px;letter-spacing:-.3px;color:#2f2a24;display:block}
+.dt-grid .dt.dt-h{grid-column:span 3}
+.dt-grid .dt.dt-l{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;min-height:0;padding:11px 14px;font-size:12.5px}.dt-grid .dt.dt-l b{margin:0;font-size:14px}
+.dt-grid .dt b{white-space:nowrap}#pay-sum.dt-grid .dt{letter-spacing:-.2px}#pay-sum.dt-grid .dt b{font-size:12px}
+.dt-grid .dt.on{outline:2px solid #7d9a78;outline-offset:-1px}
 .pay-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:10px}
 .pay-sum div{background:var(--s2);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--mut)}.pay-sum b{display:block;font-family:'DM Mono',monospace;font-size:14px;color:var(--txt);margin-top:2px}
+#acc-pay .pr-c{padding:18px 4px;gap:11px}#acc-pay .pr-h{margin-bottom:2px}#acc-pay .pr-a{gap:10px;margin-top:4px}#acc-pay .pr-a .btn{padding:10px 8px}
+#acc-pay .pay-form{gap:12px;margin-top:16px}#acc-pay .pay-form input,#acc-pay .pay-form select{padding:11px 10px}#acc-pay .pay-form .btn{padding:11px 14px}
+#acc-pay #pay-p-enc>.btn,#acc-pay #pay-p-ech>.btn{margin-top:14px}#acc-pay #pay-p-ech>div[style*="ACOMPTES"],#acc-pay #pay-p-ech>div:first-child{margin-bottom:10px}
+#acc-pay #ech-plan{margin-top:18px!important}#acc-pay #pay-tiles{margin:14px 0 18px!important}
+.pr-c{padding:12px 2px;border-bottom:1px solid var(--bdr);display:grid;gap:7px;font-size:13px}.pr-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pr-d{color:var(--mut);font-size:12px}.pr-m{font-weight:600;white-space:nowrap}.pr-t{line-height:1.35;overflow-wrap:anywhere}.pr-n{color:var(--mut);font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}.pr-a{display:flex;gap:8px;align-items:center}.pr-a .btn{flex:1}.pr-a .ib{margin-left:auto}
 .pay-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px}
 .pay-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pay-form input,.pay-form select{flex:1 1 110px;min-width:0;font-size:13px}
 .fc-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:12px;flex-wrap:wrap}
@@ -536,11 +578,10 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <!-- MA GRILLE -->
 <div class="page" id="page-grille">
   <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">💰 Mes prix</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">📦 Produits</button><button class="btn btn-s btn-sm" id="gt-i" onclick="gtTab('i')">🗃️ Inventaire</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">🔨 Main d'œuvre</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">🧱 Fournitures</button><button class="btn btn-s btn-sm" id="gt-i" onclick="gtTab('i')">🗃️ Inventaire</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button><button class="btn btn-s btn-sm" id="gt-b" onclick="gtTab('b')">⭐ Bons plans / À éviter</button></div>
   <div class="card" id="pd-card" style="display:none">
-    <div class="card-title">📦 Mes produits</div>
-    <p class="reg-h" style="margin-bottom:6px">Vos produits choisis : prix, référence, photo. Ils viennent de Shopping pro et de vos tickets de caisse. Vous les ajoutez à un devis ou à un chantier ici.</p>
-    <input type="search" id="pd-q" placeholder="🔍 Rechercher un produit" oninput="shList()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
+    <div class="px-top"><input type="search" id="pd-q" placeholder="🔍 Rechercher (ex. peinture)" oninput="shList()"></div>
+    <p class="dq-mut" style="margin:6px 0 10px">Fournitures par rubrique : l'estimation du pro, puis vos produits choisis (prix, référence, photo), qui viennent de Shopping pro et de vos tickets. L'IA reprend ces estimations quand une ligne du devis correspond.</p>
     <div id="sh-list"></div>
   </div>
   <div class="card" id="inv-card" style="display:none">
@@ -554,6 +595,13 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
   <input type="file" id="fi-shimg" accept="image/*" style="display:none">
   <div class="card" id="px-card"><div id="px-body"></div></div>
+  <div class="card" id="rt-card" style="display:none">
+    <div class="card-title">⭐ Bons plans / À éviter</div>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:8px">Vos notes sur les fournisseurs, artisans, personnes en main d'œuvre et produits, valables pour tous vos chantiers. Elles restent pour vous : jamais sur un devis ni dans un message envoyé.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><button class="btn btn-sm" id="rt-tb" onclick="rtTab('b')">Bons plans</button><button class="btn btn-sm" id="rt-ta" onclick="rtTab('a')">À éviter</button></div>
+    <select id="rt-f" onchange="rtRender()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:8px"><option value="">Tous</option><option value="four">Fournisseurs</option><option value="art">Artisans et sous-traitants</option><option value="mo">Main d'œuvre</option><option value="prod">Produits</option></select>
+    <div id="rt-list"></div>
+  </div>
   <div class="card" id="rep-card" style="display:none">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-p btn-sm" onclick="ctOpen('four')">+ Fournisseur</button><button class="btn btn-p btn-sm" onclick="ctOpen('art')">+ Artisan</button><button class="btn btn-p btn-sm" onclick="ctOpen('ouv')">+ Ouvrier</button></div>
     <input id="ct-q" placeholder="Chercher un nom ou un métier" oninput="ctRender()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
@@ -644,18 +692,27 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <details class="faq-q"><summary>Que veulent dire les trois chiffres en haut du chantier ?</summary><p>Devis total TTC : le montant prévu. Dépensé : toutes les dépenses enregistrées. Budget restant : la différence entre les deux.</p></details>
       <details class="faq-q"><summary>Comment ajouter un descriptif ou une note ?</summary><p>Ouvrez « Descriptif et notes du chantier », écrivez ou touchez « Dicter », puis « Ajouter la note ».</p></details>
       <details class="faq-q"><summary>J’ai supprimé un chantier par erreur.</summary><p>Ouvrez la « Corbeille » dans le menu. Un chantier supprimé y reste 30 jours et peut être récupéré.</p></details>
+      <details class="faq-q"><summary>Comment fonctionne l’encart « Avancement » ?</summary><p>Quatre onglets. « Point » : dates de début et de fin, tâches faites, et une zone pour noter un point (ajouté aux notes du chantier). « Estimer » : décrivez où en sont les travaux, l’IA propose un pourcentage. « Mise à jour » : enregistrez le pourcentage, une note et des photos pour le client ; les champs se vident après l’ajout. « Intervenants » : voir ci-dessous. Chaque onglet a un bouton « Dicter ».</p></details>
+      <details class="faq-q"><summary>Comment suivre ce que font les intervenants ?</summary><p>Onglet « Intervenants » de l’Avancement : les messages reçus, une zone pour dicter ou écrire une info (message, appel) et « Faire le point ». L’app range l’info en Fait, Manque ou Prévu pour la personne choisie. Le détail est dans la fiche de chaque ouvrier, artisan ou fournisseur. Les boutons PDF et Word donnent le document « Fait / Manque / Prévu » de tous les intervenants.</p></details>
     </details>
     <details class="faq-g"><summary>💸 Dépenses</summary>
       <details class="faq-q"><summary>Comment ajouter un ticket de caisse ?</summary><p>Dans le chantier, encart « Dépenses », onglet « Matériaux » : photographiez ou choisissez le ticket, puis indiquez la quantité de chaque ligne utilisée sur ce chantier. Vérifiez toujours les prix lus.</p></details>
       <details class="faq-q"><summary>Que devient le reste d’un ticket ?</summary><p>Le ticket est gardé avec les quantités restantes. Vous pourrez les utiliser plus tard sur ce chantier ou sur un autre.</p></details>
       <details class="faq-q"><summary>Comment ajouter de la main d’œuvre, un sous-traitant ou un fournisseur ?</summary><p>Dans l’encart « Dépenses », choisissez l’onglet correspondant puis ajoutez la ligne. Pour un sous-traitant ou une facture fournisseur, l’IA peut lire la facture en photo ou en PDF.</p></details>
-      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ». Dans ce dernier, le bouton « Planning » classe vos tâches en quatre cases : urgent et important, important, urgent, ni l’un ni l’autre.</p></details>
+      <details class="faq-q"><summary>Où sont le récapitulatif et le calendrier ?</summary><p>En bas du chantier, dans les encarts « Récapitulatif » et « Calendrier et tâches ». Le récapitulatif montre chaque poste du devis : touchez-le pour voir le budget initial, le budget restant et le détail des dépenses (matériaux, main d’œuvre). Les totaux sont en bas. Dans « Calendrier et tâches », le bouton « Planning » classe vos tâches en quatre cases : urgent et important, important, urgent, ni l’un ni l’autre.</p></details>
+      <details class="faq-q"><summary>Comment voir les dépenses poste par poste ?</summary><p>Dans l’encart « Dépenses », touchez la case bleue « Dépenses par poste » à côté de « Frais de livraison ». Le détail s’affiche sous les cases ; touchez de nouveau pour le fermer.</p></details>
+      <details class="faq-q"><summary>Peut-on saisir une dépense ou un encaissement à voix haute ?</summary><p>Oui. Touchez « Dire une dépense ou un encaissement » sous les chiffres du chantier, dictez ou écrivez (ex. « j’ai acheté 6 m² de carrelage, 150 € » ou « le client m’a versé 2 000 € »). Vous vérifiez, corrigez, puis enregistrez. Les encaissements à venir entrent dans le calendrier avec un rappel 2 jours avant.</p></details>
+      <details class="faq-q"><summary>Comment imprimer le planning du chantier ?</summary><p>Dans « Calendrier et tâches », touchez « Exporter le planning (Word / PDF) ». Cochez les parties voulues : main-d’œuvre, livraisons, encaissements, autres tâches.</p></details>
     </details>
     <details class="faq-g"><summary>📝 Devis</summary>
       <details class="faq-q"><summary>Comment faire un devis ?</summary><p>Dans « Devis », décrivez les travaux (par écrit ou à la voix), ajoutez des photos si vous le souhaitez, puis touchez « Générer le devis ». Vérifiez chaque ligne avant de l’envoyer.</p></details>
       <details class="faq-q"><summary>Que veulent dire les symboles à côté des prix ?</summary><p>📗 : prix de votre grille. 🧾 : prix fournisseur. 🤖 : estimation de l’IA, à contrôler.</p></details>
       <details class="faq-q"><summary>Un ticket importé dans un devis compte-t-il comme une dépense ?</summary><p>Non. Il sert à reprendre l’article et son prix. Seul le ticket utilisé dans un chantier est compté en dépense.</p></details>
       <details class="faq-q"><summary>Comment envoyer le devis au client ?</summary><p>Touchez « Voir / télécharger le PDF », enregistrez le fichier puis envoyez-le par e-mail ou messagerie.</p></details>
+      <details class="faq-q"><summary>Comment modifier une ligne du devis à la voix ?</summary><p>Sur la ligne, touchez « 🎤 Modifier par la voix » puis dictez, par exemple « 12 m² à 25 € » ou « remplace par la référence 4521 de ma grille ». Pour un produit, l’app cherche dans « Mes produits » (référence, description, prix proche) et vous propose une liste : touchez le bon.</p></details>
+      <details class="faq-q"><summary>Comment ajouter un article à partir d’une photo ?</summary><p>Sur la ligne, touchez « 📷 Photo d’un article » (en magasin, par exemple). L’app lit le nom, la référence et le prix. Choisissez « Remplacer le produit de la ligne » ou « Ajouter comme nouvelle ligne », indiquez la provenance (vu en magasin, choix client, document fournisseur) et, si vous voulez, gardez l’article avec sa photo dans « Mes produits ».</p></details>
+      <details class="faq-q"><summary>Comment ajouter des lignes depuis une note ou un document ?</summary><p>En haut du devis, touchez « Ajouter depuis une note ou un document ». Indiquez la provenance, photographiez ou scannez le document (ou collez le texte de la note), puis vérifiez les lignes proposées et choisissez le poste.</p></details>
+      <details class="faq-q"><summary>La provenance et les photos apparaissent-elles sur le devis du client ?</summary><p>Non. Le badge de provenance (🏬 vu en magasin, 👤 choix client…), les photos et les copies de documents restent dans votre application : touchez le badge sur la ligne pour les ouvrir. Le devis PDF montre seulement le nom du produit et sa référence.</p></details>
     </details>
     <details class="faq-g"><summary>🧾 Factures, TVA et encaissements</summary>
       <details class="faq-q"><summary>Comment faire une facture ?</summary><p>Ouvrez le devis et touchez « Convertir en facture ».</p></details>
@@ -669,6 +726,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
     <details class="faq-g"><summary>🔒 Compte, IA et données</summary>
       <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois : 5 avec un compte gratuit, 50 avec un abonnement. Au-delà, vous pouvez toujours saisir à la main.</p></details>
       <details class="faq-q"><summary>La dictée ne fonctionne pas.</summary><p>Autorisez le micro pour le site. La dictée dépend du navigateur : essayez Chrome, Edge ou Safari.</p></details>
+      <details class="faq-q"><summary>Comment noter un fournisseur, un artisan ou un produit, et les mettre sur liste noire ?</summary><p>Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit : étoiles, étiquettes (qualité, ponctualité…), statut (Favori, Correct, À surveiller, Liste noire) et commentaire dicté si vous voulez. La note vaut pour tous vos chantiers. Ma grille puis « ⭐ Bons plans / À éviter » les regroupe. Vous êtes averti si vous choisissez quelqu’un de la liste noire, et vos produits favoris passent en premier dans les suggestions vocales. Ces notes restent pour vous : jamais sur un devis ni dans un message envoyé.</p></details>
+      <details class="faq-q"><summary>Où sont passés « Mes prix » ?</summary><p>L’onglet s’appelle maintenant « Main d’œuvre » : il ne garde que vos prix de pose. Les fournitures sont dans « Fournitures » (ancien « Produits ») : ouvrez une rubrique pour voir l’estimation du pro (modifiable) puis la liste de vos produits de cette rubrique. Touchez les étoiles ou le ⛔ à côté d’un nom pour relire la note et le motif.</p></details>
       <details class="faq-q"><summary>Comment récupérer mes données ?</summary><p>« Mon compte et mes données » puis « Exporter mes données ». Pour un seul chantier, utilisez « Dossier » en haut du chantier. Téléchargez aussi les PDF de vos devis et factures.</p></details>
       <details class="faq-q"><summary>Comment supprimer mon compte ?</summary><p>« Mon compte et mes données » puis « Supprimer mon compte ». C’est définitif : exportez vos données avant.</p></details>
     </details>
@@ -695,12 +754,14 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="sum-strip">
     <div class="sum-box"><div class="lbl">Devis total TTC</div><div class="val" id="s-dv">—</div></div>
     <div class="sum-box"><div class="lbl">Dépensé</div><div class="val" id="s-dp">0 €</div><div class="pbar" style="margin-top:8px"><div class="pb" id="s-bar" style="width:0%"></div></div></div>
+    <div class="sum-box"><div class="lbl">Encaissé</div><div class="val" id="s-en">—</div></div>
     <div class="sum-box"><div class="lbl">Budget restant</div><div class="val" id="s-rs">—</div></div>
   </div>
 
     <button class="btn btn-p" style="width:100%;margin:0 0 12px;padding:12px" onclick="vxOpen()">🎙️ Dire une dépense ou un encaissement</button>
 
     <!-- DEVIS ACCORDION -->
+    <div id="tiles">
     <div class="acc">
       <div class="acc-hdr" onclick="toggleAcc('acc-devis')">
         <div class="acc-hdr-l">📋 Devis initial <span id="dv-badge" class="badge b-neu" style="margin-left:4px">—</span></div>
@@ -731,8 +792,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       </div>
       <div class="acc-body" id="acc-dep">
         <div id="dep-sum" class="pay-sum"></div>
-        <div id="dep-po" style="margin-top:10px"></div>
-        <div class="tabs" style="margin-top:12px">
+        <div id="dep-po" style="margin-top:10px;display:none"></div>
+        <div class="tabs" id="dep-tabs" style="margin-top:12px;display:none">
           <button class="tab active" onclick="swTab('mat')">🧱 Matériaux</button>
           <button class="tab" onclick="swTab('mano')">👷 Main d'œuvre</button>
           <button class="tab" onclick="swTab('st')">🤝 Sous-traitants</button>
@@ -842,22 +903,28 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       </div>
       <div class="acc-body" id="acc-pay">
         <div id="pay-sum" class="pay-sum"></div>
+        <div id="pay-tiles" class="pay-sum dt-grid" style="margin:10px 0 12px"></div>
+        <div id="pay-p-enc">
         <div id="pay-list"></div>
         <div class="pay-form">
           <input type="date" id="pay-dt">
           <input type="number" id="pay-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
-          <select id="pay-ty"><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select>
-          <select id="pay-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select>
-          <input type="text" id="pay-nt" placeholder="Note (facultatif)">
+          <input type="hidden" id="pay-ty" value="encaissement">
+          <select id="pay-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte bleue</option><option>Prélèvement</option><option>Autre</option></select>
+          <input type="text" id="pay-nt" placeholder="Description (à écrire ou à dicter)" style="flex-basis:100%">
+          <button type="button" class="btn btn-s btn-sm mic" onclick="dictate('pay-nt',this)">🎤 Dicter</button>
           <button class="btn btn-p btn-sm" onclick="payAdd()">+ Ajouter</button>
         </div>
         <button class="btn btn-s btn-sm" style="margin-top:6px" onclick="rcOpen(null)">📎 Encaissement avec preuve (capture de mail, SMS, chèque)</button>
-        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:16px 0 4px">📅 ACOMPTES PLANIFIÉS · rappel client 2 jours avant</div>
+        </div>
+        <div id="pay-p-ech" style="display:none">
+        <div style="font-size:11px;font-weight:700;color:var(--mut);margin:6px 0 4px">📅 ACOMPTES PLANIFIÉS · rappel client 2 jours avant</div>
         <div id="ech-list"></div>
         <div class="pay-form">
           <input type="date" id="ech-dt">
           <input type="number" id="ech-mt" placeholder="Montant €" min="0" step="0.01" inputmode="decimal">
-          <input type="text" id="ech-lb" placeholder="Libellé (ex. acompte 2 au carrelage)">
+          <input type="text" id="ech-lb" placeholder="Description (à écrire ou à dicter)" style="flex-basis:100%">
+          <button type="button" class="btn btn-s btn-sm mic" onclick="dictate('ech-lb',this)">🎤 Dicter</button>
           <button class="btn btn-p btn-sm" onclick="echAdd()">+ Planifier</button>
         </div>
         <details class="ech-plan" id="ech-plan" style="margin-top:10px" ontoggle="if(this.open)echPlanInit()"><summary style="cursor:pointer;font-weight:600;font-size:13px">📅 Créer plusieurs acomptes d'un coup</summary>
@@ -871,6 +938,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
           <div id="ep-prev" class="dq-mut" style="margin:6px 0"></div>
           <button class="btn btn-p btn-sm" onclick="echPlanGo()">✅ Créer ces acomptes</button>
         </details>
+        </div>
       </div>
     </div>
 
@@ -921,6 +989,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div id="av-pn-pt">
         <div class="fr"><div class="fg"><label>Début des travaux</label><input type="date" id="av-d1" onchange="avDates()"></div><div class="fg"><label>Fin prévue</label><input type="date" id="av-d2" onchange="avDates()"></div></div>
         <div id="av-stat" class="dq-mut" style="margin:4px 0 10px;line-height:1.6"></div>
+        <textarea id="av-pt" rows="2" placeholder="Noter un point (dicté ou écrit) : ex. visite du jour, remarque du client, décision prise…" style="width:100%"></textarea>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin:6px 0"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('av-pt',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="avPtNote()">📝 Ajouter aux notes du chantier</button></div>
         </div>
         <div id="av-pn-es" style="display:none">
         <p class="dq-mut" style="margin-bottom:6px">Planning · Tâches · Journées d’équipe · Livraisons · Mises à jour</p>
@@ -932,6 +1002,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
         <div class="pay-form" style="flex-direction:column;align-items:stretch">
           <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="number" id="av-pct" min="0" max="100" step="1" placeholder="Avancement %" inputmode="numeric" style="max-width:150px"><input type="date" id="av-dt"></div>
           <textarea id="av-tx" rows="3" placeholder="Note pour le client : ce qui a été fait, ce qui vient ensuite, une demande particulière…"></textarea>
+          <div><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('av-tx',this)">🎤 Dicter</button></div>
           <div class="dz" onclick="document.getElementById('av-ph').click()" style="padding:10px"><div class="dz-sub">📷 Ajouter des photos (4 maximum)</div></div>
           <input type="file" id="av-ph" accept="image/*" multiple style="display:none">
           <div id="av-th" style="display:flex;gap:6px;flex-wrap:wrap"></div>
@@ -1021,6 +1092,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
       </div>
     </div>
+  </div><!-- /tiles -->
   </div>
 
   <details class="card" id="notes-card">
@@ -1193,6 +1265,37 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <div class="modal-actions"><button class="btn btn-s" onclick="dictStop();cM('m-vx')">Fermer</button><button class="btn btn-p" id="vx-ok" style="display:none" onclick="vxSave()">✅ Enregistrer</button></div>
 </div></div>
 
+<div class="mbg" id="m-dvx"><div class="modal">
+  <div class="modal-title">🎤 Modifier cette ligne</div>
+  <div id="dvx-l" class="dq-mut" style="margin-bottom:6px"></div>
+  <p class="dq-mut" style="margin-bottom:8px">Dictez ou écrivez. Exemples : « 12 m² à 25 € du m² », « remplace par la référence 4521 de ma grille », « un carrelage gris 60×60 autour de 30 € ».</p>
+  <textarea id="dvx-tx" rows="3" style="width:100%" placeholder="Dictez ou écrivez ici"></textarea>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('dvx-tx',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" id="dvx-go" onclick="dvxRun()">🤖 Appliquer</button></div>
+  <div id="dvx-res" style="margin-top:12px"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="dictStop();cM('m-dvx')">Fermer</button></div>
+</div></div>
+
+<div class="mbg" id="m-ph"><div class="modal">
+  <div class="modal-title">📷 Article pris en photo</div>
+  <div id="ph-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-ph')">Fermer</button></div>
+</div></div>
+<div class="mbg" id="m-dd"><div class="modal">
+  <div class="modal-title">📄 Ajouter au devis depuis une note ou un document</div>
+  <div id="dd-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="dictStop();cM('m-dd')">Fermer</button></div>
+</div></div>
+<div class="mbg" id="m-rt"><div class="modal">
+  <div class="modal-title" id="rt-t">Noter</div>
+  <div id="rt-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-rt')">Annuler</button><button class="btn btn-p" onclick="rtSave()">Enregistrer</button></div>
+</div></div>
+<div class="mbg" id="m-ddv"><div class="modal">
+  <div class="modal-title" id="ddv-t">Document</div>
+  <div id="ddv-body"></div>
+  <div class="modal-actions"><button class="btn btn-s" onclick="cM('m-ddv')">Fermer</button></div>
+</div></div>
+
 <!-- MANUAL -->
 <input type="file" id="fi-dp" accept="image/*,.pdf" style="display:none">
 <div class="mbg" id="m-dp"><div class="modal">
@@ -1303,9 +1406,9 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 <div class="mbg" id="m-rc"><div class="modal">
   <div class="modal-title" id="rc-t">Acompte reçu</div>
   <p class="dq-mut" id="rc-i" style="margin-bottom:8px"></p>
-  <div class="fr" id="rc-tyw"><div class="fg"><label>Type</label><select id="rc-ty"><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select></div></div>
+  <div class="fr" id="rc-tyw" style="display:none"><div class="fg"><label>Type</label><select id="rc-ty"><option value="encaissement">Encaissement</option><option value="acompte">Acompte</option><option value="situation">Situation</option><option value="solde">Solde</option></select></div></div>
   <div class="fr"><div class="fg"><label>Montant reçu €</label><input type="number" id="rc-mt" min="0" step="0.01" inputmode="decimal"></div><div class="fg"><label>Date de réception</label><input type="date" id="rc-dt"></div></div>
-  <div class="fr"><div class="fg"><label>Mode</label><select id="rc-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select></div><div class="fg"><label>Note</label><input type="text" id="rc-nt"></div></div>
+  <div class="fr"><div class="fg"><label>Mode</label><select id="rc-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte bleue</option><option>Prélèvement</option><option>Autre</option></select></div><div class="fg"><label>Description</label><input type="text" id="rc-nt"></div></div>
   <div style="margin:10px 0">
     <button type="button" class="btn btn-s btn-sm" onclick="document.getElementById('fi-rc').click()">📎 Joindre une capture (mail, SMS, chèque)</button>
     <input type="file" id="fi-rc" accept="image/*" style="display:none">
@@ -1711,6 +1814,7 @@ function swTab(name){
   document.querySelectorAll('.tabs .tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('#dep-sum [data-dt]').forEach(e=>e.classList.toggle('on',e.dataset.dt===name));
 }
 
 // ═══ POSTES MAT ═══
@@ -1793,9 +1897,9 @@ function renderMano(){
     <tbody>${[...M].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(l=>`<tr>
       <td style="color:var(--mut);font-size:11px;white-space:nowrap">${l.date||'—'}</td>
       <td>${l.desc}${l.note?`<br><span style="font-size:11px;color:var(--mut)">${l.note}</span>`:''}</td>
-      <td style="color:var(--mut);font-size:11px">${l.source||'—'}</td>
+      <td style="color:var(--mut);font-size:11px">${l.source||'—'}${l.source?rtBadge('mo',l.source):''}</td>
       <td class="mono r">${fmt(l.montant)}</td>
-      <td class="act"><button class="ib" onclick="openEL('mano',null,'${l.id}')">✏️<span> Modifier</span></button><button class="ib del" onclick="delL('mano',null,'${l.id}')">✕<span> Supprimer</span></button></td>
+      <td class="act">${l.source?`<button class="ib" title="Noter" data-n="${esc(l.source)}" onclick="rtOpen('mo',this.dataset.n)">⭐<span> Noter</span></button>`:''}<button class="ib" onclick="openEL('mano',null,'${l.id}')">✏️<span> Modifier</span></button><button class="ib del" onclick="delL('mano',null,'${l.id}')">✕<span> Supprimer</span></button></td>
     </tr>`).join('')}</tbody></table></div>
   </div>`;
 }
@@ -2192,6 +2296,10 @@ function renderNotes(c){const L=c.notes||[];document.getElementById('nt-count').
 
 function resetAI(type){selFiles[type]=[];parsedRes[type]=null;document.getElementById('fi-'+type).value='';document.getElementById('fp-'+type).innerHTML='';document.getElementById('aip-'+type).style.display='none';document.getElementById('res-'+type).style.display='none';document.getElementById('btn-'+type).disabled=true;}
 
+const recOpen=new Set();
+function recT(k,o){if(o)recOpen.add(k);else recOpen.delete(k);}
+function recFact(c){const M={};c.postes.forEach(function(p){p.lignes.forEach(function(l){const k=l.source||'Sans source';M[k]=(M[k]||0)+l.montant;});});const K=Object.keys(M);if(!K.length)return '';
+  return '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:600">🧾 Matériaux par facture</summary>'+K.map(function(k){return '<div class="tr" style="font-size:12.5px"><span>'+esc(k)+'</span><span class="mono">'+fmt(M[k])+'</span></div>';}).join('')+'</details>';}
 // ═══ TOTAL ═══
 function renderTotal(){
   var c=getC();if(!c)return;
@@ -2205,76 +2313,33 @@ function renderTotal(){
     return '<div class="tr"><span>'+a+'</span><span class="mono '+cls+'">'+b+'</span></div>';
   }
 
-  // Devis rows
-  var dvRows='';
-  if(c.dvPostes.length){
-    c.dvPostes.forEach(function(p){dvRows+=R((p.emoji||'🔨')+' '+p.name,fmt(p.montant))+ivChips(c,p);});
-    dvRows+=R('<strong>Total devis</strong>','<strong>'+fmt(dv)+'</strong>');
-  } else {
-    dvRows=R('Aucun devis chargé','—');
-  }
-
-  // Mat by poste
-  var matPosteRows='';
-  if(c.postes.length){
-    c.postes.forEach(function(p){
-      var t=p.lignes.reduce(function(s,l){return s+l.montant;},0);
-      matPosteRows+=R('🔨 '+p.name,fmt(t),t>0?'ok':'');
-    });
-    matPosteRows+=R('<strong>Sous-total matériaux</strong>','<strong>'+fmt(mt)+'</strong>');
-  } else {
-    matPosteRows=R('Aucun achat enregistré','—');
-  }
-
-  // Mat by source (facture)
-  var sourceMap={};
-  c.postes.forEach(function(p){
-    p.lignes.forEach(function(l){
-      var src=l.source||'Sans source';
-      if(!sourceMap[src])sourceMap[src]={};
-      if(!sourceMap[src][p.name])sourceMap[src][p.name]=0;
-      sourceMap[src][p.name]+=l.montant;
-    });
-  });
-  var matSourceRows='';
-  var srcKeys=Object.keys(sourceMap);
-  if(srcKeys.length){
-    srcKeys.forEach(function(src){
-      var postes=sourceMap[src];
-      var srcTot=Object.values(postes).reduce(function(s,v){return s+v;},0);
-      matSourceRows+='<div style="border-left:3px solid var(--ylw);padding-left:10px;margin-bottom:10px">';
-      matSourceRows+=R('<strong>🧾 '+src+'</strong>','<strong>'+fmt(srcTot)+'</strong>');
-      Object.keys(postes).forEach(function(pname){
-        matSourceRows+='<div class="tr" style="padding-left:14px;font-size:12px"><span>→ '+pname+'</span><span class="mono ok">'+fmt(postes[pname])+'</span></div>';
-      });
-      matSourceRows+='</div>';
-    });
-  } else {
-    matSourceRows='<p style="color:var(--mut);font-size:12px;padding:8px 0">Aucun achat</p>';
-  }
-
-  // Mano rows
-  var manoRows='';
-  if(c.mano.length){
-    ['','st','four'].forEach(function(k){var L=c.mano.filter(function(l){return (l.kind||'')===k;});if(!L.length)return;
-    manoRows+=R('<strong>'+{'':'👷 Main d\'œuvre',st:'🤝 Sous-traitants',four:'🏬 Fournisseurs'}[k]+'</strong>','<strong>'+fmt(L.reduce(function(s,l){return s+l.montant;},0))+'</strong>');
-    L.forEach(function(l){
-      manoRows+=R((l.source?'🧾 '+l.source+' — ':'')+l.desc+(l.date?' ('+l.date+')':''),fmt(l.montant));
-    });
-    });manoRows+=R('<strong>Sous-total hors matériaux</strong>','<strong>'+fmt(mn)+'</strong>');
-  } else {
-    manoRows=R('Aucune prestation','—');
-  }
-
   var restCls=tot>dv?'over':'ok';
   var grandCls=dv&&tot>dv?'over':tot>0?'ok':'';
-
-  var html='<div class="ts"><div class="ts-t">📋 Devis initial — poste par poste</div>'+dvRows+'</div>'
-    +'<div class="ts"><div class="ts-t">🧱 Matériaux — total par poste</div>'+matPosteRows+'</div>'
-    +'<div class="ts"><div class="ts-t">🧾 Matériaux — par facture</div>'+matSourceRows+'</div>'
-    +'<div class="ts"><div class="ts-t">👷 Main d&apos;oeuvre factur&eacute;e</div>'+manoRows+'</div>'
-    +'<div class="tr grand"><span>TOTAL DÉPENSÉ</span><span class="mono '+grandCls+'">'+fmt(tot)+'</span></div>'
+  // Chaque poste du devis avec, dessous, ce qui lui correspond
+  var G=c.dvPostes.map(function(p){return {p:p,id:p.id,mat:[],mo:[]};}),H={p:null,id:'hors',mat:[],mo:[]};
+  function gOf(name){var k=shKey(name||'');if(!k)return null;
+    var f=G.find(function(g){return shKey(g.p.name)===k;})||G.find(function(g){var x=shKey(g.p.name);return Math.min(x.length,k.length)>=4&&(x.includes(k)||k.includes(x));});return f||null;}
+  c.postes.forEach(function(p){var g=gOf(p.name)||H;p.lignes.forEach(function(l){g.mat.push({t:l.desc||l.nom||'Achat',src:l.source||'',d:l.date||'',m:l.montant,pn:g===H?p.name:''});});});
+  var IV={};ivList(c).forEach(function(g){IV[g.key]=g.postes||[];});
+  c.mano.forEach(function(l){var key=l.ouvrierId?'o:'+l.ouvrierId:((l.kind==='st'||l.kind==='four')?l.kind+':'+(l.source||'').trim().toLowerCase():'');
+    var ids=(l.postes&&l.postes.length)?l.postes:(IV[key]||[]);var g=G.find(function(x){return ids.includes(x.id);})||H;
+    g.mo.push({t:l.desc||'Prestation',src:l.source||'',d:l.date||'',m:l.montant,more:ids.length>1?ids.length:0});});
+  function sum(L){return L.reduce(function(s,x){return s+(+x.m||0);},0);}
+  function rows(L,ttl){if(!L.length)return '';return '<div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;margin:8px 0 2px">'+ttl+' · '+fmt(sum(L))+'</div>'
+    +L.map(function(x){return '<div class="tr" style="font-size:12.5px;padding:3px 0 3px 8px"><span>'+esc(x.t)+(x.src?' <span style="color:var(--mut)">· '+esc(x.src)+'</span>':'')+(x.pn?' <span style="color:var(--mut)">('+esc(x.pn)+')</span>':'')+(x.d?' <span style="color:var(--mut)">'+esc(x.d)+'</span>':'')+(x.more?' <span style="color:var(--mut)">(poste partagé)</span>':'')+'</span><span class="mono">'+fmt(x.m)+'</span></div>';}).join('');}
+  function card(g){var sp=sum(g.mat)+sum(g.mo),bud=g.p?g.p.montant:0,key=g.id,op=recOpen.has(key);
+    var reste=g.p?bud-sp:null,rc=g.p?(sp>bud?'over':'ok'):'';
+    var inner=(g.mat.length||g.mo.length)?rows(g.mat,'🧱 Matériaux')+rows(g.mo,'👷 Main d\'œuvre et prestations')+ (g.p?ivChips(c,g.p):''):'<div class="dq-mut" style="padding:6px 0">Aucune dépense sur ce poste.</div>';
+    return '<details class="rc-p" '+(op?'open':'')+' ontoggle="recT(\''+esc(key)+'\',this.open)" style="border:1px solid var(--bdr);border-radius:10px;padding:0 10px;margin-bottom:8px;background:var(--card,#fff)">'
+      +'<summary style="cursor:pointer;padding:10px 0;list-style:none"><div style="font-weight:700;font-size:15px;margin-bottom:4px">'+(g.p?(g.p.emoji||'🔨')+' '+esc(g.p.name):'❓ Hors devis / non classé')+' <span style="color:var(--mut);font-size:11px">▾</span></div>'
+      +(g.p?'<div class="tr" style="font-size:12.5px;padding:1px 0"><span>Budget initial</span><span class="mono">'+fmt(bud)+'</span></div><div class="tr" style="font-size:12.5px;padding:1px 0"><span>Budget restant</span><span class="mono '+rc+'">'+fmt(reste)+'</span></div>':'<div class="tr" style="font-size:12.5px;padding:1px 0"><span>Dépensé</span><span class="mono">'+fmt(sp)+'</span></div>')+'</summary>'
+      +(g.p?'<div class="tr" style="font-size:12px;border-top:1px solid var(--bdr);padding-top:6px"><span>Dépensé sur ce poste</span><span class="mono">'+fmt(sp)+'</span></div>':'')+inner+'<div style="height:8px"></div></details>';}
+  var html='<div class="dq-mut" style="margin-bottom:8px">Touchez un poste pour voir ses dépenses. Chiffres : dépensé / prévu au devis.</div>';
+  html+=G.length?G.map(card).join(''):'<div class="dq-mut" style="margin-bottom:8px">Aucun devis chargé : toutes les dépenses sont ci-dessous.</div>';
+  if(H.mat.length||H.mo.length)html+=card(H);
+  html+='<div class="tr grand"><span>TOTAL DÉPENSÉ</span><span class="mono '+grandCls+'">'+fmt(tot)+'</span></div>'
     +(dv?R('Devis total',fmt(dv))+R('Budget restant',fmt(dv-tot),restCls):'');
+  html+=recFact(c);
 
   document.getElementById('total-content').innerHTML=html;
 }
@@ -2421,7 +2486,7 @@ function ivParse(c,txt,pref){let who=ivFind(c,txt)||pref||null;const rg=ivRange(
   d=' '+d+' ';[/ (?:du|de) .*? (?:au|jusqu['’]?au) [^ ]+( \S+)?( \d{4})? /i,/ (?:à partir|a partir) (?:du|de) /i,/ (?:jusqu['’]?au) /i,/ (?:interviendra|interviendront|intervient|interviens|sera présent(?:e)?|sera présente|sera sur le chantier|sera là|sera la|travaillera|travaille|viendra|vient|participera|participe|arrivera|est présent(?:e)?) /gi,/ (?:le|les|du|au|de|d['’]|sur le chantier|chantier) /gi].forEach(re=>{d=d.replace(re,' ');d=d.replace(re,' ');});
   d=d.replace(/\b(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\b/gi,' ').replace(/\b\d{1,2}(er)?\b/g,' ').replace(/(^|\s)(à|a)\s+partir(?=\s|$)/gi,' ').replace(/(^|\s)partir(?=\s|$)/gi,' ').replace(/\bjusqu['’]?\b/gi,' ').replace(/\s(et|le|la|les|du|de|au)(?=\s|$)/gi,' ').replace(/^(et|le|la|les|du|de|au)\s+/i,'').replace(/\s+/g,' ').replace(/^[\s,;.:\-]+|[\s,;.:\-]+$/g,'').replace(/^(sur|la|le|les|l['’]|une|un|des|pour|à|a)\s+/i,'').trim();
   const presence=d.length<4;return{who,rg,presence,desc:d?d.charAt(0).toUpperCase()+d.slice(1):''};}
-function ivDicHtml(k){return `<div style="margin:0 0 10px"><div style="display:flex;gap:6px"><input type="text" id="iv-in-${k}" placeholder="Dicter : Alan interviendra du 19 au 26 décembre…" onkeydown="if(event.key==='Enter')ivRun(this)" style="flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--sur)"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('iv-in-${k}',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="ivRun(document.getElementById('iv-in-${k}'))">➕</button></div><div class="dq-mut" style="margin-top:3px">Pour le calendrier : « Alan interviendra du 19 au 26 décembre », ou une tâche : « Alan pose le carrelage du 21 au 23 décembre ».</div></div>`;}
+function ivDicHtml(k,compact){return `<div style="margin:0 0 10px"><div style="display:flex;gap:6px"><input type="text" id="iv-in-${k}" placeholder="Dicter : Alan interviendra du 19 au 26 décembre…" onkeydown="if(event.key==='Enter')ivRun(this)" style="flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:8px;font:inherit;background:var(--sur)"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('iv-in-${k}',this)">🎤 Dicter</button><button type="button" class="btn btn-p btn-sm" onclick="ivRun(document.getElementById('iv-in-${k}'))">➕</button></div>${compact?'':`<div class="dq-mut" style="margin-top:3px">Pour le calendrier : « Alan interviendra du 19 au 26 décembre », ou une tâche : « Alan pose le carrelage du 21 au 23 décembre ».</div>`}</div>`;}
 const fr=d=>d?d.split('-').reverse().join('/'):'';
 async function ivRun(inp){dictStop();const txt=(inp.value||'').trim();if(!txt){notif('⚠️ Écrivez ou dictez la phrase');return;}const c=getC();if(!c)return;
   const o=eqOpen&&(c.ouvriers||[]).find(x=>x.id===eqOpen);const pref=o?{kind:'eq',id:o.id,nom:o.nom}:null;
@@ -2713,7 +2778,7 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
 // Une ligne = main d'œuvre (mo) + fourniture (fo), par gamme. on = ligne retenue ; fourni = fourniture incluse (sinon fournie par le client).
 function g3(o){return{eco:toNum(o?.eco),std:toNum(o?.std),prem:toNum(o?.prem)};}
 function normL(l){const n={id:l.id||uid(),lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte),gamme:{eco:l.gamme?.eco||'',std:l.gamme?.std||'',prem:l.gamme?.prem||''},on:l.on!==false,fourni:l.fourni!==false};
-  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.hon){n.hon=l.hon;if(l.pct)n.pct=typeof l.pct==='object'?g3(l.pct):g3({eco:l.pct,std:l.pct,prem:l.pct});}if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;if(!n.hon&&l.mm===undefined)dvFreeze(n);['mm','mf','um','uf'].forEach(k=>{if(l[k])n[k]=l[k];});['qm','qf'].forEach(k=>{if(l[k]!==undefined&&l[k]!==null)n[k]=toNum(l[k]);});return n;}
+  if(l.mo||l.fo){n.mo=g3(l.mo);n.fo=g3(l.fo);}else{n.mo=g3(l.pu);n.fo={eco:0,std:0,prem:0};}if(l.hon){n.hon=l.hon;if(l.pct)n.pct=typeof l.pct==='object'?g3(l.pct):g3({eco:l.pct,std:l.pct,prem:l.pct});}if(l.src)n.src=l.src;if(l.produit)n.produit=l.produit;if(l.origine)n.origine=l.origine;if(!n.hon&&l.mm===undefined)dvFreeze(n);['mm','mf','um','uf'].forEach(k=>{if(l[k])n[k]=l[k];});['qm','qf'].forEach(k=>{if(l[k]!==undefined&&l[k]!==null)n[k]=toNum(l[k]);});return n;}
 function normDQ(d){d.lignes=(d.lignes||[]).map(normL);return d;}
 const FO_UN=['m²','ml','L','kg','u','boîte'];
 function moMode(l){return l.mm||(l.unite==='h'?'h':/forfait/i.test(l.unite||'')?'f':'u');}
@@ -2744,6 +2809,7 @@ function dvRender(){
   document.getElementById('dq-gammes').innerHTML=Object.keys(G).map(g=>`<button class="dq-g ${g===dqG?'on':''}" onclick="dqG='${g}';dvRender()"><span>${G[g]}</span><strong>${fmt(dvTotals(g).ttc)}</strong></button>`).join('');
   const withF=dq.lignes.filter(l=>l.fo[dqG]>0),allF=withF.length&&withF.every(l=>l.fourni);
   let lot=null,h=`<div class="dq-mode"><button class="${allF?'on':''}" onclick="dvAllF(true)">🧰 Main d'œuvre + fournitures</button><button class="${withF.length&&!withF.some(l=>l.fourni)?'on':''}" onclick="dvAllF(false)">👷 Main d'œuvre seule</button></div>`;
+  h+=`<button class="dq-add" style="margin:4px 0 8px" onclick="ddOpen()">📄 Ajouter depuis une note ou un document (client, fournisseur…)</button>`;
   const addB=(lt,i)=>`<button class="dq-add" onclick="dvAddLine(${i})">+ Ajouter une ligne dans « ${esc(lt)} »</button>`;
   dq.lignes.forEach((l,i)=>{
     if(l.hon)return;
@@ -2753,6 +2819,8 @@ function dvRender(){
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
       ${l.src==='grille'?'<span class="src g">📗 Ma grille</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
       ${l.produit?`<div class="dq-gm">${l.produit.img?`<img class="dq-th" src="data:image/jpeg;base64,${l.produit.img}" alt="" onclick="this.classList.toggle('big')">`:''}🛒 ${l.produit.url?`<a href="${esc(l.produit.url)}" target="_blank" rel="noopener">${esc(prodTxt(l)||'Voir le produit')}</a>`:esc(prodTxt(l))}${l.produit.prix?` <span class="dq-mut">· ${prodPrix(l.produit)}</span>`:''}</div>`:l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
+      <div style="margin:6px 0 2px"><button class="dq-pb" onclick="dvxOpen(${i})">🎤 Modifier par la voix</button></div>
+      ${orgBadge(l.origine||(l.produit&&l.produit.origine),l)}
       ${dvBlocs(l,i)}
       ${dqProd.has(l.id)?`<div class="dq-prod">${prodFields(l.produit,'((k,v)=>prodSet('+i+',k,v))')}</div>`:''}
       <div class="dq-l3"><div class="dq-mut">${hasF||l.mo[dqG]>0?fmt(moT(l,dqG))+(l.fourni&&foT(l,dqG)?' + '+fmt(foT(l,dqG)):''):'<span class="dq-mut">(saisir les prix)</span>'}</div><div class="dq-tot">${fmt(lt(l,dqG))}</div></div>
@@ -2791,7 +2859,7 @@ function dvBlocs(l,i){const g=dqG,mm=moMode(l),fm=foMode(l),uf=foU(l),sel=fm==='
     <select onchange="dvSet(${i},'fm',this.value)"><option value="m²" ${sel==='m²'?'selected':''}>Au m² (surface)</option><option value="ml" ${sel==='ml'?'selected':''}>Au mètre linéaire (ml)</option><option value="L" ${sel==='L'?'selected':''}>Au litre (L)</option><option value="kg" ${sel==='kg'?'selected':''}>Au kilo (kg)</option><option value="u" ${sel==='u'?'selected':''}>À la pièce (unité)</option><option value="boîte" ${sel==='boîte'?'selected':''}>À la boîte</option><option value="autre" ${sel==='autre'?'selected':''}>Autre unité (je la tape)</option><option value="f" ${sel==='f'?'selected':''}>Forfait</option></select>
     <div class="dq-bl">${fm==='f'?inp('fo',l.fo[g],90)+sp('€ forfait'):inp('qf',foQ(l),56)+(sel==='autre'?`<input value="${esc(uf)}" style="width:52px" placeholder="unité" onchange="dvSet(${i},'uf',this.value)">`:sp(esc(uf)))+sp('×')+inp('fo',l.fo[g],70)+sp('€/'+esc(uf))}
     <b>${l.fourni?fmt(foT(l,g)):'—'}</b></div>
-    <div style="margin-top:6px"><button class="dq-pb" onclick="nav('shop')">🛒 Shopping pro</button><button class="dq-pb" onclick="nav('grille');gtTab('d')">📗 Mes produits</button><button class="dq-pb" onclick="dqProd.has('${l.id}')?dqProd.delete('${l.id}'):dqProd.add('${l.id}');dvRender()">✏️ Saisir</button><button class="dq-pb" onclick="prixFromLine(${i})">➕ Ajouter à ma grille</button></div></div>`;
+    <div style="margin-top:6px"><button class="dq-pb" onclick="nav('shop')">🛒 Shopping pro</button><button class="dq-pb" onclick="nav('grille');gtTab('d')">📗 Mes produits</button><button class="dq-pb" onclick="dqProd.has('${l.id}')?dqProd.delete('${l.id}'):dqProd.add('${l.id}');dvRender()">✏️ Saisir</button><button class="dq-pb" onclick="prixFromLine(${i})">➕ Ajouter à ma grille</button><button class="dq-pb" onclick="phOpen(${i})">📷 Shop photo</button><button class="dq-pb" onclick="ddOpen(${i})">📝 Shop note</button></div></div>`;
   return mo+fo;}
 function dvSet(i,k,v){const l=dq.lignes[i];dvFreeze(l);
   if(k==='qm'||k==='qf'){l[k]=toNum(v);dvSync(l);}else if(k==='um'||k==='uf'){l[k]=String(v).trim()||'u';dvSync(l);}
@@ -2979,7 +3047,7 @@ document.getElementById('fi-dq').addEventListener('change',e=>{dvAddPhotos(Array
 setupDZ('dz-dq',f=>dvAddPhotos(f));
 
 // ═══ ENCAISSEMENTS CLIENT (acomptes, situations, solde) ═══
-const PTY={acompte:'Acompte',situation:'Situation',solde:'Solde'};
+const PTY={acompte:'Acompte',situation:'Situation',solde:'Solde',encaissement:'Encaissement'};
 function payStats(c){const dv=c.dvPostes.reduce((s,p)=>s+p.montant,0);const enc=(c.paiements||[]).reduce((s,p)=>s+p.montant,0);
   const dep=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0)+c.mano.reduce((s,l)=>s+l.montant,0);return{dv,enc,dep,reste:dv-enc,treso:enc-dep};}
 
@@ -3000,7 +3068,7 @@ let rcE=null,rcProof=null;
 function rcOpen(eid){const c=getC();if(!c)return;rcE=eid?(c.echeances||[]).find(x=>x.id===eid):null;rcProof=null;
   document.getElementById('rc-t').textContent=rcE?'Acompte reçu':'Encaissement';
   document.getElementById('rc-i').textContent=rcE?rcE.label+' · prévu '+fmt(rcE.montant)+' le '+D8(rcE.date):'Notez ce que le client a versé. Une capture de son mail ou de son SMS sert de preuve.';
-  document.getElementById('rc-tyw').style.display=rcE?'none':'';document.getElementById('rc-ty').value='acompte';
+  document.getElementById('rc-tyw').style.display='none';document.getElementById('rc-ty').value='encaissement';
   document.getElementById('rc-mt').value=rcE?rcE.montant:'';document.getElementById('rc-dt').value=tod();document.getElementById('rc-mo').value='Virement';document.getElementById('rc-nt').value=rcE?rcE.label:'';
   document.getElementById('rc-pv').innerHTML='';document.getElementById('rc-ai').style.display='none';document.getElementById('rc-st').textContent='';oM('m-rc');}
 async function rcFile(f){if(!f)return;const st=document.getElementById('rc-st');
@@ -3041,7 +3109,7 @@ function echPlanPrev(){const A=echPlanCalc();document.getElementById('ep-prev').
 function echPlanGo(){const c=getC();if(!c)return;const A=echPlanCalc();if(!A.length){notif('⚠️ Indiquez la date et le montant total');return;}
   c.echeances=c.echeances||[];A.forEach(a=>c.echeances.push({id:uid(),...a,recu:false}));sv();document.getElementById('ep-t').value='';document.getElementById('ech-plan').open=false;renderDetail();notif('📅 '+A.length+' acomptes planifiés');}
 function renderEch(){const c=getC();if(!c)return;const L=[...(c.echeances||[])].sort((a,b)=>a.date.localeCompare(b.date));
-  document.getElementById('ech-list').innerHTML=L.length?L.map(e=>{const st=echStat(e);return`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${D8(e.date)}</span><span style="flex:1">${esc(e.label)} · <b>${fmt(e.montant)}</b><div><span class="badge ${st.c}">${st.t}</span></div></span>${e.recu?`<button class="ib" title="Annuler la réception" onclick="echUndo('${e.id}')">↩</button>`:`<button class="btn btn-s btn-sm" onclick="echRecu('${e.id}')">✅ Reçu</button><button class="btn btn-s btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Rappel</button>`}<button class="ib del" onclick="echDel('${e.id}')">✕</button></div>`;}).join(''):'<div class="dq-mut">Aucun acompte planifié.</div>';}
+  document.getElementById('ech-list').innerHTML=L.length?L.map(e=>{const st=echStat(e);return`<div class="pr-c"><div class="pr-h"><span class="pr-d">${D8(e.date)}</span><span class="mono pr-m">${fmt(e.montant)}</span></div><div class="pr-t"><b>${esc(e.label)}</b></div><div><span class="badge ${st.c}" style="white-space:normal;display:block;text-align:left">${st.t}</span></div><div class="pr-a">${e.recu?`<button class="btn btn-s btn-sm" onclick="echUndo('${e.id}')">↩ Annuler la réception</button>`:`<button class="btn btn-s btn-sm" onclick="echRecu('${e.id}')">✅ Reçu</button><button class="btn btn-s btn-sm" onclick="echMsg('${c.id}','${e.id}')">✉️ Rappel</button>`}<button class="ib del" onclick="echDel('${e.id}')">✕</button></div></div>`;}).join(''):'<div class="dq-mut">Aucun acompte planifié.</div>';}
 // ═══ VALIDATION DU DEVIS · DÉLAI DE RÉFLEXION ═══
 function vdAdd(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function vdInfo(c){const v=c.vd||{};const r={v,statut:v.refuse?'refuse':v.signe?'signe':v.envoye?'attente':'none'};
@@ -3328,7 +3396,9 @@ async function avEstimate(){const c=getC();if(!c)return;dictStop();const st=docu
     box.innerHTML=`<div class="dq-warn" style="margin-top:8px"><b>🤖 Estimation : ${pc} %</b> <span class="dq-mut">(confiance ${esc(r.confiance||'moyenne')})</span><div style="margin-top:4px">${esc(r.resume||'')}</div><div id="av-est-det" style="display:none;margin-top:6px">${rj?`${rj>0?'⚠️ Retard estimé : '+rj+' jour(s)':'🟢 Avance estimée : '+(-rj)+' jour(s)'}<br>`:''}${(r.points_attention||[]).length?'• '+r.points_attention.map(esc).join('<br>• '):''}${r.prochaine_etape?'<br>➡️ '+esc(r.prochaine_etape):''}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="avUse()">Utiliser</button><button class="btn btn-s btn-sm" onclick="const d=document.getElementById('av-est-det');d.style.display=d.style.display==='none'?'':'none'">Détails ▾</button><button class="btn btn-s btn-sm" onclick="avClear()">Fermer</button></div></div>`;st.textContent='';
   }catch(e){const T=(c.tasks||[]),tp=T.length?Math.round(T.filter(x=>x.done).length/T.length*100):null,parts=[tp,t].filter(x=>x!==null);
     st.textContent='❌ '+e.message+(parts.length?' · Estimation simple sans IA : '+Math.round(parts.reduce((a,b)=>a+b,0)/parts.length)+' % (moyenne des tâches faites et du temps écoulé).':'');}}
-function avTab(t){['pt','es','mj','iv'].forEach(k=>{const p=document.getElementById('av-pn-'+k),b=document.getElementById('av-t-'+k);if(p)p.style.display=k===t?'':'none';if(b)b.className='btn btn-sm '+(k===t?'btn-p':'btn-s');});}
+function avPtNote(){dictStop();const c=getC(),ta=document.getElementById('av-pt'),t=ta.value.trim();if(!t){notif('Dictez ou écrivez un point');return;}
+  (c.notes=c.notes||[]).unshift({id:uid(),at:Date.now(),txt:t});ta.value='';sv();renderNotes(c);notif('✅ Point ajouté aux notes du chantier');}
+function avTab(t){dictStop();['pt','es','mj','iv'].forEach(k=>{const p=document.getElementById('av-pn-'+k),b=document.getElementById('av-t-'+k);if(p)p.style.display=k===t?'':'none';if(b)b.className='btn btn-sm '+(k===t?'btn-p':'btn-s');});}
 function avClear(){['av-pct','av-tx','av-est'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});avPh=[];avThumbs();avEst=null;const r=document.getElementById('av-est-res'),t=document.getElementById('av-est-st');if(r)r.innerHTML='';if(t)t.textContent='';}
 function crBadge(c){const b=document.getElementById('av-t-iv');if(!b||!c)return;const n=crUnread[c.id]||0;b.textContent='👷 Intervenants'+(n?' ('+n+')':'');}
 function avUse(){if(!avEst)return;document.getElementById('av-pct').value=avEst.pct;document.getElementById('av-tx').value=avEst.txt;document.getElementById('av-dt').value=tod();
@@ -3500,13 +3570,17 @@ function tvaExport(){const all=db.chantiers.map(tvaData),f=x=>!tvaMois||(x.date|
   all.flatMap(x=>x.enc).filter(f).forEach(x=>r.push(['À reverser',x.date,x.cn,(PTY[x.type]||x.type)+(x.note?' - '+x.note:''),n2(x.montant),String(x.tx).replace('.',','),n2(x.tvaM)]));
   all.flatMap(x=>x.ach).filter(f).forEach(x=>r.push(['À récupérer',x.date,x.cn,x.desc,n2(x.montant),String(x.tx).replace('.',','),n2(x.tvaM)]));
   csvDl(r,'tva'+(tvaMois?'-'+tvaMois:'')+'.csv');}
+let payTabK='enc';
+function payTabSet(k){payTabK=k;document.getElementById('pay-p-enc').style.display=k==='enc'?'':'none';document.getElementById('pay-p-ech').style.display=k==='ech'?'':'none';document.querySelectorAll('#pay-tiles [data-pt]').forEach(e=>e.classList.toggle('on',e.dataset.pt===k));}
 function renderPay(){const c=getC();if(!c)return;renderTva();c.paiements=c.paiements||[];const S=payStats(c);
-  document.getElementById('pay-total-hdr').textContent=fmt(S.enc);
+  document.getElementById('pay-total-hdr').textContent=fmt(S.enc);{const se=document.getElementById('s-en');if(se)se.textContent=fmt(S.enc);}
   const b=document.getElementById('pay-badge');
   if(!S.enc){b.textContent='Rien encaissé';b.className='badge b-neu';}else if(S.dv&&S.reste<=0.005){b.textContent='Soldé';b.className='badge b-ok';}else{b.textContent=S.dv?fmt(S.reste)+' à encaisser':'—';b.className='badge b-neu';}
-  document.getElementById('pay-sum').innerHTML=`<div>Devis TTC<b>${S.dv?fmt(S.dv):'—'}</b></div><div>Encaissé<b style="color:var(--grn)">${fmt(S.enc)}</b></div><div>Reste à encaisser<b>${S.dv?fmt(S.reste):'—'}</b></div><div>Trésorerie du chantier<b style="color:${S.treso<0?'var(--red)':'var(--grn)'}">${fmt(S.treso)}</b></div>`;
+  document.getElementById('pay-sum').innerHTML=`<div>Devis TTC<b>${S.dv?fmt(S.dv):'—'}</b></div><div>Reste à encaisser<b>${S.dv?fmt(S.reste):'—'}</b></div><div style="grid-column:1/-1">Trésorerie du chantier<b>${fmt(S.treso)}</b></div>`;
+  {const el=document.getElementById('pay-tiles'),ac=(c.paiements||[]).filter(p=>p.echId).reduce((x,p)=>x+p.montant,0),K=(k,t,m,v)=>`<div class="dt dt-h${payTabK===k?' on':''}" data-pt="${k}" style="--tc:var(--s2)" onclick="payTabSet('${k}')">${t}<span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600;margin-top:6px;letter-spacing:-.3px">${fmt(m)}</span><b style="font-size:10.5px;font-weight:600;font-family:inherit;margin-top:4px">${v}</b></div>`;
+  el.innerHTML=K('enc','💶 Encaissement',S.enc,'Voir ou ajouter ▾')+K('ech','📅 Acompte',ac,'Voir ou planifier ▾');}
   const L=[...c.paiements].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  document.getElementById('pay-list').innerHTML=L.length?L.map(p=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1"><b>${PTY[p.type]||esc(p.type)}</b> · ${esc(p.mode)}${p.note?` · <span style="color:var(--mut)">${esc(p.note)}</span>`:''}</span><span class="mono" style="font-weight:600">${fmt(p.montant)}</span>${p.preuve?`<button class="ib" title="Voir la preuve" onclick="rcView('${p.id}')">📎</button>`:''}<button class="ib del" onclick="payDel('${p.id}')">✕</button></div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucun encaissement. Saisissez ici les acomptes reçus du client.</p>`;
+  document.getElementById('pay-list').innerHTML=L.length?L.map(p=>`<div class="pr-c"><div class="pr-h"><span class="pr-d">${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'—'}</span><span class="mono pr-m">${fmt(p.montant)}</span></div><div class="pr-t" style="display:flex;justify-content:space-between;align-items:center"><b>${esc(p.mode||'Encaissement')}</b><button class="ib del" onclick="payDel('${p.id}')">✕</button></div>${p.note?`<div class="pr-n">${esc(p.note)}</div>`:''}${p.preuve?`<div class="pr-a"><button class="btn btn-s btn-sm" onclick="rcView('${p.id}')">📎 Voir la preuve</button></div>`:''}</div>`).join(''):`<p style="color:var(--mut);font-size:12px">Aucun encaissement. Saisissez ici les acomptes reçus du client.</p>`;
   if(!document.getElementById('pay-dt').value)document.getElementById('pay-dt').value=tod();}
 function payAdd(){const c=getC();if(!c)return;const m=parseFloat(String(document.getElementById('pay-mt').value).replace(',','.'));if(!(m>0)){notif('⚠️ Indiquez un montant');return;}
   c.paiements=c.paiements||[];c.paiements.push({id:uid(),date:document.getElementById('pay-dt').value||tod(),montant:Math.round(m*100)/100,type:document.getElementById('pay-ty').value,mode:document.getElementById('pay-mo').value,note:document.getElementById('pay-nt').value.trim()});
@@ -3532,12 +3606,18 @@ function renderDpPo(){const c=getC(),el=document.getElementById('dep-po');if(!c|
   const labs=Object.keys(P).sort((a,b)=>a==='Sans poste'?1:b==='Sans poste'?-1:a.localeCompare(b,'fr'));
   el.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:13px">📊 Dépenses par poste</b><select onchange="dpSetCat(this.value)" style="padding:6px;border:1px solid var(--bdr);border-radius:8px;font:inherit">${[['all','Toutes les dépenses'],['mat','Matériaux'],['mo',"Main d'œuvre"],['st','Sous-traitants / artisans'],['four','Fournisseurs']].map(([v,l])=>`<option value="${v}" ${depCat===v?'selected':''}>${l}</option>`).join('')}</select></div>`+
   (labs.length?labs.map(lab=>`<details class="dp-d" style="border-bottom:1px solid var(--bdr);padding:6px 0"><summary style="display:flex;justify-content:space-between;gap:8px;cursor:pointer"><span>${esc(lab)}</span><b>${fmt(r2(P[lab].t))}</b></summary>${Object.entries(P[lab].C).map(([k,o])=>`<div style="margin:6px 0 0 10px"><div class="dq-mut"><b>${N[k]}</b> · ${fmt(r2(o.t))}</div>${k==='mat'?`<div class="dq-mut" style="font-size:11px">${o.L.length} achat${o.L.length>1?'s':''} · détail dans l'onglet Matériaux</div>`:o.L.map(x=>`<div class="dq-mut" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.txt||'—')}</span><span>${fmt(x.m)}</span></div>`).join('')}</div>`).join('')}</details>`).join(''):'<p class="dq-mut">Aucune dépense.</p>');}
-function renderDep(){const c=getC();if(!c)return;renderTva();renderDpPo();
+let dpPoOpen=false;
+function depPoToggle(){dpPoOpen=!dpPoOpen;const e=document.getElementById('dep-po');if(e)e.style.display=dpPoOpen?'':'none';renderDep();}
+function renderDep(){const c=getC();if(!c)return;renderTva();renderDpPo();{const e=document.getElementById('dep-po');if(e)e.style.display=dpPoOpen?'':'none';}
   const mat=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0),eq=c.mano.filter(l=>l.ouvrierId).reduce((s,l)=>s+l.montant,0),st=c.mano.filter(l=>l.kind==='st').reduce((s,l)=>s+l.montant,0),fo=c.mano.filter(l=>l.kind==='four').reduce((s,l)=>s+l.montant,0),mo=c.mano.filter(l=>!l.kind&&!l.ouvrierId).reduce((s,l)=>s+l.montant,0);
   const tot=mat+eq+mo+st+fo,dv=c.dvPostes.reduce((s,p)=>s+p.montant,0),rest=dv-tot;
   document.getElementById('dep-total-hdr').textContent=fmt(tot);
   const b=document.getElementById('dep-badge');if(!dv){b.textContent=tot?'Pas de devis':'Aucune dépense';b.className='badge b-neu';}else{const pc=Math.round(tot/dv*100);b.textContent=pc+' % du devis';b.className='badge '+(tot>dv?'b-over':'b-ok');}
-  document.getElementById('dep-sum').innerHTML=`<div>Matériaux<b>${fmt(mat)}</b></div><div>Main d'œuvre<b>${fmt(eq+mo)}</b></div><div>Sous-traitants<b>${fmt(st)}</b></div><div>Fournisseurs<b>${fmt(fo)}</b></div><div>Frais de livraison<b>${fmt(dpLivr(c))}</b></div><div>Total dépensé<b>${fmt(tot)}</b></div><div>Restant sur le devis<b style="color:${dv&&rest<0?'var(--red)':'var(--grn)'}">${dv?fmt(rest):'—'}</b></div>`;}
+  {const cur=((document.querySelector('.tab-panel.active')||{}).id||'tab-mat').slice(4),T=(k,tc,t,v)=>`<div class="dt${cur===k?' on':''}" data-dt="${k}" style="--tc:${tc}" onclick="swTab('${k}')">${t}<b>${v}</b></div>`;
+  const el=document.getElementById('dep-sum');el.classList.add('dt-grid');
+  el.innerHTML=`<div class="dt dt-l" style="--tc:var(--s2);cursor:default">💰 Total dépensé<b>${fmt(tot)}</b></div><div class="dt dt-l" style="--tc:var(--s2);cursor:default">🎯 Restant sur le devis<b>${dv?fmt(rest):'—'}</b></div>`+T('mat','var(--s2)','🧱 Matériaux',fmt(mat))+T('mano','var(--s2)','👷 Main d\'œuvre',fmt(eq+mo))+T('st','var(--s2)','🤝 Sous-traitants',fmt(st))+T('four','var(--s2)','🏬 Fournisseurs',fmt(fo))
+   +`<div class="dt" style="--tc:var(--s2);cursor:default">🚚 Frais de livraison<b>${fmt(dpLivr(c))}</b></div>`
+   +`<div class="dt${dpPoOpen?' on':''}" style="--tc:var(--s2)" onclick="depPoToggle()">📊 Dépenses par poste<b style="font-size:10.5px;font-weight:600;font-family:inherit">${dpPoOpen?'Fermer ▴':'Voir le détail ▾'}</b></div>`;}}
 
 // ═══ FACTURES ═══
 // Une facture est une photo figée du devis au moment de la conversion : on ne la modifie plus (obligation légale).
@@ -3750,14 +3830,12 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <div class="card-title" style="margin:0">👷 Équipe sur le chantier</div>
       <button class="btn btn-s btn-sm" onclick="eqForm()">+ Ajouter un ouvrier</button></div>
-    ${ivDicHtml('eq')}
-    ${O.length?`<div class="pay-sum"><div>Budget alloué (total)<b>${fmt(alloue)}</b></div><div>Dépensé équipe<b>${fmt(dep)}</b></div><div>Restant équipe<b style="color:${alloue-dep<0?'var(--red)':'var(--grn)'}">${fmt(alloue-dep)}</b></div><div>Réparti entre ouvriers<b>${fmt(T.rep)}</b></div></div>
-      <div style="border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut)">Budget total de l'équipe</span><input type="number" min="0" step="0.01" inputmode="decimal" value="${T.man||''}" placeholder="${T.rep?String(T.rep).replace('.',','):'0'}" style="width:100px;text-align:right;padding:6px;border:1px solid var(--bdr);border-radius:6px" onchange="eqBudgetTot(this.value)"><span>€</span></div>
-        <div style="font-size:11px;color:var(--mut);margin-top:4px">${T.man?(T.man-T.rep>=0?'Reste à répartir : '+fmt(T.man-T.rep)+'.':'⚠️ Les budgets des ouvriers ('+fmt(T.rep)+') dépassent ce total de '+fmt(T.rep-T.man)+'.'):'Laissez vide : le total est la somme des budgets de chaque ouvrier.'}</div></div>
-      ${dvMano&&alloue>dvMano+0.005?`<p style="font-size:11px;color:var(--red);margin-bottom:8px">⚠️ Le budget alloué à l'équipe (${fmt(alloue)}) dépasse la main d'œuvre prévue au devis (${fmt(dvMano)}).</p>`:''}`:''}
+    ${ivDicHtml('eq',true)}
+    ${O.length?`<div style="border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:600">Budget total de l'équipe</span><input type="number" min="0" step="0.01" inputmode="decimal" value="${T.man||''}" placeholder="${T.rep?String(T.rep).replace('.',','):'0'}" style="width:100px;text-align:right;padding:6px;border:1px solid var(--bdr);border-radius:6px" onchange="eqBudgetTot(this.value)"><span>€</span></div></div>
+`:''}
     ${O.length?O.map(o=>{const d=eqDep(c,o),r=(o.budget||0)-d,pct=o.budget?Math.min(d/o.budget*100,100):0,L=c.mano.filter(l=>l.ouvrierId===o.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),nj=L.length,open=eqOpen===o.id;
       return`<div class="eq-o" style="${open?'border-color:var(--txt)':''}">
-      <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="eqOpen=eqOpen==='${o.id}'?null:'${o.id}';renderEq()"><i class="ivdot" style="background:${o.couleur}"></i><div style="flex:1;min-width:0"><span style="font-weight:600">${esc(o.nom)}</span> <span class="dq-mut">· ${esc(o.role)}</span></div><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="eqOpen=eqOpen==='${o.id}'?null:'${o.id}';renderEq()"><i class="ivdot" style="background:${o.couleur}"></i><div style="flex:1;min-width:0"><span style="font-weight:600">${esc(o.nom)}</span>${rtBadge('mo',o.nom)} <span class="dq-mut">· ${esc(o.role)}</span></div><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
       ${open?`<div style="margin-top:8px">
         <div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><span>${fmt(d)}${o.budget?' / '+fmt(o.budget):''}</span>${o.budget?`<span style="color:${r<0?'var(--red)':'var(--grn)'}">${r<0?'Dépassé de '+fmt(-r):'Reste '+fmt(r)}</span>`:''}</div>
         ${o.budget?`<div class="pbar" style="margin:6px 0"><div class="pb ${d>o.budget?'over':''}" style="width:${pct}%"></div></div>`:''}
@@ -3767,8 +3845,11 @@ function renderEq(){const c=getC();if(!c)return;c.ouvriers=c.ouvriers||[];ivList
         <div class="eq-j"><label class="eq-l" style="flex-basis:100%">Date<input type="date" id="eqd-${o.id}" value="${today}"></label><label class="eq-l">Arrivée<input type="time" id="eqa-${o.id}"></label><label class="eq-l">Départ<input type="time" id="eqp-${o.id}"></label></div>
         <div class="eq-j"><label class="eq-l">${o.horaire?'Montant € (vide = heures × '+fmt(o.horaire)+')':'Montant €'}<input type="number" id="eqm-${o.id}" value="${o.horaire?'':(o.taux||'')}" placeholder="${o.horaire?'calculé':'Montant €'}" min="0" step="0.01" inputmode="decimal"></label><label class="eq-l">Note<input type="text" id="eqn-${o.id}" placeholder="Demi-journée…"></label><button class="btn btn-p btn-sm" style="align-self:flex-end" onclick="eqJour('${o.id}')">+ Journée</button></div>
         <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--mut)">${nj} journée${nj>1?'s':''} saisie${nj>1?'s':''}</summary>${L.length?L.map(l=>`<div class="pay-row"><span style="color:var(--mut);min-width:72px">${l.date?new Date(l.date).toLocaleDateString('fr-FR'):'—'}</span><span style="flex:1;color:var(--mut)">${l.arrivee&&l.depart?esc(l.arrivee)+' → '+esc(l.depart)+' ('+fmtH(eqH(l.arrivee,l.depart))+')'+(l.note?' · ':''):''}${esc(l.note||'')}</span><span class="mono">${fmt(l.montant)}</span><button class="ib del" onclick="eqDelJ('${l.id}')">✕</button></div>`).join(''):'<p style="font-size:12px;color:var(--mut)">Aucune journée saisie.</p>'}</details>
-        ${fpBody(c,{key:'o:'+o.id,kind:'eq',nom:o.nom})}<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="eqForm('${o.id}')">✏️ Modifier la fiche</button><button class="btn btn-s btn-sm" onclick="eqDel('${o.id}')">🗑️ Retirer</button></div></div>`:''}
+        ${fpBody(c,{key:'o:'+o.id,kind:'eq',nom:o.nom})}<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${rtBtn('mo',o.nom)}<button class="btn btn-s btn-sm" onclick="eqForm('${o.id}')">✏️ Modifier la fiche</button><button class="btn btn-s btn-sm" onclick="eqDel('${o.id}')">🗑️ Retirer</button></div></div>`:''}
     </div>`;}).join(''):'<p style="color:var(--mut);font-size:12px">Ajoutez vos ouvriers avec leur rôle et le budget du devis qui leur est alloué, puis saisissez leurs journées au fur et à mesure.</p>'}
+    ${O.length?`<details style="margin:0 0 8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--mut);padding:2px 0">📊 Détail du budget · dépensé ${fmt(dep)} · restant <b style="color:${alloue-dep<0?'var(--red)':'var(--grn)'}">${fmt(alloue-dep)}</b></summary><div class="pay-sum"><div>Budget alloué (total)<b>${fmt(alloue)}</b></div><div>Dépensé équipe<b>${fmt(dep)}</b></div><div>Restant équipe<b style="color:${alloue-dep<0?'var(--red)':'var(--grn)'}">${fmt(alloue-dep)}</b></div><div>Réparti entre ouvriers<b>${fmt(T.rep)}</b></div></div>
+      <div style="font-size:11px;color:var(--mut);margin-top:4px">${T.man?(T.man-T.rep>=0?'Reste à répartir : '+fmt(T.man-T.rep)+'.':'⚠️ Les budgets des ouvriers ('+fmt(T.rep)+') dépassent ce total de '+fmt(T.rep-T.man)+'.'):'Laissez vide : le total est la somme des budgets de chaque ouvrier.'}</div>
+      ${dvMano&&alloue>dvMano+0.005?`<p style="font-size:11px;color:var(--red);margin-bottom:8px">⚠️ Le budget alloué à l'équipe (${fmt(alloue)}) dépasse la main d'œuvre prévue au devis (${fmt(dvMano)}).</p>`:''}</details>`:''}
   </div>`;
 }
 function eqForm(id){const c=getC();const o=id?c.ouvriers.find(x=>x.id===id):{nom:'',role:'',taux:'',horaire:'',debut:'',fin:'',budget:''};dpCtx={kind:'mo',eq:true,id:id||null};
@@ -3856,7 +3937,7 @@ function dpOpen(kind,id){const c=getC();if(!c)return;const l=id?c.mano.find(x=>x
     +`<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dp-rep" ${l?'':'checked'}> Garder dans mon répertoire</label>`;
   {const m=document.getElementById('dp-metier');if(m)m.onchange=()=>ivSwAuto('dp-col',m.value);}
   oM('m-dp');}
-function dpFromCt(id){const x=ctList().find(y=>y.id===id);if(!x)return;document.getElementById('dp-nom').value=x.nom;if(dpCtx.kind==='st'){document.getElementById('dp-metier').value=x.metier||'';document.getElementById('dp-forme').value=x.forme||'';}else if(dpCtx.kind==='mo'){document.getElementById('dp-metier').value=x.metier||'';ivSwAuto('dp-col',x.metier);}}
+async function dpFromCt(id){const x=ctList().find(y=>y.id===id);if(!x)return;if(!await rtWarn(x.type==='four'?'four':x.type==='ouv'?'mo':'art',x.nom)){const e=document.getElementById('dp-ct');if(e)e.value='';return;}document.getElementById('dp-nom').value=x.nom;if(dpCtx.kind==='st'){document.getElementById('dp-metier').value=x.metier||'';document.getElementById('dp-forme').value=x.forme||'';}else if(dpCtx.kind==='mo'){document.getElementById('dp-metier').value=x.metier||'';ivSwAuto('dp-col',x.metier);}}
 function dpSave(){const c=getC(),nom=gv('dp-nom'),mt=toNum(gv('dp-mt'));if(!nom){notif('⚠️ Indiquez le nom');return;}if(!(mt>0)){notif('⚠️ Indiquez le montant');return;}
   const k=dpCtx.kind,metier=k==='st'?gv('dp-metier'):'',forme=k==='st'?gv('dp-forme'):'';
   const deb=k==='st'?gv('dp-deb'):'',fin=k==='st'?gv('dp-fin'):'';if(deb&&fin&&fin<deb){notif('⚠️ La fin est avant le début');return;}
@@ -3880,15 +3961,57 @@ function dpRender(){const c=getC();if(!c)return;ivList(c);
     document.getElementById(k+'-list').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div class="card-title" style="margin:0">${k==='st'?'🤝 Sous-traitants':'🏬 Factures fournisseurs'}</div><div class="amt actual">${fmt(tot)}</div></div>
       <button class="btn btn-p btn-sm" onclick="dpOpen('${k}')">+ ${k==='st'?'Sous-traitant':'Facture fournisseur'}</button><div style="margin-top:10px">${ivDicHtml(k)}</div>`
       +(L.length?L.map(l=>{const col=(c.couleurs||{})[l.kind+':'+(l.source||'').trim().toLowerCase()]||'#999',open=dpOp===l.id;
-        return `<div class="eq-o" style="margin-top:8px;${open?'border-color:var(--txt)':''}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="dpOp=dpOp==='${l.id}'?null:'${l.id}';dpRender()"><i class="ivdot" style="background:${col}"></i><div style="flex:1;min-width:0"><span style="font-weight:600">${esc(l.source)}</span>${l.metier?` <span class="dq-mut">· ${esc(l.metier)}</span>`:''}</div><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
-        ${open?`<div class="dq-mut" style="margin-top:6px">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div>${fpBody(c,{key:k+':'+(l.source||'').trim().toLowerCase(),kind:k,nom:l.source||''})}<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="dpOpen('${k}','${l.id}')">✏️ Modifier</button><button class="btn btn-s btn-sm" onclick="delL('mano',null,'${l.id}')">🗑️ Supprimer</button></div>`:''}</div>`;}).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
-function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';document.getElementById('pd-card').style.display=t==='d'?'':'none';document.getElementById('inv-card').style.display=t==='i'?'':'none';
-  ['p','d','i','r'].forEach(k=>document.getElementById('gt-'+k).className='btn btn-sm '+(t===k?'btn-p':'btn-s'));if(t==='r')ctRender();if(t==='d')shList();if(t==='i')renderInv();}
+        return `<div class="eq-o" style="margin-top:8px;${open?'border-color:var(--txt)':''}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="dpOp=dpOp==='${l.id}'?null:'${l.id}';dpRender()"><i class="ivdot" style="background:${col}"></i><div style="flex:1;min-width:0"><span style="font-weight:600">${esc(l.source)}</span>${rtBadge(k==='st'?'art':'four',l.source)}${l.metier?` <span class="dq-mut">· ${esc(l.metier)}</span>`:''}</div><span class="mono" style="font-weight:600">${fmt(l.montant)}</span><span style="color:var(--mut)">${open?'▴':'▾'}</span></div>
+        ${open?`<div class="dq-mut" style="margin-top:6px">${[l.date?new Date(l.date).toLocaleDateString('fr-FR'):'',l.debut||l.fin?'📅 '+(l.debut?fmtD(l.debut):'…')+' → '+(l.fin?fmtD(l.fin):'…'):'',l.livraison?'🚚 '+fmtD(l.livraison):'',...ivPoNames(c,l.postes),l.forme,l.desc,l.tva?'TVA '+String(l.tva).replace('.',',')+' %':'sans TVA'].filter(Boolean).map(esc).join(' · ')}</div>${fpBody(c,{key:k+':'+(l.source||'').trim().toLowerCase(),kind:k,nom:l.source||''})}<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${rtBtn(k==='st'?'art':'four',l.source)}<button class="btn btn-s btn-sm" onclick="dpOpen('${k}','${l.id}')">✏️ Modifier</button><button class="btn btn-s btn-sm" onclick="delL('mano',null,'${l.id}')">🗑️ Supprimer</button></div>`:''}</div>`;}).join(''):'<p class="dq-mut" style="margin-top:8px">Aucune dépense pour l\'instant.</p>');});}
+function gtTab(t){document.getElementById('px-card').style.display=t==='p'?'':'none';document.getElementById('rep-card').style.display=t==='r'?'':'none';document.getElementById('pd-card').style.display=t==='d'?'':'none';document.getElementById('inv-card').style.display=t==='i'?'':'none';document.getElementById('rt-card').style.display=t==='b'?'':'none';
+  ['p','d','i','r','b'].forEach(k=>document.getElementById('gt-'+k).className='btn btn-sm '+(t===k?'btn-p':'btn-s'));if(t==='b')rtRender();if(t==='r')ctRender();if(t==='d')shList();if(t==='i')renderInv();}
+// ═══ NOTES ET LISTE NOIRE (mémoire commune à tous les chantiers) ═══
+const RT_K={four:'🏬 Fournisseur',art:'🤝 Artisan',mo:'👷 Main d\'œuvre',prod:'📦 Produit'},RT_TAGS=['Qualité','Ponctualité','Prix','Propreté','Communication'],
+  RT_ST={fav:['⭐','Favori'],ok:['👍','Correct'],surv:['⚠️','À surveiller'],noir:['⛔','Liste noire']};
+const rtKey=(k,n)=>k+':'+shKey(n||'').replace(/\s+/g,' ').trim(),rtAll=()=>db.notes=db.notes||{},rtGet=(k,n)=>rtAll()[rtKey(k,n)]||null;
+const rtStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function rtBadge(k,n){const r=rtGet(k,n);if(!r)return'';return` <span role="button" title="Voir la fiche et le commentaire" data-n="${esc(n)}" onclick="event.stopPropagation();rtOpen('${k}',this.dataset.n)" style="font-size:11px;white-space:nowrap;cursor:pointer;text-decoration:underline dotted">${r.stars?`<span style="color:#c58a00">${rtStars(r.stars)}</span>`:''}${r.statut?' '+RT_ST[r.statut][0]:''}${!r.stars&&!r.statut?' 📝':''}</span>`;}
+const rtBtn=(k,n,lbl)=>n?`<button type="button" class="btn btn-s btn-sm" data-n="${esc(n)}" onclick="rtOpen('${k}',this.dataset.n)">⭐ ${lbl||(rtGet(k,n)?'Modifier la note':'Noter')}</button>`:'';
+function rtRank(k,p){const r=rtGet(k,p);return!r?1:r.statut==='fav'?0:r.statut==='noir'?3:r.statut==='surv'?2:1;}
+async function rtWarn(k,n){const r=rtGet(k,n);if(!r||r.statut!=='noir')return true;
+  return await uiConfirm('⛔ '+n+' est sur votre liste noire.'+(r.com?' Motif : « '+r.com+' »':'')+(r.stars?' Noté '+r.stars+' sur 5.':''),{ok:'Choisir quand même'});}
+let rtS=null;
+function rtOpen(k,n){const r=rtGet(k,n)||{};rtS={k,n,stars:r.stars||0,tags:[...(r.tags||[])],statut:r.statut||'',com:r.com||''};
+  document.getElementById('rt-t').textContent='Noter : '+n;rtDraw();oM('m-rt');}
+function rtDraw(){const S=rtS;document.getElementById('rt-body').innerHTML=
+  `<div style="font-size:12px;color:var(--mut);margin-bottom:6px">${RT_K[S.k]}</div>
+  <div style="display:flex;gap:4px;font-size:30px;margin-bottom:10px">${[1,2,3,4,5].map(i=>`<span role="button" aria-label="${i} étoile${i>1?'s':''}" style="cursor:pointer;color:${i<=S.stars?'#c58a00':'#bbb'}" onclick="rtSet('stars',${i})">${i<=S.stars?'★':'☆'}</span>`).join('')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${RT_TAGS.map(t=>`<button type="button" class="btn btn-sm ${S.tags.includes(t)?'btn-p':'btn-s'}" onclick="rtTag('${t}')">${t}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">${Object.keys(RT_ST).map(x=>`<button type="button" class="btn btn-sm ${S.statut===x?(x==='noir'?'btn-d':'btn-p'):'btn-s'}" onclick="rtSet('statut','${x}')">${RT_ST[x][0]} ${RT_ST[x][1]}</button>`).join('')}</div>
+  <textarea id="rt-com" rows="2" placeholder="Commentaire ou motif (vous pouvez le dicter)" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px" oninput="rtS.com=this.value">${esc(S.com)}</textarea>
+  <div style="margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('rt-com',this)">🎤 Dicter</button></div>
+  <div style="font-size:12px;color:var(--mut);margin-top:8px">Ces notes restent pour vous. Elles ne figurent jamais sur un devis ni dans un message envoyé.</div>`;}
+function rtSet(f,v){rtS.com=(document.getElementById('rt-com')||{}).value||rtS.com;if(f==='statut'&&rtS.statut===v)v='';if(f==='stars'&&rtS.stars===v)v=0;rtS[f]=v;rtDraw();}
+function rtTag(t){rtS.com=(document.getElementById('rt-com')||{}).value||rtS.com;const i=rtS.tags.indexOf(t);if(i<0)rtS.tags.push(t);else rtS.tags.splice(i,1);rtDraw();}
+function rtSave(){const S=rtS;S.com=(document.getElementById('rt-com')||{}).value||'';const key=rtKey(S.k,S.n);
+  if(!S.stars&&!S.statut&&!S.com.trim()&&!S.tags.length)delete rtAll()[key];
+  else rtAll()[key]={k:S.k,nom:S.n,stars:S.stars,tags:S.tags,statut:S.statut,com:S.com.trim(),at:Date.now()};
+  sv();cM('m-rt');notif('✅ Note enregistrée');rtRefresh();}
+function rtRefresh(){try{const c=getC();if(document.getElementById('rt-card').style.display!=='none')rtRender();if(document.getElementById('rep-card').style.display!=='none')ctRender();if(document.getElementById('pd-card').style.display!=='none')shList();if(c){renderEq();renderMano();dpRender();}}catch(e){}}
+let rtT='b';
+function rtTab(t){rtT=t;rtRender();}
+function rtRender(){const el=document.getElementById('rt-list');if(!el)return;const f=document.getElementById('rt-f').value;
+  const L=Object.values(rtAll()).filter(r=>!f||r.k===f),bad=r=>r.statut==='noir'||r.statut==='surv'||(r.stars>0&&r.stars<=2&&r.statut!=='fav'&&r.statut!=='ok');
+  const A=L.filter(bad),B=L.filter(r=>!bad(r));
+  document.getElementById('rt-tb').className='btn btn-sm '+(rtT==='b'?'btn-p':'btn-s');document.getElementById('rt-ta').className='btn btn-sm '+(rtT==='a'?'btn-p':'btn-s');
+  document.getElementById('rt-tb').textContent='Bons plans ('+B.length+')';document.getElementById('rt-ta').textContent='À éviter ('+A.length+')';
+  const R=(rtT==='a'?A:B).sort((a,b)=>(b.stars||0)-(a.stars||0)||a.nom.localeCompare(b.nom,'fr'));
+  el.innerHTML=R.length?R.map(r=>`<div style="background:var(--sur,#fff);border:1px solid ${r.statut==='noir'?'var(--red,#c0392b)':'var(--bdr)'};border-radius:8px;padding:10px;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:600;min-width:0">${esc(r.nom)}</div><div style="color:#c58a00;font-size:13px;white-space:nowrap">${r.stars?rtStars(r.stars):''}</div></div>
+    <div class="dq-mut" style="${r.statut==='noir'?'color:var(--red,#c0392b)':''}">${[r.statut?RT_ST[r.statut][0]+' '+RT_ST[r.statut][1]:'',RT_K[r.k],...(r.tags||[])].filter(Boolean).map(esc).join(' · ')}</div>
+    ${r.com?`<div style="font-size:12px;margin-top:4px">« ${esc(r.com)} »</div>`:''}
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn btn-s btn-sm" data-n="${esc(r.nom)}" onclick="rtOpen('${r.k}',this.dataset.n)">✏️ Modifier</button>${r.statut==='noir'?`<button class="btn btn-s btn-sm" data-n="${esc(r.nom)}" onclick="rtUnban('${r.k}',this.dataset.n)">Retirer de la liste noire</button>`:''}</div></div>`).join(''):`<div class="dq-mut">${rtT==='a'?'Personne à éviter pour l’instant.':'Rien ici pour l’instant. Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit.'}</div>`;}
+function rtUnban(k,n){const r=rtGet(k,n);if(!r)return;r.statut=r.stars>=4?'ok':'';sv();rtRender();}
 function ctRender(){const q=shKey(gv('ct-q')),L=ctList().filter(x=>!q||shKey([x.nom,x.metier].join(' ')).includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
-  document.getElementById('ct-list').innerHTML=L.length?L.map(x=>`<div class="pay-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><strong>${x.type==='four'?'🏬':x.type==='ouv'?'👷':'🤝'} ${esc(x.nom)}</strong>
+  document.getElementById('ct-list').innerHTML=L.length?L.map(x=>`<div class="pay-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><strong>${x.type==='four'?'🏬':x.type==='ouv'?'👷':'🤝'} ${esc(x.nom)}</strong>${rtBadge(x.type==='four'?'four':x.type==='ouv'?'mo':'art',x.nom)}
     <div class="dq-mut">${[x.metier,x.forme].filter(Boolean).map(esc).join(' · ')}</div>
     <div style="font-size:12px">${x.tel?`📞 <a href="tel:${esc(x.tel.replace(/[^+\d]/g,''))}">${esc(x.tel)}</a> `:''}${x.mail?`✉️ <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</div>
-    ${x.adresse?`<div class="dq-mut">${esc(x.adresse)}</div>`:''}${x.tarifs?`<div style="font-size:12px;white-space:pre-line">💶 ${esc(x.tarifs)}</div>`:''}</span><button class="ib" title="Modifier" onclick="ctOpen('${x.type}','${x.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="ctDel('${x.id}')">✕</button></div>`).join(''):'<p class="dq-mut">Aucune fiche pour l\'instant.</p>';}
+    ${x.adresse?`<div class="dq-mut">${esc(x.adresse)}</div>`:''}${x.tarifs?`<div style="font-size:12px;white-space:pre-line">💶 ${esc(x.tarifs)}</div>`:''}</span><button class="ib" title="Noter" data-n="${esc(x.nom)}" onclick="rtOpen('${x.type==='four'?'four':x.type==='ouv'?'mo':'art'}',this.dataset.n)">⭐</button><button class="ib" title="Modifier" onclick="ctOpen('${x.type}','${x.id}')">✏️</button><button class="ib del" title="Supprimer" onclick="ctDel('${x.id}')">✕</button></div>`).join(''):'<p class="dq-mut">Aucune fiche pour l\'instant.</p>';}
 function ctOpen(type,id){const x=id?ctList().find(y=>y.id===id):{};dpCtx={contact:true,type,id:id||null};
   document.getElementById('dp-title').textContent=(id?'Modifier':'Ajouter')+(type==='four'?' un fournisseur':type==='ouv'?' un ouvrier':' un artisan');
   document.getElementById('dp-body').innerHTML=fIn('ct-nom','Nom',x.nom)+fSel('ct-metier','Activité',METIERS,x.metier)+fSel('ct-forme','Type de société',FORMES,x.forme)
@@ -3901,7 +4024,7 @@ function ctSave(){const nom=gv('ct-nom');if(!nom){notif('⚠️ Indiquez le nom'
   sv();cM('m-dp');ctRender();notif('✅ Fiche enregistrée');}
 async function ctDel(id){if(!await uiConfirm('Supprimer cette fiche ?'))return;db.contacts=ctList().filter(x=>x.id!==id);sv();ctRender();}
 document.getElementById('fi-dp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';dpRead(f);});
-const dpSaveAny=()=>dpCtx.contact?ctSave():dpCtx.eq?eqSaveM():dpSave();
+const dpSaveAny=async()=>{if(!dpCtx.contact){const k=dpCtx.eq?'mo':dpCtx.kind==='st'?'art':dpCtx.kind==='four'?'four':'mo',n=gv('dp-nom');if(n&&!await rtWarn(k,n))return;}return dpCtx.contact?ctSave():dpCtx.eq?eqSaveM():dpSave();};
 Object.assign(window,{dpOpen,dpFromCt,dpSaveAny,gtTab,ctRender,ctOpen,ctDel});
 // ═══ GRILLE DE PRIX ═══
 // Prix HT de départ (France, hors Île-de-France), à ajuster par l'artisan. Sources : guides de prix 2026
@@ -3957,22 +4080,24 @@ let prixOpenLot=null,prixQ='',pxProd=new Set();
 function pxProdSet(id,k,v){const p=prixL().find(x=>x.id===id);if(!p)return;p.produit=prodUpd(p.produit,k,v);if(!p.produit)delete p.produit;p.perso=true;
   if((k==='prix'||k==='ttc')&&p.produit&&p.produit.prix>0){const c=prodCout(p.produit);p.fo={eco:c,std:c,prem:c};}
   sv();prixRender();}
-function prixRender(){const el=document.getElementById('px-body');if(!el)return;const L=prixL(),q=na(prixQ).toLowerCase();
+function pxAmt(p,k,g){return`<span class="pxa"><input type="text" inputmode="decimal" value="${String(p[k][g]).replace('.',',')}" aria-label="${k==='mo'?'Pose':'Fournitures'} ${g}" onfocus="this.select()" onchange="prixSet('${p.id}','${k}','${g}',this.value);this.value=String(toNum(this.value)).replace('.',',')">&nbsp;€</span>`;}
+function pxMoBlock(R,lot){if(!R.length)return`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation</button>`;
+  return`<div class="pxb"><div class="dq-mut" style="font-size:11px;margin-bottom:6px">Pose seule, par unité. Touchez un montant pour le modifier.</div><div class="pxg"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span></span>
+    ${R.map(p=>`<div class="pxn"><textarea class="pxni" rows="${Math.max(1,Math.ceil(String(p.designation).length/17))}" onchange="prixSet('${p.id}','designation',null,this.value)">${esc(p.designation)}</textarea><div class="dq-mut" style="font-size:11px">/ <input class="pxu" value="${esc(p.unite)}" onchange="prixSet('${p.id}','unite',null,this.value)" title="Unité">${p.perso?' · 📗 Mon prix':''}</div></div>${pxAmt(p,'mo','eco')}${pxAmt(p,'mo','std')}${pxAmt(p,'mo','prem')}<button class="dq-x" aria-label="Supprimer" onclick="prixDel('${p.id}')">✕</button>`).join('')}</div>
+    <button class="dq-add" style="margin-top:8px" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation</button></div>`;}
+function prixRender(){prixRenderM();try{if(document.getElementById('pd-card').style.display!=='none')shList();}catch(e){}}
+function prixRenderM(){const el=document.getElementById('px-body');if(!el)return;const L=prixL(),q=na(prixQ).toLowerCase();
   {const n=document.getElementById('px-n');if(n)n.textContent=L.length+' prestations';}
   const lots=[...new Set(L.map(p=>p.lot))];
   const num=(p,k,g)=>`<input type="number" step="0.01" value="${p[k][g]}" onchange="prixSet('${p.id}','${k}','${g}',this.value)">`;
   el.innerHTML=`<div class="px-top"><label>Coefficient région <select onchange="db.prixCoef=parseFloat(this.value);sv();prixRender()">${[[0.95,'× 0,95 — zone rurale'],[1,'× 1 — province'],[1.1,'× 1,10 — grande ville'],[1.2,'× 1,20 — Île-de-France']].map(([v,t])=>`<option value="${v}" ${prixCoef()===v?'selected':''}>${t}</option>`).join('')}</select></label>
     <input type="search" placeholder="🔍 Rechercher (ex. carrelage)" value="${esc(prixQ)}" oninput="prixQ=this.value;prixRender();const s=document.querySelector('.px-top input[type=search]');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
-    <p class="dq-mut" style="margin:6px 0 10px">L'IA reprend ces prix quand une ligne du devis correspond. Le coefficient région ne s'applique qu'aux prix de départ, jamais à vos prix (📗 Mon prix).</p>
+    <p class="dq-mut" style="margin:6px 0 10px">Prix de pose (main d'œuvre) seulement : les fournitures sont dans l'onglet Produits. L'IA reprend ces prix quand une ligne du devis correspond. Le coefficient région ne s'applique qu'aux prix de départ, jamais à vos prix (📗 Mon prix).</p>
     ${lots.map(lot=>{const R=L.filter(p=>p.lot===lot&&(!q||na(p.designation+' '+p.lot+' '+(p.produit?[p.produit.nom,p.produit.ref,p.produit.fournisseur].join(' '):'')).toLowerCase().includes(q)));if(!R.length)return '';const open=q||prixOpenLot===lot;
       return`<div class="px-lot" data-l="${esc(lot)}" onclick="prixOpenLot=prixOpenLot===this.dataset.l?null:this.dataset.l;prixRender()">${esc(lot)} <span class="dq-mut">(${R.length}) ${open?'▴':'▾'}</span></div>
-      ${open?R.map(p=>p.hon?`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"></div>
+      ${open?R.filter(p=>p.hon).map(p=>`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"></div>
         <div class="dq-l2" style="margin-top:6px"><label style="flex:1 1 100%">Mode de calcul<select onchange="honMode('${p.id}',this.value)">${HON_MODES.map(([v,t])=>`<option value="${v}" ${p.hon===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
-        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>${p.hon==='heure'?'€ / h':p.hon==='pct'?'%':'€'}</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}</div></div>`:`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"><input class="px-u" value="${esc(p.unite)}" onchange="prixSet('${p.id}','unite',null,this.value)" title="Unité"><button class="dq-x" onclick="prixDel('${p.id}')">✕</button></div>
-        ${p.produit?`<div class="dq-gm" style="margin:4px 0 0">🛒 ${p.produit.url?`<a href="${esc(p.produit.url)}" target="_blank" rel="noopener">${esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}</a>`:esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}${p.produit.prix?` · ${prodPrix(p.produit)}`:''}</div>`:''}
-        ${pxProd.has(p.id)?`<div class="dq-prod">${prodFields(p.produit,'((k,v)=>pxProdSet(\''+p.id+'\',k,v))')}</div>`:''}
-        ${p.perso?'<span class="src g" style="margin-left:0">📗 Mon prix</span>':''}
-        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>M.O.</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}<span>Fourn.</span>${num(p,'fo','eco')}${num(p,'fo','std')}${num(p,'fo','prem')}</div><button class="dq-pb" style="margin-top:6px" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');prixRender()">🛒 ${p.produit?'Modifier le produit':'Associer un produit'}</button></div>`).join('')+(R.every(p=>p.hon)?'':`<button class="dq-add" data-l="${esc(lot)}" onclick="prixAdd(this.dataset.l)">+ Ajouter une prestation dans « ${esc(lot)} »</button>`):''}`;}).join('')}
+        <div class="px-g"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span>${p.hon==='heure'?'€ / h':p.hon==='pct'?'%':'€'}</span>${num(p,'mo','eco')}${num(p,'mo','std')}${num(p,'mo','prem')}</div></div>`).join('')+pxMoBlock(R.filter(p=>!p.hon),lot):''}`;}).join('')}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-s btn-sm" onclick="prixAdd()">+ Nouvelle catégorie</button><button class="btn btn-s btn-sm" onclick="prixReset()">🔄 Revenir aux prix de départ</button></div>`;}
 // Changer de mode remet les tarifs à zéro : un montant n'est pas un taux.
 function honMode(id,v){const p=prixL().find(x=>x.id===id);if(!p)return;p.hon=v;p.unite=v==='heure'?'h':v==='pct'?'%':'forfait';p.mo={eco:0,std:0,prem:0};sv();prixRender();}
@@ -4010,6 +4135,124 @@ function prodFields(pr,fn){return `<input placeholder="Produit (ex. Receveur ré
 function prodSet(i,k,v){const l=dq.lignes[i];l.produit=prodUpd(l.produit,k,v);if(!l.produit)delete l.produit;
   if((k==='prix'||k==='ttc')&&l.produit&&l.produit.prix>0){const c=prodCout(l.produit);l.fo={eco:c,std:c,prem:c};l.fourni=true;}
   dvRender();}
+
+// ═══ LIGNE DE DEVIS PAR LA PAROLE + RECHERCHE DANS MES PRODUITS ═══
+let dvxI=-1;
+function dvxOpen(i){dvxI=i;const l=dq.lignes[i];document.getElementById('dvx-l').textContent='Ligne : '+(l.designation||'(sans nom)');document.getElementById('dvx-tx').value='';document.getElementById('dvx-res').innerHTML='';document.getElementById('dvx-go').disabled=false;oM('m-dvx');}
+function dvxPrompt(l,t){return `Tu aides un artisan français à modifier une ligne de devis. Réponds uniquement en JSON.
+Ligne actuelle : désignation « ${l.designation} » ; main d'œuvre ${moQ(l)} ${moU(l)} à ${l.mo[dqG]||0} € ; fournitures ${foQ(l)} ${foU(l)} à ${l.fo[dqG]||0} € ; produit choisi : ${l.produit?[l.produit.nom,l.produit.ref].filter(Boolean).join(' ref '):'aucun'}.
+Demande de l'artisan : « ${t} »
+Format : {"modifs":{"designation":null,"mo_qte":null,"mo_prix":null,"fo_qte":null,"fo_prix":null,"fo_unite":null},"produit":null,"remarque":""}
+Règles : ne remplis que ce que l'artisan demande de changer, le reste reste null (nombres sans symbole, prix en € HT). "produit" vaut null sauf si l'artisan veut remplacer ou choisir un produit : alors {"ref":"référence citée ou vide","mots":["mots-clés du produit décrit"],"prix":prix approximatif en € ou null}.`;}
+function dvxSearch(q,ref,prix){const P=shData().prods,tx=shKey(q||'').replace(/[^a-z0-9× ]/g,' ');
+  const stop=new Set(['le','la','les','un','une','des','de','du','par','pour','avec','et','ou','en','au','aux','a','autour','environ','euros','euro','prix','produit','reference','ref','ma','mon','grille','remplace','remplacer','mets','mettre','je','veux','voudrais','souhaite','ce','cette','cet','selon']);
+  const toks=tx.split(/\s+/).filter(w=>w.length>1&&!stop.has(w)&&!/^\d+([.,]\d+)?$/.test(w));
+  const rk=shKey(ref||'').replace(/\s+/g,''),tn=tx.replace(/\s+/g,'');
+  return P.map(p=>{const hay=shKey([p.nom,p.ref,p.fournisseur].join(' ')),pr=shKey(p.ref||'').replace(/\s+/g,'');let sc=0;
+    if(pr&&((rk&&pr===rk)||(pr.length>=3&&tn.includes(pr))))sc+=100;else if(pr&&rk&&(pr.includes(rk)||rk.includes(pr)))sc+=40;
+    toks.forEach(w=>{if(hay.includes(w))sc+=10;});
+    if(prix>0&&p.ttc>0){const d=Math.abs(p.ttc-prix)/prix,d2=Math.abs((p.ht||0)-prix)/prix;if(Math.min(d,d2)<=0.2)sc+=8;else if(Math.min(d,d2)<=0.4)sc+=3;}
+    return{p,sc};}).filter(x=>x.sc>=10).sort((a,b)=>b.sc-a.sc).slice(0,6).map(x=>x.p);}
+async function dvxRun(){dictStop();const i=dvxI,l=dq.lignes[i],t=gv('dvx-tx');if(!t){notif('Dictez ou écrivez quelque chose');return;}
+  const go=document.getElementById('dvx-go'),R=document.getElementById('dvx-res');go.disabled=true;R.innerHTML='<div class="dq-mut">Analyse en cours…</div>';
+  let d=null,aiErr='';
+  try{const txt=await apiCall([{role:'user',content:dvxPrompt(l,t)}]);const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse illisible');d=JSON.parse(m[0]);}catch(e){aiErr=e.message||'';d={modifs:{},produit:{ref:'',mots:[t],prix:null}};}
+  const M=d.modifs||{},done=[],num=v=>v!==null&&v!==undefined&&v!==''&&isFinite(toNum(v));
+  if(M.designation&&String(M.designation).trim()){dvSet(i,'designation',String(M.designation).trim());done.push('Nom : '+M.designation);}
+  if(num(M.mo_qte)){dvSet(i,'qm',M.mo_qte);done.push('Main d\'œuvre : quantité '+M.mo_qte);}
+  if(num(M.mo_prix)){dvSet(i,'mo',M.mo_prix);done.push('Main d\'œuvre : '+M.mo_prix+' €');}
+  if(num(M.fo_qte)){dvSet(i,'qf',M.fo_qte);done.push('Fournitures : quantité '+M.fo_qte);}
+  if(num(M.fo_prix)){dvSet(i,'fo',M.fo_prix);done.push('Fournitures : '+M.fo_prix+' €');}
+  if(M.fo_unite&&String(M.fo_unite).trim()){dvSet(i,'uf',M.fo_unite);done.push('Unité : '+M.fo_unite);}
+  let h=done.length?'<div style="margin-bottom:8px">✅ <b>Modifié</b><ul style="margin:4px 0 0 18px">'+done.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
+  if(d.produit){const pr=d.produit,q=(pr.mots||[]).join(' ')+' '+t,L=dvxSearch(q,pr.ref,+pr.prix||0);
+    L.sort((a,b)=>rtRank('prod',a.nom)-rtRank('prod',b.nom));
+    if(L.length)h+='<div><b>🛒 Produits de Mes produits</b> — touchez celui que vous voulez :</div>'+L.map(p=>`<button class="dq-pb" style="display:block;width:100%;text-align:left;margin:5px 0;padding:8px" onclick="dvxPick('${p.id}')"><span style="${rtRank('prod',p.nom)===3?'text-decoration:line-through':''}">${rtRank('prod',p.nom)===0?'⭐ ':''}${esc(p.nom)}</span>${rtBadge('prod',p.nom)}<br><span class="dq-mut">${p.ref?'réf. '+esc(p.ref)+' · ':''}${p.fournisseur?esc(p.fournisseur)+' · ':''}${fmt(p.ttc||0)} TTC</span></button>`).join('');
+    else h+='<div class="dq-mut">Aucun produit correspondant dans Mes produits. Précisez la référence, la marque ou le type de produit, ou ajoutez-le dans Ma grille.</div>';}
+  if(!done.length&&!d.produit)h+='<div class="dq-mut">'+esc(d.remarque||'Je n\'ai rien compris de modifiable. Précisez : quantité, prix, nom ou produit.')+'</div>';
+  if(aiErr)h+='<div class="dq-mut" style="margin-top:6px">Assistant indisponible ('+esc(aiErr)+') : recherche simple dans Mes produits seulement.</div>';
+  R.innerHTML=h;go.disabled=false;}
+async function dvxPick(pid){const i=dvxI,l=dq.lignes[i],p=shData().prods.find(x=>x.id===pid);if(!p||!l)return;if(!await rtWarn('prod',p.nom))return;
+  const ht=p.ht>0?p.ht:r2((p.ttc||0)/(1+(p.tva==null?TVA_ACHAT:p.tva)/100));
+  l.produit={nom:p.nom,ref:p.ref||'',url:p.url||'',prix:ht,ttc:p.ttc||0,fournisseur:p.fournisseur||'',img:p.img||''};
+  const c=prodCout(l.produit);l.fo={eco:c,std:c,prem:c};l.fourni=true;if(l.src==='ia')l.src='';dvFreeze(l);dvSync(l);dvRender();
+  document.getElementById('dvx-res').innerHTML='<div>✅ Produit choisi : <b>'+esc(p.nom)+'</b>'+(p.ref?' (réf. '+esc(p.ref)+')':'')+'<br><span class="dq-mut">Prix des fournitures mis à '+fmt(c)+' par unité. Vérifiez la quantité sur la ligne.</span></div>';notif('✅ Produit choisi');}
+
+// ═══ ARTICLE EN PHOTO ET DOCUMENTS : provenance et traçabilité ═══
+const ORG={magasin:['🏬','Vu en magasin'],client:['👤','Choix client'],fournisseur:['🧾','Document fournisseur'],autre:['📎','Autre provenance']};
+function orgBadge(o,l){if(!o||!ORG[o.t])return '';return `<div style="margin:2px 0 4px"><span class="dq-mut" style="background:var(--bl);color:var(--blu);padding:2px 8px;border-radius:10px;font-size:11px;cursor:pointer" onclick="prView('${l?l.id:''}')">${ORG[o.t][0]} ${ORG[o.t][1]}${o.s?' · '+esc(o.s):''}${o.d?' · '+esc(o.d):''}</span>${o.doc||(l&&l.produit&&l.produit.img)?` <span style="font-size:11px;color:var(--blu);cursor:pointer" onclick="prView('${l?l.id:''}')">ouvrir ›</span>`:''}</div>`;}
+function orgChips(sel,fn){return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">'+Object.keys(ORG).map(k=>`<button type="button" class="dq-pb" style="${k===sel?'background:var(--bl);border-color:var(--blu);color:var(--blu);font-weight:700':''}" onclick="${fn}('${k}')">${ORG[k][0]} ${ORG[k][1]}</button>`).join('')+'</div>';}
+function pickFile(cam,multi,pdf,fn){const inp=document.createElement('input');inp.type='file';inp.accept=pdf?'image/*,.pdf':'image/*';if(multi)inp.multiple=true;if(cam)inp.setAttribute('capture','environment');inp.onchange=()=>{if(inp.files&&inp.files.length)fn([...inp.files]);};inp.click();}
+let phS=null;
+function phOpen(i){phS={i,img:'',big:'',org:'magasin',keep:true,tr:true,f:{nom:'',ref:'',prix:'',src:'',unite:'u'},st:''};phRender();oM('m-ph');}
+function phSync(){if(!phS)return;const g=id=>{const e=document.getElementById(id);return e?e.value:null;};const a=g('ph-nom');if(a===null)return;phS.f.nom=a.trim();phS.f.ref=(g('ph-ref')||'').trim();phS.f.prix=g('ph-prix')||'';phS.f.src=(g('ph-src')||'').trim();}
+function phOrg(k){phSync();if(k!==phS.org)phS.f.src='';phS.org=k;phRender();}
+function phRender(){const S=phS,f=S.f,B=document.getElementById('ph-body');
+  if(!S.img){B.innerHTML=`<p class="dq-mut" style="margin-bottom:8px">Prenez en photo un article (ou son étiquette) : je lis le nom, la référence et le prix, puis vous le mettez sur cette ligne ou en nouvelle ligne.</p><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="pickFile(true,false,false,phLoad)">📷 Prendre la photo</button><button class="btn btn-s btn-sm" onclick="pickFile(false,false,false,phLoad)">🖼️ Choisir une photo</button></div>`;return;}
+  const l=dq.lignes[S.i];
+  B.innerHTML=`<div style="display:flex;gap:10px;align-items:flex-start"><img src="data:image/jpeg;base64,${S.img}" style="width:84px;height:84px;object-fit:cover;border-radius:8px"><div class="dq-mut" style="flex:1">${esc(S.st)}</div></div>
+  <div style="margin-top:8px;display:grid;gap:3px"><span class="dq-mut">Article</span><input id="ph-nom" placeholder="Nom de l'article" value="${esc(f.nom)}"><span class="dq-mut">Référence</span><input id="ph-ref" placeholder="Référence" value="${esc(f.ref)}"><span class="dq-mut">Prix TTC par unité (€)</span><input id="ph-prix" type="number" step="0.01" inputmode="decimal" placeholder="Prix TTC € (par unité)" value="${esc(f.prix)}"><span class="dq-mut">${S.org==='magasin'?'Magasin':S.org==='client'?'Client':'Source'}</span><input id="ph-src" placeholder="${S.org==='magasin'?'Magasin (ex. Leroy Merlin)':S.org==='client'?'Nom du client':'Nom de la personne ou de l\'enseigne'}" value="${esc(f.src)}"></div>
+  <div class="dq-mut" style="margin-top:8px">D'où vient cet article ?</div>${orgChips(S.org,'phOrg')}
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0"><input type="checkbox" ${S.keep?'checked':''} onchange="phS.keep=this.checked"> 📗 Garder dans Mes produits, avec la photo</label>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0"><input type="checkbox" ${S.tr?'checked':''} onchange="phS.tr=this.checked"> 🔎 Garder la traçabilité (provenance visible sur la ligne)</label>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-p btn-sm" onclick="phApply('replace')">🔁 Remplacer le produit de la ligne</button><button class="btn btn-s btn-sm" onclick="phApply('add')">➕ Ajouter comme nouvelle ligne</button></div>
+  <div class="dq-mut" style="margin-top:6px">Ligne actuelle : ${esc(l?l.designation||'(sans nom)':'')}</div>`;}
+async function phLoad(files){const f=files[0];if(!f)return;phS.st='Lecture de la photo…';phS.img=(await shrinkP(f,360,.7)).d;phS.big=(await shrinkP(f,1280,.75)).d;phRender();
+  try{const t=await apiCall([{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:phS.big}},{type:'text',text:`Tu vois la photo d'un article de bricolage ou de bâtiment (produit ou étiquette en magasin). Réponds uniquement en JSON : {"nom":"désignation précise (type, dimensions, couleur, marque)","ref":"référence ou code article lisible, sinon vide","prix_ttc":nombre ou null,"unite":"u|m²|ml|L|kg|boîte","magasin":"enseigne si visible, sinon vide"}. N'invente rien : mets vide ou null si illisible.`}]}]);
+    const d=parseAIJSON(t);phS.f={nom:String(d.nom||'').trim(),ref:String(d.ref||'').trim(),prix:d.prix_ttc>0?String(d.prix_ttc):'',src:String(d.magasin||'').trim(),unite:FO_UN.includes(d.unite)?d.unite:'u'};phS.st='Vérifiez et corrigez si besoin.';}
+  catch(e){phS.st='Lecture automatique impossible : complétez à la main.';}
+  phRender();}
+function phApply(mode){phSync();const S=phS,f=S.f;if(!f.nom){notif('⚠️ Donnez le nom de l\'article');return;}
+  const ttc=toNum(f.prix),ht=ttc>0?r2(ttc/(1+TVA_ACHAT/100)):0,o={t:S.org,s:f.src,d:tod()};
+  const pr={nom:f.nom,ref:f.ref,url:'',prix:ht,ttc:ttc>0?ttc:0,fournisseur:S.org==='magasin'?f.src:'',img:S.img};if(S.tr)pr.origine=o;
+  const c=ht>0?prodCout(pr):0,i=S.i,l=dq.lignes[i];
+  if(mode==='replace'&&l){l.produit=pr;if(c>0){l.fo={eco:c,std:c,prem:c};l.fourni=true;}if(l.src==='ia')l.src='';if(!l.designation.trim())l.designation=f.nom;dvFreeze(l);if(FO_UN.includes(f.unite)&&c>0)l.uf=f.unite;dvSync(l);}
+  else{const n=normL({lot:l?l.lot:'Divers',designation:f.nom,unite:FO_UN.includes(f.unite)?f.unite:'u',qte:1,mo:{},fo:{eco:c,std:c,prem:c},produit:pr});dq.lignes.splice(i+1,0,n);dvSync(n);}
+  if(S.keep){const P=shData().prods,p={id:uid(),nom:f.nom,ref:f.ref,unite:f.unite||'u',ht,ttc:ttc>0?ttc:0,tva:TVA_ACHAT,url:'',fournisseur:S.org==='magasin'?f.src:'',img:S.img,src:'photo',origine:S.org,date:tod()},old=P.find(x=>shProdKey(x)===shProdKey(p));
+    if(old){if(!old.img)old.img=p.img;if(ttc>0&&!(old.ttc>0)){old.ttc=p.ttc;old.ht=p.ht;}}else P.unshift(p);sv();}
+  cM('m-ph');dvRender();notif(mode==='replace'?'🔁 Produit remplacé sur la ligne':'➕ Ligne ajoutée');}
+// Documents (note du client, devis ou liste du fournisseur…)
+let ddS=null;
+function ddOpen(i){ddS={org:'client',src:'',files:[],rows:[],keepDoc:true,keepProd:true,lot:(i!==undefined&&dq.lignes[i])?dq.lignes[i].lot:'',st:'',tx:''};ddRender();oM('m-dd');}
+function ddSync(){const g=id=>{const e=document.getElementById(id);return e?e.value:null;};const a=g('dd-src');if(a!==null)ddS.src=a.trim();const t=g('dd-tx');if(t!==null)ddS.tx=t;const l=g('dd-lot');if(l!==null)ddS.lot=l;ddS.rows.forEach((r,k)=>{const d=g('dd-d'+k);if(d===null)return;r.designation=d;r.quantite=g('dd-q'+k);r.unite=g('dd-u'+k);r.prix=g('dd-p'+k);r.type=g('dd-t'+k);});}
+function ddOrg(k){ddSync();ddS.org=k;ddRender();}
+function ddRender(){const S=ddS,B=document.getElementById('dd-body'),lots=[...new Set(dq.lignes.filter(l=>!l.hon).map(l=>l.lot))];
+  let h=`<p class="dq-mut" style="margin-bottom:6px">Photographiez, scannez ou choisissez le document, ou collez le texte de la note. Indiquez d'où il vient : cela reste attaché aux lignes ajoutées.</p>
+  <div class="dq-mut">Provenance</div>${orgChips(S.org,'ddOrg')}
+  <input id="dd-src" placeholder="${S.org==='client'?'Nom du client':S.org==='fournisseur'?'Nom du fournisseur':'Nom ou enseigne'}" value="${esc(S.src)}" style="width:100%;margin-bottom:8px">
+  <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="ddSync();pickFile(true,true,false,ddLoad)">📷 Photographier</button><button class="btn btn-s btn-sm" onclick="ddSync();pickFile(false,true,true,ddLoad)">📎 Fichier ou PDF</button></div>
+  ${S.files.length?`<div class="dq-mut" style="margin-top:6px">${S.files.length} page(s) / fichier(s) prêt(s)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${S.files.map(f=>f.th?`<img src="data:image/jpeg;base64,${f.th}" style="width:54px;height:54px;object-fit:cover;border-radius:6px">`:'<span class="dq-mut">📄 PDF</span>').join('')}</div>`:''}
+  <textarea id="dd-tx" rows="3" style="width:100%;margin-top:8px" placeholder="Ou collez / dictez ici le texte de la note (ex. « le client veut un carrelage gris 60×60, 12 m² »)">${esc(S.tx)}</textarea>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('dd-tx',this)">🎤 Dicter</button><button class="btn btn-p btn-sm" id="dd-go" onclick="ddRun()">🤖 Lire et proposer des lignes</button></div>
+  <div class="dq-mut" style="margin-top:6px">${esc(S.st)}</div>`;
+  if(S.rows.length){h+=`<div style="margin-top:10px"><b>Lignes trouvées</b> <span class="dq-mut">(décochez ce que vous ne voulez pas)</span></div>`+S.rows.map((r,k)=>`<div style="border:1px solid var(--bdr);border-radius:8px;padding:8px;margin-top:6px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${r.on?'checked':''} onchange="ddS.rows[${k}].on=this.checked"><input id="dd-d${k}" value="${esc(r.designation)}" style="flex:1;min-width:0"></label><div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap"><input id="dd-q${k}" type="number" step="0.01" inputmode="decimal" value="${esc(r.quantite)}" style="width:62px" placeholder="Qté"><input id="dd-u${k}" value="${esc(r.unite)}" style="width:56px" placeholder="unité"><input id="dd-p${k}" type="number" step="0.01" inputmode="decimal" value="${esc(r.prix)}" style="width:80px" placeholder="€ HT"><select id="dd-t${k}"><option value="fourniture" ${r.type!=='main_oeuvre'?'selected':''}>Fournitures</option><option value="main_oeuvre" ${r.type==='main_oeuvre'?'selected':''}>Main d'œuvre</option></select></div></div>`).join('')
+    +`<div style="margin-top:8px" class="dq-mut">Poste du devis</div><select id="dd-lot" style="width:100%">${lots.map(x=>`<option ${S.lot===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new" ${S.lot==='__new'?'selected':''}>➕ Nouveau poste « Ajouts »</option></select>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 2px"><input type="checkbox" ${S.keepProd?'checked':''} onchange="ddS.keepProd=this.checked"> 📗 Garder les articles dans Mes produits</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0"><input type="checkbox" ${S.keepDoc?'checked':''} onchange="ddS.keepDoc=this.checked"> 🔎 Garder une copie du document (traçabilité)</label>
+    <button class="btn btn-p btn-sm" onclick="ddAdd()">✅ Ajouter ces lignes au devis</button>`;}
+  B.innerHTML=h;}
+async function ddLoad(files){for(const f of files){const mime=mtype(f);if(mime==='application/pdf')ddS.files.push({pdf:await b64f(f),th:''});else{ddS.files.push({big:(await shrinkP(f,1280,.75)).d,th:(await shrinkP(f,900,.6)).d});}}ddS.files=ddS.files.slice(0,6);ddSync();ddRender();}
+async function ddRun(){dictStop();ddSync();const S=ddS;if(!S.files.length&&!S.tx.trim()){notif('Ajoutez un document ou un texte');return;}
+  const go=document.getElementById('dd-go');go.disabled=true;S.st='Lecture en cours…';
+  const content=S.files.map(f=>f.pdf?{type:'document',source:{type:'base64',media_type:'application/pdf',data:f.pdf}}:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:f.big}});
+  content.push({type:'text',text:`Voici ${S.files.length?'un document (note, liste ou devis) ':''}${S.tx.trim()?'et/ou ce texte : « '+S.tx.trim()+' » ':''}venant de : ${ORG[S.org][1]}${S.src?' ('+S.src+')':''}. Extrais les éléments à ajouter à un devis de travaux. Réponds uniquement en JSON : {"lignes":[{"designation":"","quantite":nombre,"unite":"u|m²|ml|L|kg|h|forfait","prix_unitaire":nombre ou null,"prix_ttc":true si le prix est TTC sinon false,"type":"fourniture ou main_oeuvre"}],"remarque":""}. N'invente aucun prix : null s'il n'est pas écrit.`});
+  try{const d=parseAIJSON(await apiCall([{role:'user',content}]));S.rows=(d.lignes||[]).filter(x=>x&&x.designation).map(x=>{let p=x.prix_unitaire>0?+x.prix_unitaire:'';if(p&&x.prix_ttc)p=r2(p/(1+TVA_ACHAT/100));return{on:true,designation:String(x.designation),quantite:x.quantite>0?String(x.quantite):'1',unite:String(x.unite||'u'),prix:p===''?'':String(p),type:x.type==='main_oeuvre'?'main_oeuvre':'fourniture'};});
+    S.st=S.rows.length?'Vérifiez les lignes, corrigez si besoin.':(d.remarque||'Je n\'ai trouvé aucune ligne exploitable.');}
+  catch(e){S.st='⚠️ Lecture impossible ('+(e.message||'erreur')+'). Vous pouvez réessayer.';}
+  go.disabled=false;ddRender();}
+function ddAdd(){ddSync();const S=ddS,R=S.rows.filter(r=>r.on&&r.designation.trim());if(!R.length){notif('Aucune ligne cochée');return;}
+  const lot=S.lot==='__new'||!S.lot?'Ajouts':S.lot;let docId='';
+  if(S.keepDoc&&S.files.some(f=>f.th)){docId=uid();dq.docs=dq.docs||[];dq.docs.push({id:docId,t:S.org,s:S.src,d:tod(),imgs:S.files.filter(f=>f.th).map(f=>f.th)});}
+  const o={t:S.org,s:S.src,d:tod()};if(docId)o.doc=docId;
+  R.forEach(r=>{const p=toNum(r.prix)||0,q=toNum(r.quantite)||1,mo=r.type==='main_oeuvre';
+    const n=normL({lot,designation:r.designation.trim(),unite:r.unite.trim()||'u',qte:q,mo:mo?{eco:p,std:p,prem:p}:{},fo:mo?{}:{eco:p,std:p,prem:p},origine:o});n.fourni=!mo;dvSync(n);dq.lignes.push(n);});
+  if(S.keepProd){const P=shData().prods;R.filter(r=>r.type!=='main_oeuvre').forEach(r=>{const ht=toNum(r.prix)||0;if(!(ht>0))return;const ttc=r2(ht*(1+TVA_ACHAT/100)),p={id:uid(),nom:r.designation.trim(),ref:'',unite:FO_UN.includes(r.unite)?r.unite:'u',ht,ttc,tva:TVA_ACHAT,url:'',fournisseur:S.org==='fournisseur'||S.org==='magasin'?S.src:'',img:'',src:'note',origine:S.org,date:tod()},old=P.find(x=>shProdKey(x)===shProdKey(p));if(!old)P.unshift(p);});sv();}
+  cM('m-dd');dvRender();notif('✅ '+R.length+' ligne(s) ajoutée(s) au devis');}
+function prView(id){const l=(dq&&dq.lignes||[]).find(x=>x.id===id);if(!l)return;const o=l.origine||(l.produit&&l.produit.origine);if(!o)return;
+  document.getElementById('ddv-t').textContent='Provenance de la ligne';
+  const d=o.doc?(dq.docs||[]).find(x=>x.id===o.doc):null,imgs=d?d.imgs:(l.produit&&l.produit.img?[l.produit.img]:[]);
+  document.getElementById('ddv-body').innerHTML=`<div style="margin-bottom:8px"><b>${esc(l.designation||'(sans nom)')}</b><br><span class="dq-mut">${ORG[o.t][0]} ${ORG[o.t][1]}${o.s?' · '+esc(o.s):''}${o.d?' · '+esc(o.d):''}</span>${l.produit&&l.produit.ref?'<br><span class="dq-mut">Référence : '+esc(l.produit.ref)+'</span>':''}</div>`+imgs.map(i=>`<img src="data:image/jpeg;base64,${i}" style="width:100%;border-radius:8px;margin-bottom:8px">`).join('')+'<p class="dq-mut">Ces informations restent pour vous : elles ne figurent pas sur le devis envoyé au client.</p>';oM('m-ddv');}
+function ddView(id){const d=(dq&&dq.docs||[]).find(x=>x.id===id);if(!d)return;document.getElementById('ddv-t').textContent=ORG[d.t][0]+' '+ORG[d.t][1]+(d.s?' · '+d.s:'')+' · '+d.d;document.getElementById('ddv-body').innerHTML=d.imgs.map(i=>`<img src="data:image/jpeg;base64,${i}" style="width:100%;border-radius:8px;margin-bottom:8px">`).join('');oM('m-ddv');}
 function prodTxt(l){const p=l.produit;if(!p)return '';return [p.nom&&p.nom!==l.designation?p.nom:'',p.ref?'réf. '+p.ref:'',p.fournisseur].filter(Boolean).join(' — ');}
 
 // ═══ TICKETS DE CAISSE EN MÉMOIRE ═══
@@ -4235,20 +4478,25 @@ function invUse(l){return(l.use||[]).slice().sort((a,b)=>a.at-b.at).map(u=>{cons
   if(u.manuel)return`<div class="dq-mut">✋ ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} retiré du stock${u.note?' · '+esc(u.note):''} <button class="ib" onclick="invUndo('${l.id}','${u.id}')">↩</button></div>`;
   if(u.cid)return`<div class="dq-mut">🔨 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} utilisé · chantier ${esc(c?c.name:'supprimé')}${d?' · devis '+esc(d.num):''}</div>`;
   return`<div class="dq-mut">📄 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} chiffré · devis ${d?esc(d.num):'?'} (non retiré du stock)</div>`;}).join('');}
+const invOp=new Set();
+function invT(k,o){if(o)invOp.add(k);else invOp.delete(k);}
 function renderInv(){const el=document.getElementById('inv-body');if(!el)return;const all=document.getElementById('inv-all').checked,q=shKey(document.getElementById('inv-q').value||'');
-  let R=[];tkList().forEach(t=>t.lignes.forEach(l=>R.push({t,l,rest:tkRest(l)})));
-  const stock=R.filter(x=>x.rest>0.0005);
-  R=R.filter(x=>(all||x.rest>0.0005)&&(!q||shKey([x.l.des,x.l.ref,x.l.four||x.t.fournisseur].join(' ')).includes(q)));
-  R.sort((a,b)=>String(b.l.date||b.t.date).localeCompare(String(a.l.date||a.t.date)));
-  const val=stock.reduce((s,x)=>s+(x.l.puTTC>0?x.rest*x.l.puTTC:0),0);
-  document.getElementById('inv-sum').innerHTML=`<b>${stock.length}</b> article(s) en stock${val>0?' · valeur estimée <b>'+fmt(r2(val))+'</b> TTC':''}`;
-  el.innerHTML=R.length?R.map(({t,l,rest})=>{const pct=l.qte>0?Math.max(0,Math.min(100,rest/l.qte*100)):0,done=rest<=0.0005;
-    return`<div style="padding:10px 0;border-bottom:1px solid var(--s2)"><div style="font-weight:600">${esc(l.des)}</div>
-      <div class="dq-mut">${esc([l.ref?'réf. '+l.ref:'',l.four||t.fournisseur].filter(Boolean).join(' · '))} · acheté le ${D8(l.date||t.date)}${l.puTTC>0?' · '+fmt(l.puTTC)+' TTC l’unité':''}</div>
-      <div style="font-size:13px;margin:4px 0">Acheté ${tkQ(l.qte)} ${esc(l.unite)} · reste <b>${tkQ(rest)} ${esc(l.unite)}</b> ${done?'<span class="badge b-neu">Épuisé</span>':''}</div>
-      <div style="height:6px;border-radius:3px;background:var(--s2);overflow:hidden;margin-bottom:5px"><div style="height:100%;width:${pct}%;background:var(--grn,#2e7d32)"></div></div>
-      ${invUse(l)}
-      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${done?'':`<button class="btn btn-s btn-sm" onclick="invAdj('${t.id}','${l.id}')">✋ Ajuster le reste</button>`}${t.id==='stock'?`<button class="ib del" title="Retirer de l’inventaire" onclick="invDel('${l.id}')">✕</button>`:''}</div></div>`;}).join(''):'<div class="dq-mut">Rien en stock. Quand vous utilisez une partie d’un ticket, le reste apparaît ici.</div>';}
+  let R=[];tkList().forEach(t=>t.lignes.forEach(l=>R.push({t,l,rest:tkRest(l),po:(l.poste&&l.poste!=='Stock'?l.poste:(l.poste==='Stock'?'Stock manuel':'Sans poste'))})));
+  const sm=document.getElementById('inv-sum');if(sm)sm.innerHTML='';
+  const G={};R.forEach(x=>{const k=shKey(x.po)||'sans';(G[k]=G[k]||{name:x.po,all:[],vis:[]}).all.push(x);});
+  R.forEach(x=>{if((all||x.rest>0.0005)&&(!q||shKey([x.l.des,x.l.ref,x.l.four||x.t.fournisseur].join(' ')).includes(q)))G[shKey(x.po)||'sans'].vis.push(x);});
+  const gs=Object.keys(G).filter(k=>G[k].vis.length||(!q&&G[k].all.length)).sort((a,b)=>G[a].name.localeCompare(G[b].name,'fr'));
+  const card=({t,l,rest})=>{const pct=l.qte>0?Math.max(0,Math.min(100,rest/l.qte*100)):0,done=rest<=0.0005,bar=pct<=50?'var(--ylw,#c58a00)':'var(--grn,#2e7d32)',pu=l.puTTC>0?l.puTTC:0;
+    return`<div style="background:var(--sur,#fff);border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(l.des)}</div>
+      <div class="dq-mut">${esc([l.ref?'réf. '+l.ref:'',l.four||t.fournisseur].filter(Boolean).join(' · '))} · acheté le ${D8(l.date||t.date)}${pu?' · '+fmt(pu)+' TTC l’unité':''}</div></div>
+      <div style="text-align:right;white-space:nowrap;font-weight:600">${tkQ(rest)} <span class="dq-mut">/ ${tkQ(l.qte)} ${esc(l.unite)}</span>${done?'<br><span class="badge b-neu">Épuisé</span>':''}</div></div>
+      <div style="height:5px;border-radius:3px;background:var(--s2);overflow:hidden;margin:7px 0"><div style="height:100%;width:${pct}%;background:${bar}"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px" class="dq-mut"><span>${pu?'Acheté '+fmt(r2(l.qte*pu))+' · reste '+fmt(r2(rest*pu)):'Prix inconnu'}</span><span>${done?'':`<a href="#" style="color:var(--mut)" onclick="invAdj('${t.id}','${l.id}');return false">✋ Ajuster</a>`}${t.id==='stock'?` <button class="ib del" title="Retirer de l’inventaire" onclick="invDel('${l.id}')">✕</button>`:''}</span></div>
+      <div style="border-top:1px solid var(--s2);margin-top:7px;padding-top:6px">${invUse(l)||'<div class="dq-mut">Aucun mouvement.</div>'}</div></div>`;};
+  el.innerHTML=gs.length?gs.map(k=>{const g=G[k],ach=g.all.reduce((s,x)=>s+(x.l.puTTC>0?x.l.qte*x.l.puTTC:0),0),rs=g.all.reduce((s,x)=>s+(x.l.puTTC>0?x.rest*x.l.puTTC:0),0),op=invOp.has(k);
+    return`<details style="border:1px solid var(--bdr);border-radius:10px;margin-bottom:8px;background:var(--sur,#fff)" ${op?'open':''} ontoggle="invT('${esc(k)}',this.open)"><summary style="cursor:pointer;padding:12px;list-style:none"><div style="color:var(--blu);font-weight:700;font-size:15px;margin-bottom:6px">${esc(g.name)} <span style="font-size:11px">▾</span> <span class="dq-mut" style="font-weight:400">· ${g.vis.length?g.vis.length+' article'+(g.vis.length>1?'s':''):'tout est utilisé'}</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:var(--s2);border-radius:8px;padding:8px 10px"><div class="dq-mut" style="font-size:11px">Valeur achetée</div><b>${fmt(r2(ach))}</b></div><div style="background:var(--s2);border-radius:8px;padding:8px 10px"><div class="dq-mut" style="font-size:11px">Stock restant</div><b style="color:${rs>0.004?'var(--grn)':'var(--mut)'}">${fmt(r2(rs))}</b></div></div></summary>
+      <div style="padding:2px 10px 6px;background:var(--bg)">${g.vis.sort((a,b)=>String(b.l.date||b.t.date).localeCompare(String(a.l.date||a.t.date))).map(card).join('')}</div></details>`;}).join(''):'<div class="dq-mut">Rien en stock. Quand vous utilisez une partie d’un ticket, le reste apparaît ici.</div>';}
 async function invAdj(tid,lid){const t=tkList().find(x=>x.id===tid),l=t&&t.lignes.find(x=>x.id===lid);if(!l)return;const rest=tkRest(l);
   const a=await uiPrompt('Quantité utilisée ou perdue ('+l.unite+'). Il reste '+tkQ(rest)+' '+l.unite+'. Pour un pourcentage de la quantité achetée, écrivez par exemple 30%.','');if(!a)return;
   const pc=/%/.test(a),n=toNum(String(a).replace('%','').replace(',','.')),q=pc?l.qte*n/100:n;
@@ -4268,15 +4516,15 @@ function shRef(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const 
   const N=shPoNames(g('ch').value,g('kd').checked),guess=shMatch(p.nom,N.map(n=>({name:n})));
   el.innerHTML='<option value="">— Poste —</option>'+N.map(n=>`<option>${esc(n)}</option>`).join('');el.value=N.includes(cur)?cur:(guess?guess.name:'');}
 function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}).value||''),L=shData().prods.filter(p=>!q0||shKey([p.nom,p.ref,p.fournisseur].join(' ')).includes(q0)),el=document.getElementById('sh-list');
-  if(!L.length){el.innerHTML='<div class="dq-mut">Aucun produit enregistré.</div>';return;}
+  if(!L.length&&q0){el.innerHTML='<div class="dq-mut">Aucun produit trouvé.</div>';return;}
   const dqOk=!!(dq&&dq.lignes),dc=dq&&dq.chantierId&&db.chantiers.some(c=>c.id===dq.chantierId)?dq.chantierId:(shData().lastCh&&db.chantiers.some(c=>c.id===shData().lastCh)?shData().lastCh:(db.chantiers.length===1?db.chantiers[0].id:''));
   const chs='<option value="">— Chantier —</option>'+db.chantiers.map(c=>`<option value="${c.id}" ${c.id===dc?'selected':''}>${esc(c.name)}</option>`).join('');
-  el.innerHTML=`<p class="reg-h" style="margin:0 0 4px">Cochez <b>📝 Devis (matériaux)</b> (ligne ajoutée au devis ouvert), <b>🛒 Achat</b> (enregistré dans les dépenses du chantier), ou les deux. Un produit déjà enregistré n'est pas ajouté deux fois : son prix est simplement mis à jour.</p>`
-  +L.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
-    <div style="display:flex;gap:10px;align-items:flex-start">${p.img?`<img class="dq-th" src="data:image/jpeg;base64,${p.img}" alt="" onclick="this.classList.toggle('big')">`:''}<div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.nom)}</div>
+  el.innerHTML=shGroups(L,p=>`<div style="padding:10px 0;border-bottom:1px solid var(--s2)">
+    <div style="display:flex;gap:10px;align-items:flex-start">${p.img?`<img class="dq-th" src="data:image/jpeg;base64,${p.img}" alt="" onclick="this.classList.toggle('big')">`:''}<div style="flex:1;min-width:0"><div style="font-weight:600;${(rtGet('prod',p.nom)||{}).statut==='noir'?'text-decoration:line-through':''}">${esc(p.nom)}${rtBadge('prod',p.nom)}</div>
     <div style="font-size:11px;color:var(--mut)">${esc([p.fournisseur,p.ref?'réf. '+p.ref:'',p.src==='ticket'?'🧾 ticket du '+D8(p.date):''].filter(Boolean).join(' · '))}</div>
-    <button class="btn btn-s btn-sm" style="margin-top:4px;padding:3px 8px;font-size:11px" onclick="shImgPick('${p.id}')">📷 ${p.img?'Changer':'Ajouter'} la photo</button></div></div>
+    <button class="btn btn-s btn-sm" style="margin-top:4px;padding:3px 8px;font-size:11px" onclick="shImgPick('${p.id}')">📷 ${p.img?'Changer':'Ajouter'} la photo</button> ${rtBtn('prod',p.nom,rtGet('prod',p.nom)?'Modifier la note':'Noter')}</div></div>
     <div class="mono" style="margin:3px 0 6px">${fmt(p.ht)} HT · ${fmt(p.ttc)} TTC / ${esc(p.unite)}</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:var(--blu);padding:4px 0">Ajouter au devis ou à un chantier ▾</summary>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
       <input id="q-${p.id}" type="text" inputmode="decimal" value="1" aria-label="Quantité" style="width:56px;padding:6px;border:1px solid var(--bdr);border-radius:6px">
       <label style="font-size:11px;color:var(--mut);display:flex;gap:4px;align-items:center">📦 Achat ou livraison prévu <input id="ld-${p.id}" type="date" style="padding:5px;border:1px solid var(--bdr);border-radius:6px"></label>
@@ -4289,8 +4537,17 @@ function shList(){shDedupe();const q0=shKey((document.getElementById('pd-q')||{}
       <button class="btn btn-p btn-sm" onclick="shUse('${p.id}')">Ajouter</button>
       ${p.url?`<button class="btn btn-s btn-sm" onclick="shOpen(shData().prods.find(x=>x.id==='${p.id}').url)">Fiche</button>`:''}
       <button class="dq-x" aria-label="Supprimer" onclick="shDelProd('${p.id}')">✕</button>
-    </div></div>`).join('');
-  L.forEach(p=>shRef(p.id));}
+    </div></details></div>`);
+  L.forEach(p=>{if(document.getElementById('t-'+p.id))shRef(p.id);});}
+let pdOpen=null;
+function shGroups(L,card){const P=prixL().filter(p=>!p.hon),lots=[...new Set(P.map(p=>p.lot))],q=((document.getElementById('pd-q')||{}).value||'').trim(),G={};lots.forEach(l=>G[l]=[]);G['Autres produits']=[];
+  L.forEach(p=>{const m=p.rub&&G[p.rub]?{name:p.rub}:shMatch(p.nom,lots.map(n=>({name:n})));(G[m?m.name:'Autres produits']).push(p);});
+  const fi=(p,g)=>`<input type="number" step="0.01" value="${p.fo[g]}" onchange="prixSet('${p.id}','fo','${g}',this.value)" style="width:100%;padding:6px 4px;border:1px solid var(--bdr);border-radius:6px;text-align:center">`;
+  return Object.keys(G).filter(l=>G[l].length||(!q&&P.some(p=>p.lot===l))).map(l=>{const open=q||pdOpen===l,R=P.filter(p=>p.lot===l),n=G[l].length;
+    return`<div class="px-lot" data-l="${esc(l)}" onclick="pdOpen=pdOpen===this.dataset.l?null:this.dataset.l;shList()">${esc(l)} <span class="dq-mut">(${n} produit${n>1?'s':''}) ${open?'▴':'▾'}</span></div>`
+    +(open?`<div style="padding:6px 0 4px">`+(R.length&&!q?`<div class="pxb"><div class="dq-mut" style="font-size:11px;margin-bottom:6px">Estimation du pro pour les fournitures, par unité. Touchez un montant pour le modifier.</div><div class="pxg"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span></span>
+      ${R.map(p=>`<div class="pxn"><div>${esc(p.designation)}</div><div class="dq-mut" style="font-size:11px">/ ${esc(p.unite)}</div></div>${pxAmt(p,'fo','eco')}${pxAmt(p,'fo','std')}${pxAmt(p,'fo','prem')}<button class="ib" title="Associer un produit" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');shList()">🛒</button>${p.produit||pxProd.has(p.id)?`<div style="grid-column:1/-1">${p.produit?`<div class="dq-gm" style="margin:0">🛒 ${esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}${p.produit.prix?' · '+prodPrix(p.produit):''}</div>`:''}${pxProd.has(p.id)?`<div class="dq-prod">${prodFields(p.produit,'((k,v)=>pxProdSet(\''+p.id+'\',k,v))')}</div>`:''}</div>`:''}`).join('')}</div></div>`:'')
+      +`<div style="font-size:12px;font-weight:600;margin:2px 2px 4px">Mes produits de cette rubrique</div>`+(n?G[l].map(card).join(''):'<div class="dq-mut" style="margin:0 2px 8px">Aucun produit pour l’instant : ajoutez-en depuis Shopping pro, un ticket ou « Shop photo ».</div>')+`</div>`:'');}).join('');}
 async function shUse(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);
   const q=toNum(g('q').value),dv=g('kd').checked,fa=g('kf').checked,cid=g('ch').value,po=g('t').value;
   if(!dv&&!fa){notif('⚠️ Cochez Devis (matériaux), Achat, ou les deux');return;}
