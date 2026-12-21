@@ -480,7 +480,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis<b id="rq-nav" style="color:#c0392b"></b></button>
   <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
-  <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Ma grille</button>
+  <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Prix et stock</button>
   <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Mon espace</button>
   <button id="hTrash" title="Corbeille" onclick="trashOpen()"><span class="ni">🗑️</span><span>Corbeille<span id="hTrashN"></span></span></button>
 </nav>
@@ -596,20 +596,20 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 
 <!-- MA GRILLE -->
 <div class="page" id="page-grille">
-  <div class="list-hdr"><div class="pg-title">Ma grille de prix</div><span id="px-n" class="badge b-neu"></span></div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">🔨 Main d'œuvre</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">🧱 Fournitures</button><button class="btn btn-s btn-sm" id="gt-i" onclick="gtTab('i')">🗃️ Inventaire</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button><button class="btn btn-s btn-sm" id="gt-b" onclick="gtTab('b')">⭐ Bons plans / À éviter</button></div>
+  <div class="list-hdr"><div class="pg-title">Prix et stock</div><span id="px-n" class="badge b-neu"></span></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">🔨 Main d'œuvre</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">🧱 Fournitures</button><button class="btn btn-s btn-sm" id="gt-i" onclick="gtTab('i')">📦 Stock</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button><button class="btn btn-s btn-sm" id="gt-b" onclick="gtTab('b')">⭐ Bons plans / À éviter</button></div>
   <div class="card" id="pd-card" style="display:none">
     <div class="px-top"><input type="search" id="pd-q" placeholder="🔍 Rechercher (ex. peinture)" oninput="shList()"></div>
     <p class="dq-mut" style="margin:6px 0 10px">Fournitures par rubrique : l'estimation du pro, puis vos produits choisis (prix, référence, photo), qui viennent de Shopping pro et de vos tickets. L'IA reprend ces estimations quand une ligne du devis correspond.</p>
     <div id="sh-list"></div>
   </div>
   <div class="card" id="inv-card" style="display:none">
-    <div class="card-title">🗃️ Inventaire</div>
-    <p class="reg-h" style="margin-bottom:6px">Le reste de vos achats : ce qui n’a pas été utilisé sur un chantier. Chaque article garde sa date d’achat, sa quantité initiale, ce qu’il reste et où il a servi.</p>
+    <div class="card-title">📦 Stock</div>
+    <p class="reg-h" style="margin-bottom:6px">Ce qu’il vous reste de vos achats : les articles achetés mais pas encore utilisés sur un chantier. Chaque article montre ce qui reste, et où le reste a déjà servi.</p>
     <div id="inv-sum" style="margin-bottom:8px"></div>
     <input type="search" id="inv-q" placeholder="🔍 Rechercher un article" oninput="renderInv()" style="width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin-bottom:6px">
-    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px"><input type="checkbox" id="inv-all" style="width:auto" onchange="renderInv()"> Afficher aussi les articles épuisés</label>
-    <button class="btn btn-s btn-sm" onclick="invOpen()">+ Ajouter un article en stock</button>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px"><input type="checkbox" id="inv-all" style="width:auto" onchange="renderInv()"> Afficher aussi les articles tout utilisés</label>
+    <button class="btn btn-s btn-sm" onclick="invOpen()">+ Ajouter un article au stock</button>
     <div id="inv-body" style="margin-top:6px"></div>
   </div>
   <input type="file" id="fi-shimg" accept="image/*" style="display:none">
@@ -662,7 +662,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
   </div>
   <div class="card">
     <div class="card-title">📦 Mes produits</div>
-    <p class="reg-h">Vos produits enregistrés sont maintenant dans <b>Ma grille</b>, onglet Produits.</p>
+    <p class="reg-h">Vos produits enregistrés sont maintenant dans <b>Prix et stock</b>, onglet Fournitures.</p>
     <button class="btn btn-s btn-sm" onclick="nav('grille');gtTab('d')">📦 Voir mes produits</button>
   </div>
 </div>
@@ -738,14 +738,14 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
       <details class="faq-q"><summary>Comment suivre les acomptes ?</summary><p>Dans le chantier, encart « Encaissements ». Vous pouvez planifier un acompte : un rappel s’affiche 2 jours avant, avec un message à envoyer vous-même au client.</p></details>
       <details class="faq-q"><summary>Est-ce compatible avec la facturation électronique ?</summary><p>ChantierTrack n’est pas une plateforme agréée de facturation électronique. L’export CSV sert au suivi ; il ne constitue pas une facture électronique.</p></details>
     </details>
-    <details class="faq-g"><summary>🛒 Shopping pro et 💰 Ma grille</summary>
+    <details class="faq-g"><summary>🛒 Shopping pro et 💰 Prix et stock</summary>
       <details class="faq-q"><summary>À quoi sert « Shopping pro » ?</summary><p>À chercher un produit chez un fournisseur et à l’enregistrer, à la main ou à partir d’une capture d’écran.</p></details>
-      <details class="faq-q"><summary>À quoi sert « Ma grille » ?</summary><p>À garder vos prix, repris dans vos devis, et le répertoire de vos fournisseurs et artisans.</p></details>
+      <details class="faq-q"><summary>À quoi sert « Prix et stock » ?</summary><p>À garder vos prix, repris dans vos devis, et le répertoire de vos fournisseurs et artisans.</p></details>
     </details>
     <details class="faq-g"><summary>🔒 Compte, IA et données</summary>
       <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois : 5 avec un compte gratuit, 50 avec un abonnement. Au-delà, vous pouvez toujours saisir à la main.</p></details>
       <details class="faq-q"><summary>La dictée ne fonctionne pas.</summary><p>Autorisez le micro pour le site. La dictée dépend du navigateur : essayez Chrome, Edge ou Safari.</p></details>
-      <details class="faq-q"><summary>Comment noter un fournisseur, un artisan ou un produit, et les mettre sur liste noire ?</summary><p>Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit : étoiles, étiquettes (qualité, ponctualité…), statut (Favori, Correct, À surveiller, Liste noire) et commentaire dicté si vous voulez. La note vaut pour tous vos chantiers. Ma grille puis « ⭐ Bons plans / À éviter » les regroupe. Vous êtes averti si vous choisissez quelqu’un de la liste noire, et vos produits favoris passent en premier dans les suggestions vocales. Ces notes restent pour vous : jamais sur un devis ni dans un message envoyé.</p></details>
+      <details class="faq-q"><summary>Comment noter un fournisseur, un artisan ou un produit, et les mettre sur liste noire ?</summary><p>Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit : étoiles, étiquettes (qualité, ponctualité…), statut (Favori, Correct, À surveiller, Liste noire) et commentaire dicté si vous voulez. La note vaut pour tous vos chantiers. Prix et stock puis « ⭐ Bons plans / À éviter » les regroupe. Vous êtes averti si vous choisissez quelqu’un de la liste noire, et vos produits favoris passent en premier dans les suggestions vocales. Ces notes restent pour vous : jamais sur un devis ni dans un message envoyé.</p></details>
       <details class="faq-q"><summary>Un produit est dans la mauvaise rubrique, comment le déplacer ?</summary><p>Dans « Fournitures », ouvrez la rubrique, puis sur le produit touchez la liste « 📂 » sous son nom et choisissez la bonne rubrique. Il y reste ensuite.</p></details>
       <details class="faq-q"><summary>Où sont passés « Mes prix » ?</summary><p>L’onglet s’appelle maintenant « Main d’œuvre » : il ne garde que vos prix de pose. Les fournitures sont dans « Fournitures » (ancien « Produits ») : ouvrez une rubrique pour voir l’estimation du pro (modifiable) puis la liste de vos produits de cette rubrique. Touchez les étoiles ou le ⛔ à côté d’un nom pour relire la note et le motif.</p></details>
       <details class="faq-q"><summary>Comment récupérer mes données ?</summary><p>« Mon compte et mes données » puis « Exporter mes données ». Pour un seul chantier, utilisez « Dossier » en haut du chantier. Téléchargez aussi les PDF de vos devis et factures.</p></details>
@@ -1492,7 +1492,7 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=null;
 const DEMO=new URLSearchParams(location.search).has('demo');
 let SKEY=DEMO?'ct4-demo':'ct4';
 function sv(){try{localStorage.setItem(SKEY,JSON.stringify(db));}catch(e){notif('⚠️ Stockage de l\'appareil plein : supprimez des photos');}if(typeof cloudQueue==='function')cloudQueue();}
-function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{c.paiements=c.paiements||[];c.ouvriers=c.ouvriers||[];});}
+function ld(){try{const d=localStorage.getItem(SKEY);if(d)db=JSON.parse(d);}catch(e){}if(DEMO&&!db.chantiers.length){db=demoData();sv();}db.chantiers.forEach(c=>{chRef(c);c.paiements=c.paiements||[];c.ouvriers=c.ouvriers||[];});}
 function demoData(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
   const id=()=>Math.random().toString(36).slice(2,9);
@@ -1626,7 +1626,7 @@ function renderList(){
       <div class="c-ico">🏗️</div>
       <div class="c-inf">
         <div class="c-nm">${esc(c.name)}</div>
-        <div class="c-mt">${c.client?'👤 '+esc(c.client)+' · ':''}${esc(c.addr||'—')}${c.startDate?' · Démarré le '+c.startDate:''}</div>
+        <div class="c-mt">🔖 ${esc(chRef(c))}${dvOfC(c)?' · devis '+esc(dvOfC(c).num):''} · ${c.client?'👤 '+esc(c.client)+' · ':''}${esc(c.addr||'—')}${c.startDate?' · Démarré le '+c.startDate:''}</div>
         <div class="pbar" style="margin-top:6px"><div class="pb ${dv&&tot>dv?'over':''}" style="width:${pct}%"></div></div>
       </div>
       <div class="c-bgt">
@@ -1704,7 +1704,7 @@ function renderDetail(){
   tkRender();
   const c=getC();if(!c)return;
   document.getElementById('dNm').textContent=c.name;
-  document.getElementById('dMt').textContent=(c.client?'👤 '+c.client+' · ':'')+(c.addr||'')+(c.startDate?' · Démarré le '+c.startDate:'');dDocs(c);
+  document.getElementById('dMt').textContent='🔖 '+chRef(c)+(dvOfC(c)?' · devis '+dvOfC(c).num:'')+' · '+(c.client?'👤 '+c.client+' · ':'')+(c.addr||'')+(c.startDate?' · Démarré le '+c.startDate:'');dDocs(c);
   // Summary
   const mt=c.postes.reduce((s,p)=>s+p.lignes.reduce((a,l)=>a+l.montant,0),0);
   const mn=c.mano.reduce((s,l)=>s+l.montant,0);const tot=mt+mn;
@@ -2146,7 +2146,7 @@ function splitOpen(o){return new Promise(res=>{if(!splitOthers().length){notif('
   const m=document.getElementById('sp-mode');m.querySelector('[value=qte]').disabled=!!o.noQte;m.value=!o.noQte&&o.qte?'qte':'pct';
   document.getElementById('sp-qte').value=o.qte||'';document.getElementById('sp-rows').innerHTML='';splitRow();oM('m-split');});}
 function splitRow(){const d=document.createElement('div');d.className='sp-row';d.style.cssText='display:flex;gap:6px;margin-bottom:6px';
-  d.innerHTML=`<select style="flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)">${splitOthers().map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input type="number" min="0" step="any" oninput="splitCalc()" style="width:90px;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)"><button class="ib" onclick="this.parentNode.remove();splitCalc()">✕</button>`;
+  d.innerHTML=`<select style="flex:1;min-width:0;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)">${splitOthers().map(x=>`<option value="${x.id}">${esc(chLbl(x))}</option>`).join('')}</select><input type="number" min="0" step="any" oninput="splitCalc()" style="width:90px;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg)"><button class="ib" onclick="this.parentNode.remove();splitCalc()">✕</button>`;
   const n=document.querySelectorAll('.sp-row').length;document.getElementById('sp-rows').appendChild(d);d.querySelector('select').selectedIndex=Math.min(n,splitOthers().length-1);splitCalc();}
 function splitRead(){const mode=document.getElementById('sp-mode').value,qt=toNum(document.getElementById('sp-qte').value),T=spCtx.total,unit=spCtx.unite||'';
   if(mode==='qte'&&!(qt>0))return{err:'Indiquez la quantité totale achetée'};
@@ -2160,7 +2160,7 @@ function splitCalc(){if(!spCtx)return;document.getElementById('sp-qbox').style.d
   const x=splitRead(),el=document.getElementById('sp-sum');el.style.color=x.err?'var(--red)':'';el.textContent=x.err||'Reste sur « '+getC().name+' » : '+fmt(x.reste);}
 function splitEnd(ok){if(!spCtx)return;let parts=null;if(ok){const x=splitRead();if(x.err){notif('⚠️ '+x.err);return;}parts=x.parts;}
   const r=spCtx.res;spCtx=null;cM('m-split');r(parts);}
-function splitText(l){return(l.split||[]).map(p=>'→ '+esc(db.chantiers.find(x=>x.id===p.cid)?.name||'?')+' : '+esc(p.label)+' ('+fmt(r2((l.montant||0)*p.ratio))+')').join('<br>');}
+function splitText(l){return(l.split||[]).map(p=>'→ '+esc(chLbl(db.chantiers.find(x=>x.id===p.cid))||'?')+' : '+esc(p.label)+' ('+fmt(r2((l.montant||0)*p.ratio))+')').join('<br>');}
 function posteOf(c,name){let p=c.postes.find(x=>x.name.toLowerCase()===String(name).toLowerCase());if(!p){p={id:uid(),name,budget:0,lignes:[]};c.postes.push(p);}return p;}
 // Ajoute les parts aux autres chantiers (même rubrique) et renvoie le montant qui reste
 function shareOut(line,poste,parts){let reste=line.montant;
@@ -2820,7 +2820,7 @@ Quand une ligne correspond à une prestation de cette grille, reprends EXACTEMEN
     if(!res.lignes.length){document.getElementById('log-dq').textContent='⚠️ Réponse sans ligne, nouvel essai…';res=dvNorm(parseLoose(await streamAI([{role:'user',content}],8000,prog,DEVIS_TOOL)));document.getElementById('log-dq').textContent='';}
     if(!res.lignes.length)throw new Error('Aucune ligne proposée (reçu : '+(Object.keys(res).join(', ')||'rien')+') — réessayez');
     const prev=dq,add=!!(prev&&prev.lignes&&prev.lignes.length);
-    dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(),chantierId:document.getElementById('dq-ch').value||undefined,date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
+    dq={id:prev?.id||uid(),num:prev?.num||dvNextNum(document.getElementById('dq-ch').value),chantierId:document.getElementById('dq-ch').value||undefined,date:tod(),client:cl,adresse:ad,travaux:tr,description:desc,titre:res.titre||tr||'Devis de travaux',
       hypotheses:['Quantités estimées, à confirmer après métré.',...(res.hypotheses||[]).filter(x=>x&&!/à confirmer après métré/i.test(x))],a_verifier:(res.a_verifier||[]).filter(Boolean),
       lignes:res.lignes.map(l=>normL({lot:l.lot||'Divers',designation:l.designation||'',unite:l.unite||'u',qte:toNum(l.qte)||1,mo:l.mo,fo:l.fo,pu:l.pu,gamme:l.gamme,src:l.grille===true?'grille':'ia'}))};
     if(add){const nw=dq;dq={...prev,client:cl||prev.client,adresse:ad||prev.adresse,travaux:[prev.travaux,tr].filter(Boolean).join(' + '),description:[prev.description,desc].filter(Boolean).join('\n\n'),
@@ -2877,7 +2877,7 @@ function dvRender(){
     const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
     h+=`<div class="dq-l ${l.on?'':'off'}">
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
-      ${l.src==='grille'?'<span class="src g">📗 Ma grille</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
+      ${l.src==='grille'?'<span class="src g">📗 Prix et stock</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
       ${l.produit?`<div class="dq-gm">${l.produit.img?`<img class="dq-th" src="data:image/jpeg;base64,${l.produit.img}" alt="" onclick="this.classList.toggle('big')">`:''}🛒 ${l.produit.url?`<a href="${esc(l.produit.url)}" target="_blank" rel="noopener">${esc(prodTxt(l)||'Voir le produit')}</a>`:esc(prodTxt(l,1))}${l.produit.prix?` <span class="dq-mut">· ${prodPrix(l.produit)}</span>`:''}</div>`:l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
       <div style="margin:6px 0 2px"><button class="dq-pb" onclick="dvxOpen(${i})">🎤 Modifier par la voix</button></div>
       ${orgBadge(l.origine||(l.produit&&l.produit.origine),l)}
@@ -2948,10 +2948,10 @@ function dvAddMO(){dq.lignes.push(normL({lot:"Main d'œuvre",designation:'',unit
 async function dvRenLot(i){const old=dq.lignes[i].lot;const n=await uiPrompt('Nouveau nom du poste :',old);if(!n||!n.trim())return;dq.lignes.forEach(l=>{if(l.lot===old)l.lot=n.trim();});dvRender();}
 function dvLinkedC(){return dq&&dq.chantierId&&db.chantiers.find(c=>c.id===dq.chantierId);}
 
-function dvNextNum(){const y=new Date().getFullYear();const n=(db.devis||[]).filter(d=>(d.num||'').startsWith('D'+y)).length+1;return 'D'+y+'-'+String(n).padStart(3,'0');}
+function dvNextNum(chId){const c=chId&&db.chantiers.find(x=>x.id===chId);if(c){chRef(c);const m=/^C(\d{4}-\d+)$/.exec(c.ref||'');if(m&&!(db.devis||[]).some(d=>d.num==='D'+m[1]))return 'D'+m[1];}return 'D'+nNext();}
 function dvSave(){if(!dq)return;db.devis=db.devis||[];dq.client=document.getElementById('dq-cl').value.trim();dq.adresse=document.getElementById('dq-ad').value.trim();{const v=document.getElementById('dq-ch').value;if(v)dq.chantierId=v;}dq.gammeChoisie=dqG;const i=db.devis.findIndex(d=>d.id===dq.id);const copy=JSON.parse(JSON.stringify(dq));if(i>=0)db.devis[i]=copy;else db.devis.unshift(copy);sv();dvRenderSaved();notif('💾 Devis enregistré');}
 function dvRenderSaved(){const L=db.devis||[];document.getElementById('dq-n').textContent=L.length?'('+L.length+')':'';if(!L.length){document.getElementById('dq-saved').innerHTML='<div class="empty">Aucun devis enregistré pour l\'instant.</div>';return;}
-  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div><div style="font-size:11px;margin-top:2px">${chName(d.chantierId)?'🏗️ '+esc(chName(d.chantierId)):'<span style="color:var(--mut)">Pas encore de chantier</span>'}</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
+  document.getElementById('dq-saved').innerHTML=L.map(d=>{const g=d.gammeChoisie||'std';const ht=d.lignes.map(normL).reduce((s,l)=>s+lt(l,g),0);return`<div class="dq-sv"><div onclick="dvOpen('${d.id}')" style="flex:1;cursor:pointer"><div style="font-weight:600">${esc(d.num)} · ${esc(d.client||'Sans client')}</div><div style="font-size:11px;color:var(--mut)">${esc(d.titre)} · ${d.date} · ${G[g]} ${fmt(ht)} HT</div><div style="font-size:11px;margin-top:2px">${chName(d.chantierId)?'🏗️ '+esc((()=>{const c=db.chantiers.find(x=>x.id===d.chantierId);return c?chRef(c)+' · ':''})()+chName(d.chantierId)):'<span style="color:var(--mut)">Pas encore de chantier</span>'}</div></div><button class="btn btn-s btn-sm" onclick="dvCopy('${d.id}')" title="Repartir de ce devis">📄 Copier</button><button class="dq-x" onclick="dvRemove('${d.id}')">✕</button></div>`;}).join('');}
 function dvOpen(id){const d=(db.devis||[]).find(x=>x.id===id);if(!d)return;dvTab('new');dq=normDQ(JSON.parse(JSON.stringify(d)));dqG=d.gammeChoisie||'std';dqPhotos=[];dvThumbs();dvChOpts(d.chantierId||'');
   document.getElementById('dq-cl').value=d.client||'';document.getElementById('dq-ad').value=d.adresse||'';document.getElementById('dq-tr').value='';document.getElementById('dq-desc').value='';
   document.getElementById('dq-result').style.display='block';dvRender();dvTabLbl();}
@@ -4326,7 +4326,7 @@ function prixRenderM(){const el=document.getElementById('px-body');if(!el)return
   const num=(p,k,g)=>`<input type="number" step="0.01" value="${p[k][g]}" onchange="prixSet('${p.id}','${k}','${g}',this.value)">`;
   el.innerHTML=`<div class="px-top"><label>Coefficient région <select onchange="db.prixCoef=parseFloat(this.value);sv();prixRender()">${[[0.95,'× 0,95 — zone rurale'],[1,'× 1 — province'],[1.1,'× 1,10 — grande ville'],[1.2,'× 1,20 — Île-de-France']].map(([v,t])=>`<option value="${v}" ${prixCoef()===v?'selected':''}>${t}</option>`).join('')}</select></label>
     <input type="search" placeholder="🔍 Rechercher (ex. carrelage)" value="${esc(prixQ)}" oninput="prixQ=this.value;prixRender();const s=document.querySelector('.px-top input[type=search]');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
-    <p class="dq-mut" style="margin:6px 0 10px">Prix de pose (main d'œuvre) seulement : les fournitures sont dans l'onglet Produits. L'IA reprend ces prix quand une ligne du devis correspond. Le coefficient région ne s'applique qu'aux prix de départ, jamais à vos prix (📗 Mon prix).</p>
+    <p class="dq-mut" style="margin:6px 0 10px">Prix de pose (main d'œuvre) seulement : les fournitures sont dans l'onglet Fournitures. L'IA reprend ces prix quand une ligne du devis correspond. Le coefficient région ne s'applique qu'aux prix de départ, jamais à vos prix (📗 Mon prix).</p>
     ${lots.map(lot=>{const R=L.filter(p=>p.lot===lot&&(!q||na(p.designation+' '+p.lot+' '+(p.produit?[p.produit.nom,p.produit.ref,p.produit.fournisseur].join(' '):'')).toLowerCase().includes(q)));if(!R.length)return '';const open=q||prixOpenLot===lot;
       return`<div class="px-lot" data-l="${esc(lot)}" onclick="prixOpenLot=prixOpenLot===this.dataset.l?null:this.dataset.l;prixRender()">${esc(lot)} <span class="dq-mut">(${R.length}) ${open?'▴':'▾'}</span></div>
       ${open?R.filter(p=>p.hon).map(p=>`<div class="px-r"><div class="dq-l1"><input class="dq-des" value="${esc(p.designation)}" onchange="prixSet('${p.id}','designation',null,this.value)"></div>
@@ -4406,7 +4406,7 @@ async function dvxRun(){dictStop();const i=dvxI,l=dq.lignes[i],t=gv('dvx-tx');if
   if(d.produit){const pr=d.produit,q=(pr.mots||[]).join(' ')+' '+t,L=dvxSearch(q,pr.ref,+pr.prix||0);
     L.sort((a,b)=>rtRank('prod',a.nom)-rtRank('prod',b.nom));
     if(L.length)h+='<div><b>🛒 Produits de Mes produits</b> — touchez celui que vous voulez :</div>'+L.map(p=>`<button class="dq-pb" style="display:block;width:100%;text-align:left;margin:5px 0;padding:8px" onclick="dvxPick('${p.id}')"><span style="${rtRank('prod',p.nom)===3?'text-decoration:line-through':''}">${rtRank('prod',p.nom)===0?'⭐ ':''}${esc(p.nom)}</span>${rtBadge('prod',p.nom)}<br><span class="dq-mut">${p.ref?'réf. '+esc(p.ref)+' · ':''}${p.fournisseur?esc(p.fournisseur)+' · ':''}${fmt(p.ttc||0)} TTC</span></button>`).join('');
-    else h+='<div class="dq-mut">Aucun produit correspondant dans Mes produits. Précisez la référence, la marque ou le type de produit, ou ajoutez-le dans Ma grille.</div>';}
+    else h+='<div class="dq-mut">Aucun produit correspondant dans Mes produits. Précisez la référence, la marque ou le type de produit, ou ajoutez-le dans Prix et stock.</div>';}
   if(!done.length&&!d.produit)h+='<div class="dq-mut">'+esc(d.remarque||'Je n\'ai rien compris de modifiable. Précisez : quantité, prix, nom ou produit.')+'</div>';
   if(aiErr)h+='<div class="dq-mut" style="margin-top:6px">Assistant indisponible ('+esc(aiErr)+') : recherche simple dans Mes produits seulement.</div>';
   R.innerHTML=h;go.disabled=false;}
@@ -4526,6 +4526,8 @@ async function tkImport(files,appendId){files=(files||[]).slice(0,6);if(!files.l
     t={id:uid(),at:Date.now(),date:date||tod(),fournisseur:four||'Ticket',lignes:nouv};
     const sig=x=>x.fournisseur+'|'+x.date+'|'+x.lignes.map(l=>l.des+'*'+l.qte+'*'+r2(l.qte*l.puTTC)).join(';');
     let cur=tkList().find(x=>sig(x)===sig(t));
+    if(!cur){const sm=tkList().find(x=>tkSim(t,x));
+      if(sm&&await uiConfirm('⚠️ Ce ticket ressemble au ticket « '+tkName(sm)+' » du '+new Date(sm.date).toLocaleDateString('fr-FR')+' ('+fmt(tkTot(sm))+') : mêmes articles, mêmes quantités. L’avez-vous déjà photographié ou téléchargé ?',{ok:'Oui, c’est le même',cancel:'Non, autre achat'}))cur=sm;}
     if(cur)notif('Ce ticket est déjà en mémoire : voici ce qu\'il en reste');else{tkList().unshift(t);cur=t;sv();}
     tkLO=false;box.innerHTML='';box.style.display='none';tkRender();tkOpen(cur.id);
   }catch(e){box.innerHTML=`<div class="ai-log">❌ ${esc(e.message)}</div>`;}}
@@ -4535,24 +4537,24 @@ function tkDoute(l){const L=tkPostes().filter(x=>shKey(x)!==shKey(l.poste||''));
 async function tkPoAutre(sel){if(sel.value!=='__a')return;const v=((await uiPrompt('Nom du poste :',''))||'').trim();if(!v){sel.selectedIndex=0;return;}const o=document.createElement('option');o.value=o.textContent=v;sel.insertBefore(o,sel.lastElementChild);sel.value=v;}
 function tkRenFour(){const t=tkList().find(x=>x.id===tkCur);if(!t)return;uiPrompt('Nom du magasin :',t.fournisseur||'').then(v=>{v=(v||'').trim();if(!v)return;t.fournisseur=v;sv();document.getElementById('tk-title').firstChild.textContent=v+' · '+new Date(t.date).toLocaleDateString('fr-FR')+' ';});}
 function tkOpen(id,ctx){const t=tkList().find(x=>x.id===id);if(!t)return;if(ctx)tkCtx=ctx;tkCur=id;
-  document.getElementById('tk-title').innerHTML=esc(t.fournisseur)+' · '+new Date(t.date).toLocaleDateString('fr-FR')+' <button class="ib" title="Corriger le nom du magasin" onclick="tkRenFour()" style="font-size:14px">✏️</button>';
+  document.getElementById('tk-title').innerHTML=esc(tkName(t))+(/^Ticket du /.test(tkName(t))?'':' · '+new Date(t.date).toLocaleDateString('fr-FR'))+' <button class="ib" title="Corriger le nom du magasin" onclick="tkRenFour()" style="font-size:14px">✏️</button>';
   document.getElementById('tk-postes').innerHTML=tkPostes().map(n=>`<option value="${esc(n)}">`).join('');
   const devis=tkCtx==='devis';
   document.getElementById('tk-aide').textContent=devis?'Indiquez la quantité à chiffrer au client. Le ticket reste entier : rien n\'est retiré du stock.':'Indiquez la quantité dépensée sur ce chantier. Le reste est gardé pour plus tard.';
   document.getElementById('tk-rows').innerHTML=t.lignes.map(l=>{const rest=tkRest(l);
-    const hist=(l.use||[]).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=(db.devis||[]).find(x=>x.id===u.devisId);const ou=[d&&'devis '+esc(d.num),u.cid&&'chantier '+esc(c?.name||'supprimé')].filter(Boolean).join(' + ')||'devis';
+    const hist=(l.use||[]).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=(db.devis||[]).find(x=>x.id===u.devisId);const ou=[d&&'devis '+esc(d.num),u.cid&&'chantier '+esc(c?chLbl(c):'supprimé')].filter(Boolean).join(' + ')||'devis';
       if(u.manuel)return `<div class="dq-mut">✋ ${tkQ(u.q)} retiré du stock${u.note?' · '+esc(u.note):''}</div>`;
       return `<div class="dq-mut">${u.cid?'✔ '+tkQ(u.q)+' dépensé → '+ou:'📄 '+tkQ(u.q)+' chiffré → '+ou} <button class="ib" onclick="tkUndo('${l.id}','${u.id}')">↩ Annuler</button></div>`;}).join('');
     return `<div class="tk-row" data-id="${l.id}" style="border-bottom:1px solid var(--bdr);padding:9px 0">
       <div style="font-size:13px;font-weight:600">${esc(l.des)}</div>
-      <div class="dq-mut">Acheté ${tkQ(l.qte)} ${esc(l.unite)} · reste ${tkQ(rest)} · ${fmt(l.puTTC)} TTC l'unité</div>${hist}
+      <div class="dq-mut">Acheté ${tkQ(l.qte)} ${esc(l.unite)} · utilisé ${tkQ(l.qte-rest)} · <b>reste en stock ${tkQ(rest)}</b> · ${fmt(l.puTTC)} TTC l'unité</div>${hist}
       ${devis||rest>0?`<div style="display:flex;gap:8px;margin-top:5px"><label style="font-size:11px;color:var(--mut)">Quantité<input class="tk-q" type="number" min="0" ${devis?'':`max="${rest}"`} data-tout="${devis?l.qte:rest}" step="any" inputmode="decimal" style="display:block;width:90px;padding:7px;border:1px solid var(--bdr);border-radius:6px"></label><label style="flex:1;font-size:11px;color:var(--mut)">Poste${tkDoute(l)?' <span style="color:#a15c00;font-weight:600">⚠️ à vérifier</span>':''}<select class="tk-p" onchange="tkPoAutre(this)" style="display:block;width:100%;padding:7px;border:1px solid var(--bdr);border-radius:6px;background:#fff;${tkDoute(l)?'border-color:#d9a441;':''}">${tkPoOpts(l.poste)}</select></label></div><div class="tk-px" style="font-size:12px;font-weight:600;margin-top:4px"></div>`:'<div class="dq-mut">Tout est utilisé.</div>'}
     </div>`;}).join('');
   document.getElementById('tk-rows').insertAdjacentHTML('beforeend',`<button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="tkMore()">📷 Ajouter la suite du ticket (ticket long)</button>`);
   const sel='display:block;width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin:4px 0 10px';
   document.getElementById('tk-dest').innerHTML=tkCtx==='devis'
     ?`<label style="display:block;margin-top:10px;font-size:12px">Marge sur ces fournitures (%)<input id="tk-mg" type="number" value="0" min="0" style="${sel}"></label>`
-    :`<div style="margin:10px 0;font-size:12px">Dépense ajoutée au chantier « <strong>${esc(getC()?.name||'')}</strong> »</div>`;
+    :`<div style="margin:10px 0;font-size:12px">Dépense ajoutée au chantier <strong>${esc(chLbl(getC()))}</strong></div>`;
   document.getElementById('tk-ok').textContent=tkCtx==='devis'?'Ajouter au devis':'Ajouter au chantier';
   oM('m-tk');tkPrix();}
 function tkAll(){document.querySelectorAll('#tk-rows .tk-q').forEach(i=>i.value=i.dataset.tout);tkPrix();}
@@ -4583,8 +4585,30 @@ async function tkUndo(lid,uidU){const t=tkList().find(x=>x.id===tkCur),l=t?.lign
   if(u.devisLineId){const sans=d=>{d.lignes=d.lignes.filter(x=>x.id!==u.devisLineId);};(db.devis||[]).filter(d=>d.id===u.devisId).forEach(sans);if(dq&&dq.id===u.devisId){sans(dq);dvRender();}}
   l.use=l.use.filter(x=>x!==u);sv();if(cId&&getC())renderDetail();tkRender();tkOpen(tkCur);}
 async function tkDel(id){const t=tkList().find(x=>x.id===id);if(!t||!await uiConfirm('Retirer ce ticket de la mémoire ? Les lignes déjà ajoutées aux devis et chantiers restent.'))return;db.tickets=tkList().filter(x=>x!==t);sv();tkRender();}
-function tkRender(){const L=(db.tickets||[]).filter(t=>!t.hidden);const html=L.length?`<details style="margin-top:10px" ${tkLO?'open':''} ontoggle="tkLO=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13px">🧾 Mes tickets (${L.length})</summary>${L.map(t=>{const n=t.lignes.filter(l=>tkRest(l)>0).length;
-    return `<div class="pay-row"><span style="flex:1;min-width:0">${esc(t.fournisseur)} · ${new Date(t.date).toLocaleDateString('fr-FR')}<div class="dq-mut">${n?n+' article(s) avec un reste':'Entièrement utilisé'}</div></span><button class="btn btn-s btn-sm" onclick="tkOpen('${t.id}',this.closest('#page-detail, #tab-mat')?'chantier':'devis')">Ouvrir</button><button class="ib" title="Retirer" onclick="tkDel('${t.id}')">✕</button></div>`;}).join('')}</details>`:'';
+function nUsed(){const u=new Set();(db.devis||[]).forEach(d=>{const k=/^D(\d{4}-\d+)$/.exec(d.num||'');if(k)u.add(k[1]);});db.chantiers.forEach(c=>{const k=/^C(\d{4}-\d+)$/.exec(c.ref||'');if(k)u.add(k[1]);});return u;}
+function nNext(){const y=new Date().getFullYear(),u=nUsed();let m=0;u.forEach(k=>{const[a,b]=k.split('-');if(+a===y)m=Math.max(m,+b);});return y+'-'+String(m+1).padStart(3,'0');}
+function chRef(c){const d=dvOfC(c),k=d&&/^D(\d{4}-\d+)$/.exec(d.num||'');if(k){c.ref='C'+k[1];return c.ref;}
+  if(!/^C\d{4}-\d+$/.test(c.ref||''))c.ref='C'+nNext();return c.ref;}
+function chLbl(c){if(!c)return 'chantier supprimé';const d=dvOfC(c),cl=String(c.client||'').trim();return (cl||c.name)+' · '+chRef(c)+(cl?' · '+c.name:'');}
+function tkSim(a,b){if(!a||!b||a===b||a.id==='stock'||b.id==='stock')return false;const n=Math.max(a.lignes.length,b.lignes.length);if(!n)return false;let m=0;const used=new Set();
+  a.lignes.forEach(l=>{const j=b.lignes.findIndex((x,i)=>!used.has(i)&&shKey(x.des)===shKey(l.des)&&Math.abs(x.qte-l.qte)<1e-6&&Math.abs(x.qte*x.puTTC-l.qte*l.puTTC)<=Math.max(0.02,0.02*l.qte*l.puTTC));if(j>=0){used.add(j);m++;}});
+  return m>=Math.min(2,n)&&m/n>=0.6;}
+function tkDups(){const L=tkList().filter(t=>!t.hidden&&t.id!=='stock');for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(tkSim(a,b)&&!(a.nodup||[]).includes(b.id)&&!(b.nodup||[]).includes(a.id))return[a,b];}return null;}
+function tkNoDup(a,b){const t=tkList().find(x=>x.id===a);if(!t)return;(t.nodup=t.nodup||[]).push(b);sv();tkRender();}
+function tkDupHtml(){const d=tkDups();if(!d)return '';const[a,b]=d,o=[a,b].sort((x,y)=>String(x.date).localeCompare(String(y.date))),r=o[1],w=tkWhere(r);
+  return `<div class="dq-warn" style="margin-top:10px"><b>⚠️ Ces deux tickets se ressemblent</b><div style="margin:4px 0">${esc(tkName(o[0]))} (${new Date(o[0].date).toLocaleDateString('fr-FR')}) et ${esc(tkName(o[1]))} (${new Date(o[1].date).toLocaleDateString('fr-FR')}) : mêmes articles, mêmes quantités. Est-ce le même ticket photographié deux fois ?${w.length?' Le second a servi pour : '+esc(w.join(', '))+'.':''}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="tkDel('${r.id}')">Oui, retirer le ticket du ${new Date(r.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})}</button><button class="btn btn-s btn-sm" onclick="tkNoDup('${o[0].id}','${r.id}')">Non, deux achats différents</button></div>
+  <div class="dq-mut" style="margin-top:4px">Si c’est le même, vos dépenses sont comptées deux fois : supprimez ensuite les lignes en double dans le chantier concerné.</div></div>`;}
+function tkTot(t){return r2(t.lignes.reduce((a,l)=>a+l.qte*l.puTTC,0));}
+function tkName(t){const f=String(t.fournisseur||'').trim();return (f&&!/^(ticket|stock)$/i.test(f)&&!/^\s*(electricite|plomberie|sanitaire|quincaillerie|outillage|jardin|peinture|carrelage|menuiserie|chauffage|bricolage|rayon)/i.test(f.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))?f:'Ticket du '+new Date(t.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
+function tkWhere(t){const n=new Set();t.lignes.forEach(l=>(l.use||[]).forEach(u=>{if(u.cid){const c=db.chantiers.find(x=>x.id===u.cid);if(c)n.add(chLbl(c).split(' · ').slice(0,2).join(' · '));}}));return[...n];}
+function tkRow(t){const n=t.lignes.filter(l=>tkRest(l)>0).length,des=t.lignes.slice(0,2).map(l=>String(l.des).toLowerCase()).join(', ')+(t.lignes.length>2?'…':''),w=tkWhere(t);
+  const st=n?`<b style="color:#8a5a00">📦 ${n} article${n>1?'s':''} à utiliser</b>`:'Rien à utiliser : tout est affecté'+(w.length?' ('+esc(w.slice(0,3).join(', '))+(w.length>3?'…':'')+')':'');
+  return `<div class="pay-row"><span style="flex:1;min-width:0">${esc(tkName(t))}${/^Ticket du /.test(tkName(t))?'':' · '+new Date(t.date).toLocaleDateString('fr-FR')} · ${fmt(tkTot(t))}<div class="dq-mut">${esc(des)}</div><div class="dq-mut">${st}</div></span><button class="btn btn-s btn-sm" onclick="tkOpen('${t.id}',this.closest('#page-detail, #tab-mat')?'chantier':'devis')">Ouvrir</button><button class="ib" title="Retirer" onclick="tkDel('${t.id}')">✕</button></div>`;}
+function tkRender(){const L=(db.tickets||[]).filter(t=>!t.hidden),A=L.filter(t=>t.lignes.some(l=>tkRest(l)>0)),B=L.filter(t=>!A.includes(t));
+  const html=L.length?tkDupHtml()+`<details style="margin-top:10px" ${tkLO?'open':''} ontoggle="tkLO=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13px">📦 Stock : ${A.length} ticket${A.length>1?'s':''} à utiliser${B.length?' · '+B.length+' déjà affecté'+(B.length>1?'s':''):''}</summary>`
+    +(A.length?A.map(tkRow).join(''):'<div class="dq-mut" style="padding:8px 0">Rien en stock : tous vos tickets sont affectés.</div>')
+    +(B.length?`<details style="margin-top:6px"><summary class="dq-mut" style="cursor:pointer">Déjà affectés (${B.length})</summary>${B.map(tkRow).join('')}</details>`:'')+`</details>`:'';
   document.querySelectorAll('.tk-list').forEach(e=>e.innerHTML=html);}
 document.getElementById('fi-tk').addEventListener('change',e=>{const f=Array.from(e.target.files);e.target.value='';const ap=tkAppend;tkAppend=null;tkImport(f,ap);});
 Object.assign(window,{tkPick,tkOpen,tkAll,tkApply,tkUndo,tkDel});
@@ -4713,12 +4737,12 @@ function tkKeep(id){const t=tkList().find(x=>x.id===id);if(!t)return;let add=0,u
     const pr={id:uid(),nom:l.des,ref:l.ref||'',unite:l.unite||'u',ht,ttc,tva,url:'',fournisseur:t.fournisseur||'',img:'',src:'ticket',date:t.date};
     const old=shData().prods.find(x=>shProdKey(x)===shProdKey(pr));
     if(old){if(Math.abs(old.ttc-ttc)>0.004){old.ttc=ttc;old.ht=ht;old.tva=tva;upd++;}if(l.ref&&!old.ref)old.ref=l.ref;}else{shData().prods.unshift(pr);add++;}});
-  sv();shList();notif('📦 '+add+' produit(s) ajouté(s)'+(upd?', '+upd+' prix mis à jour':'')+(skip?' · '+skip+' ligne(s) de frais ignorée(s)':'')+' · voir Ma grille > Produits');}
+  sv();shList();notif('📦 '+add+' produit(s) ajouté(s)'+(upd?', '+upd+' prix mis à jour':'')+(skip?' · '+skip+' ligne(s) de frais ignorée(s)':'')+' · voir Prix et stock > Produits');}
 // ═══ INVENTAIRE (reste des tickets) ═══
 const invFr=ts=>new Date(ts).toLocaleDateString('fr-FR');
 function invUse(l){return(l.use||[]).slice().sort((a,b)=>a.at-b.at).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=u.devisId?(db.devis||[]).find(x=>x.id===u.devisId):(c?dvOfC(c):null);
   if(u.manuel)return`<div class="dq-mut">✋ ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} retiré du stock${u.note?' · '+esc(u.note):''} <button class="ib" onclick="invUndo('${l.id}','${u.id}')">↩</button></div>`;
-  if(u.cid)return`<div class="dq-mut">🔨 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} utilisé · chantier ${esc(c?c.name:'supprimé')}${d?' · devis '+esc(d.num):''}</div>`;
+  if(u.cid)return`<div class="dq-mut">🔨 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} utilisé · chantier ${esc(c?chLbl(c):'supprimé')}</div>`;
   return`<div class="dq-mut">📄 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} chiffré · devis ${d?esc(d.num):'?'} (non retiré du stock)</div>`;}).join('');}
 const invOp=new Set();
 function invT(k,o){if(o)invOp.add(k);else invOp.delete(k);}
@@ -4731,13 +4755,13 @@ function renderInv(){const el=document.getElementById('inv-body');if(!el)return;
   const card=({t,l,rest})=>{const pct=l.qte>0?Math.max(0,Math.min(100,rest/l.qte*100)):0,done=rest<=0.0005,bar=pct<=50?'var(--ylw,#c58a00)':'var(--grn,#2e7d32)',pu=l.puTTC>0?l.puTTC:0;
     return`<div style="background:var(--sur,#fff);border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(l.des)}</div>
       <div class="dq-mut">${esc([l.ref?'réf. '+l.ref:'',l.four||t.fournisseur].filter(Boolean).join(' · '))} · acheté le ${D8(l.date||t.date)}${pu?' · '+fmt(pu)+' TTC l’unité':''}</div></div>
-      <div style="text-align:right;white-space:nowrap;font-weight:600">${tkQ(rest)} <span class="dq-mut">/ ${tkQ(l.qte)} ${esc(l.unite)}</span>${done?'<br><span class="badge b-neu">Épuisé</span>':''}</div></div>
+      <div style="text-align:right;white-space:nowrap;font-weight:600"><span class="dq-mut">Reste</span> ${tkQ(rest)} <span class="dq-mut">sur ${tkQ(l.qte)} ${esc(l.unite)} achetés</span>${done?'<br><span class="badge b-neu">Tout utilisé</span>':''}</div></div>
       <div style="height:5px;border-radius:3px;background:var(--s2);overflow:hidden;margin:7px 0"><div style="height:100%;width:${pct}%;background:${bar}"></div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px" class="dq-mut"><span>${pu?'Acheté '+fmt(r2(l.qte*pu))+' · reste '+fmt(r2(rest*pu)):'Prix inconnu'}</span><span>${done?'':`<a href="#" style="color:var(--mut)" onclick="invAdj('${t.id}','${l.id}');return false">✋ Ajuster</a>`}${t.id==='stock'?` <button class="ib del" title="Retirer de l’inventaire" onclick="invDel('${l.id}')">✕</button>`:''}</span></div>
-      <div style="border-top:1px solid var(--s2);margin-top:7px;padding-top:6px">${invUse(l)||'<div class="dq-mut">Aucun mouvement.</div>'}</div></div>`;};
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px" class="dq-mut"><span>${pu?'Acheté pour '+fmt(r2(l.qte*pu))+' · reste pour '+fmt(r2(rest*pu)):'Prix inconnu'}</span><span>${done?'':`<a href="#" style="color:var(--mut)" onclick="invAdj('${t.id}','${l.id}');return false">✋ Ajuster</a>`}${t.id==='stock'?` <button class="ib del" title="Retirer du stock" onclick="invDel('${l.id}')">✕</button>`:''}</span></div>
+      <div style="border-top:1px solid var(--s2);margin-top:7px;padding-top:6px">${invUse(l)||'<div class="dq-mut">Pas encore utilisé.</div>'}</div></div>`;};
   el.innerHTML=gs.length?gs.map(k=>{const g=G[k],ach=g.all.reduce((s,x)=>s+(x.l.puTTC>0?x.l.qte*x.l.puTTC:0),0),rs=g.all.reduce((s,x)=>s+(x.l.puTTC>0?x.rest*x.l.puTTC:0),0),op=invOp.has(k);
-    return`<details style="border:1px solid var(--bdr);border-radius:10px;margin-bottom:8px;background:var(--sur,#fff)" ${op?'open':''} ontoggle="invT('${esc(k)}',this.open)"><summary style="cursor:pointer;padding:12px;list-style:none"><div style="color:var(--blu);font-weight:700;font-size:15px;margin-bottom:6px">${esc(g.name)} <span style="font-size:11px">▾</span> <span class="dq-mut" style="font-weight:400">· ${g.vis.length?g.vis.length+' article'+(g.vis.length>1?'s':''):'tout est utilisé'}</span></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:var(--s2);border-radius:8px;padding:8px 10px"><div class="dq-mut" style="font-size:11px">Valeur achetée</div><b>${fmt(r2(ach))}</b></div><div style="background:var(--s2);border-radius:8px;padding:8px 10px"><div class="dq-mut" style="font-size:11px">Stock restant</div><b style="color:${rs>0.004?'var(--grn)':'var(--mut)'}">${fmt(r2(rs))}</b></div></div></summary>
+    return`<details style="border:1px solid var(--bdr);border-radius:10px;margin-bottom:8px;background:var(--sur,#fff)" ${op?'open':''} ontoggle="invT('${esc(k)}',this.open)"><summary style="cursor:pointer;padding:12px;list-style:none"><div style="color:var(--blu);font-weight:700;font-size:15px;margin-bottom:6px">${esc(g.name)} <span style="font-size:11px">▾</span> <span class="dq-mut" style="font-weight:400">· ${g.vis.length?g.vis.length+' article'+(g.vis.length>1?'s':'')+' en stock':'rien en stock'}</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:var(--s2);border-radius:8px;padding:8px 10px"><div class="dq-mut" style="font-size:11px">Acheté pour</div><b>${fmt(r2(ach))}</b></div><div style="background:var(--s2);border-radius:8px;padding:8px 10px"><div class="dq-mut" style="font-size:11px">Reste en stock pour</div><b style="color:${rs>0.004?'var(--grn)':'var(--mut)'}">${fmt(r2(rs))}</b></div></div></summary>
       <div style="padding:2px 10px 6px;background:var(--bg)">${g.vis.sort((a,b)=>String(b.l.date||b.t.date).localeCompare(String(a.l.date||a.t.date))).map(card).join('')}</div></details>`;}).join(''):'<div class="dq-mut">Rien en stock. Quand vous utilisez une partie d’un ticket, le reste apparaît ici.</div>';}
 async function invAdj(tid,lid){const t=tkList().find(x=>x.id===tid),l=t&&t.lignes.find(x=>x.id===lid);if(!l)return;const rest=tkRest(l);
   const a=await uiPrompt('Quantité utilisée ou perdue ('+l.unite+'). Il reste '+tkQ(rest)+' '+l.unite+'. Pour un pourcentage de la quantité achetée, écrivez par exemple 30%.','');if(!a)return;
@@ -4746,12 +4770,12 @@ async function invAdj(tid,lid){const t=tkList().find(x=>x.id===tid),l=t&&t.ligne
   const nt=(await uiPrompt('Note facultative, par exemple « utilisé chez M. Dupont » ou « jeté » :',''))||'';
   (l.use=l.use||[]).push({id:uid(),q:Math.round(q*1000)/1000,at:Date.now(),manuel:true,note:String(nt).trim()});sv();renderInv();tkRender();notif('✅ Stock mis à jour');}
 async function invUndo(lid,uidU){let hit=null;tkList().forEach(t=>t.lignes.forEach(l=>{if(l.id===lid)hit=l;}));if(!hit||!await uiConfirm('Annuler cet ajustement et remettre la quantité en stock ?',{ok:'Annuler l’ajustement'}))return;hit.use=hit.use.filter(u=>u.id!==uidU);sv();renderInv();tkRender();}
-async function invDel(lid){const t=tkList().find(x=>x.id==='stock');if(!t||!await uiConfirm('Retirer cet article de l’inventaire ?'))return;t.lignes=t.lignes.filter(l=>l.id!==lid);sv();renderInv();}
+async function invDel(lid){const t=tkList().find(x=>x.id==='stock');if(!t||!await uiConfirm('Retirer cet article du stock ?'))return;t.lignes=t.lignes.filter(l=>l.id!==lid);sv();renderInv();}
 function invOpen(){['inv-n','inv-r','inv-f','inv-p'].forEach(i=>document.getElementById(i).value='');document.getElementById('inv-qt').value='';document.getElementById('inv-d').value=tod();document.getElementById('inv-u').value='u';oM('m-inv');}
 function invSave(){const g=i=>document.getElementById(i).value.trim(),nom=g('inv-n'),q=toNum(g('inv-qt'));if(!nom||!(q>0)){notif('⚠️ Nom et quantité requis');return;}
   let st=tkList().find(x=>x.id==='stock');if(!st){st={id:'stock',hidden:true,at:Date.now(),date:tod(),fournisseur:'Stock',lignes:[]};tkList().push(st);}
   st.lignes.push({id:uid(),des:nom,ref:g('inv-r'),qte:q,unite:g('inv-u'),puTTC:toNum(g('inv-p')),tva:20,poste:'Stock',use:[],date:g('inv-d')||tod(),four:g('inv-f')});
-  sv();cM('m-inv');renderInv();notif('✅ Ajouté à l’inventaire');}
+  sv();cM('m-inv');renderInv();notif('✅ Ajouté au stock');}
 function shPoNames(cid,devisOn){const names=[],add=n=>{n=(n||'').trim();if(n&&!names.some(x=>shKey(x)===shKey(n)))names.push(n);};const c=db.chantiers.find(x=>x.id===cid);
   if(devisOn&&dq)dq.lignes.forEach(l=>{if(!l.hon)add(l.lot);});if(c){c.dvPostes.forEach(p=>add(p.name));c.postes.forEach(p=>add(p.name));}add('Fournitures');return names;}
 function shRef(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);const el=g('t'),cur=el.value;
@@ -4787,13 +4811,17 @@ function rubLots(){return [...new Set(prixL().filter(p=>!p.hon).map(p=>p.lot))];
 function rubCur(p){const L=rubLots();if(p.rub==='__autres')return '';if(p.rub&&L.includes(p.rub))return p.rub;const m=shMatch(p.nom,L.map(n=>({name:n})));return m?m.name:'';}
 function rubOpts(p){const cur=rubCur(p);return `<option value="__autres" ${cur?'':'selected'}>📂 Autres produits</option>`+rubLots().map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>📂 ${esc(l)}</option>`).join('');}
 function shSetRub(id,v){const p=shData().prods.find(x=>x.id===id);if(!p)return;p.rub=v;sv();pdOpen=v==='__autres'?'Autres produits':v;shList();notif('✅ Produit classé dans '+(v==='__autres'?'Autres produits':v));}
+function fourLbl(p){if(p.fl)return p.fl;let d=String(p.designation||'').trim();
+  if(/^pose d(e|u|es|\')\s*/i.test(d)){d=d.replace(/^pose d(e|u|es|\')\s*/i,'').replace(/\s+au sol$/i,' de sol').replace(/\s+\(lames\)$/i,' (lames)');d=d.charAt(0).toUpperCase()+d.slice(1);}
+  else if(/^(préparation|peinture|dépose)/i.test(d)){d=d.replace(/^peinture\s+(murs|plafond)/i,(m,x)=>'Peinture '+x);}
+  return d;}
 function shGroups(L,card){const P=prixL().filter(p=>!p.hon),lots=[...new Set(P.map(p=>p.lot))],q=((document.getElementById('pd-q')||{}).value||'').trim(),G={};lots.forEach(l=>G[l]=[]);G['Autres produits']=[];
   L.forEach(p=>{const m=p.rub==='__autres'?null:p.rub&&G[p.rub]?{name:p.rub}:shMatch(p.nom,lots.map(n=>({name:n})));(G[m?m.name:'Autres produits']).push(p);});
   const fi=(p,g)=>`<input type="number" step="0.01" value="${p.fo[g]}" onchange="prixSet('${p.id}','fo','${g}',this.value)" style="width:100%;padding:6px 4px;border:1px solid var(--bdr);border-radius:6px;text-align:center">`;
   return Object.keys(G).filter(l=>G[l].length||(!q&&P.some(p=>p.lot===l))).map(l=>{const open=q||pdOpen===l,R=P.filter(p=>p.lot===l),n=G[l].length;
     return`<div class="px-lot" data-l="${esc(l)}" onclick="pdOpen=pdOpen===this.dataset.l?null:this.dataset.l;shList()">${esc(l)} <span class="dq-mut">(${n} produit${n>1?'s':''}) ${open?'▴':'▾'}</span></div>`
     +(open?`<div style="padding:6px 0 4px">`+(R.length&&!q?`<div class="pxb"><div class="dq-mut" style="font-size:11px;margin-bottom:6px">Estimation du pro pour les fournitures, par unité. Touchez un montant pour le modifier.</div><div class="pxg"><span></span><b>Éco</b><b>Std</b><b>Prem</b><span></span>
-      ${R.map(p=>`<div class="pxn"><textarea class="pxni" rows="${Math.max(1,Math.ceil(String(p.designation).length/17))}" onchange="prixSet('${p.id}','designation',null,this.value)">${esc(p.designation)}</textarea><div class="dq-mut" style="font-size:11px">${pxUn(p)}</div></div>${pxAmt(p,'fo','eco')}${pxAmt(p,'fo','std')}${pxAmt(p,'fo','prem')}<button class="ib" title="Associer un produit" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');shList()">🛒</button>${p.produit||pxProd.has(p.id)?`<div style="grid-column:1/-1">${p.produit?`<div class="dq-gm" style="margin:0">🛒 ${esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}${p.produit.prix?' · '+prodPrix(p.produit):''}</div>`:''}${pxProd.has(p.id)?`<div class="dq-prod">${prodFields(p.produit,'((k,v)=>pxProdSet(\''+p.id+'\',k,v))')}</div>`:''}</div>`:''}`).join('')}</div><button class="dq-add" data-l="${esc(l)}" onclick="prixAdd(this.dataset.l,'fo')" style="margin-top:8px">+ Ajouter une ligne de fournitures</button></div>`:'')
+      ${R.map(p=>`<div class="pxn"><textarea class="pxni" rows="${Math.max(1,Math.ceil(fourLbl(p).length/17))}" onchange="prixSet('${p.id}','fl',null,this.value)">${esc(fourLbl(p))}</textarea><div class="dq-mut" style="font-size:11px">${pxUn(p)}</div></div>${pxAmt(p,'fo','eco')}${pxAmt(p,'fo','std')}${pxAmt(p,'fo','prem')}<button class="ib" title="Associer un produit" onclick="pxProd.has('${p.id}')?pxProd.delete('${p.id}'):pxProd.add('${p.id}');shList()">🛒</button>${p.produit||pxProd.has(p.id)?`<div style="grid-column:1/-1">${p.produit?`<div class="dq-gm" style="margin:0">🛒 ${esc([p.produit.nom,p.produit.ref?'réf. '+p.produit.ref:''].filter(Boolean).join(' — '))}${p.produit.prix?' · '+prodPrix(p.produit):''}</div>`:''}${pxProd.has(p.id)?`<div class="dq-prod">${prodFields(p.produit,'((k,v)=>pxProdSet(\''+p.id+'\',k,v))')}</div>`:''}</div>`:''}`).join('')}</div><button class="dq-add" data-l="${esc(l)}" onclick="prixAdd(this.dataset.l,'fo')" style="margin-top:8px">+ Ajouter une ligne de fournitures</button></div>`:'')
       +`<div style="font-size:12px;font-weight:600;margin:2px 2px 4px">Mes produits de cette rubrique</div>`+(n?G[l].map(card).join(''):'<div class="dq-mut" style="margin:0 2px 8px">Aucun produit pour l’instant : ajoutez-en depuis Shopping pro, un ticket ou « Shop photo ».</div>')+`</div>`:'');}).join('');}
 async function shUse(id){const p=shData().prods.find(x=>x.id===id);if(!p)return;const g=k=>document.getElementById(k+'-'+id);
   const q=toNum(g('q').value),dv=g('kd').checked,fa=g('kf').checked,cid=g('ch').value,po=g('t').value;
