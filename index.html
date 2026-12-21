@@ -465,6 +465,14 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .faq-g{border-top:1px solid var(--bdr);padding:10px 0}.faq-g>summary{cursor:pointer;font-weight:700}
 .faq-q{margin:8px 0 0 14px}.faq-q>summary{cursor:pointer}.faq-q p{margin:6px 0 0;color:var(--mut);line-height:1.5}
 .ivk{display:inline-block;font-size:9px;font-weight:800;line-height:1;padding:2px 4px;margin-right:4px;border-radius:4px;background:var(--c,#555);color:#fff;vertical-align:1px}.ivrow .ivk{background:#444}
+
+.tk-fold>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;background:#f3efe8;border:1px solid #e2dccf;border-radius:12px;padding:12px 14px}
+.tk-fold>summary::-webkit-details-marker{display:none}
+.tk-fold>summary span{flex:1}
+.tk-fold>summary small{display:block;font-weight:400;font-size:12px;color:#7a746a;margin-top:2px}
+.tk-fold>summary i{font-style:normal;transition:transform .2s;font-size:16px}
+.tk-fold:not([open])>summary i{transform:rotate(-90deg)}
+.tk-fold[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
 </style>
 </head>
 <body>
@@ -4497,7 +4505,7 @@ function prodTxt(l,cli){const p=l.produit;if(!p)return '';return [p.nom&&p.nom!=
 // db.tickets[].lignes[] garde la quantité achetée. Seules les dépenses de chantier (use.cid) retirent du stock ;
 // un devis ne fait que reprendre l'article et son prix (use.devisId seul).
 const TK_TOOL={name:'fournisseur',description:'Enregistre les articles lus sur le ticket de caisse.',input_schema:{type:'object',properties:{
-  fournisseur:{type:'string',description:'Nom de l\'ENSEIGNE ou du magasin en haut du ticket (ex. Leroy Merlin, Bricoman, Point P, Castorama). Jamais un rayon ou un département comme ELECTRICITE-PLOMBERIE, SANITAIRE ou QUINCAILLERIE : si l\'enseigne n\'est pas lisible, laisser vide.'},date:{type:'string',description:'AAAA-MM-JJ'},
+  fournisseur:{type:'string',description:'Nom de l\'ENSEIGNE ou du magasin en haut du ticket (ex. Leroy Merlin, Bricoman, Point P, Castorama). Jamais un rayon ou un département comme ELECTRICITE-PLOMBERIE, SANITAIRE ou QUINCAILLERIE : si l\'enseigne n\'est pas lisible, laisser vide.'},date:{type:'string',description:'AAAA-MM-JJ'},total_ticket:{type:'number',description:'TOTAL TTC écrit en bas du ticket, tel quel'},
   lignes:{type:'array',items:{type:'object',properties:{designation:{type:'string'},reference:{type:'string'},quantite:{type:'number'},unite:{type:'string'},total_ttc:{type:'number',description:'montant TTC de la ligne, remise déduite'},taux_tva:{type:'number'},poste:{type:'string',description:'corps de métier de cet article'}},required:['designation','quantite','total_ttc','poste']}}},required:['lignes']}};
 let tkCtx='chantier',tkCur=null,tkLO=false,tkAppend=null;
 const tkQ=n=>String(Math.round(n*1000)/1000).replace('.',',');
@@ -4505,29 +4513,30 @@ const tkRest=l=>Math.round((l.qte-(l.use||[]).reduce((s,u)=>s+(u.cid||u.manuel?u
 const tkCout=l=>tvaRate()===0?l.puTTC:l.puTTC/(1+l.tva/100);
 function tkList(){return db.tickets=db.tickets||[];}
 function tkPick(ctx){if(ctx==='devis'&&!dq){notif('⚠️ Ouvrez d\'abord un devis');return;}tkCtx=ctx;document.getElementById('fi-tk').click();}
-function tkPostes(){const n=new Set();if(dq)dq.lignes.forEach(l=>{if(!l.hon&&l.lot)n.add(l.lot);});db.chantiers.forEach(c=>c.postes.forEach(p=>n.add(p.name)));return[...n];}
+function tkPostes(){const n=new Set();if(dq)dq.lignes.forEach(l=>{if(!l.hon&&l.lot)n.add(l.lot);});db.chantiers.forEach(c=>c.postes.forEach(p=>n.add(p.name)));['Préparation','Démolition','Maçonnerie','Plâtrerie','Isolation','Menuiserie','Plomberie','Électricité','Chauffage et ventilation','Carrelage','Revêtements','Peinture','Cuisine','Salle de bain','Toiture et façade','Extérieur','Outillage','Fournitures','Autre'].forEach(x=>n.add(x));const seen=new Set();return[...n].filter(x=>{const k=shKey(x);if(seen.has(k))return false;seen.add(k);return true;});}
 function tkBox(){return document.getElementById(tkCtx==='devis'?'fn-box':'tk-st');}
 async function tkReadOne(f,deja){const mime=mtype(f);let src;
   if(mime==='application/pdf'){if(f.size>8*1024*1024)throw new Error('PDF trop lourd (8 Mo maximum)');src={type:'document',source:{type:'base64',media_type:mime,data:await b64f(f)}};}
   else src={type:'image',source:{type:'base64',media_type:'image/jpeg',data:(await shrinkP(f,2000,0.8)).d}};
   const suite=deja.length?' Cette image est la SUITE du même ticket. Articles déjà relevés sur les images précédentes : '+deja.slice(-60).map(l=>l.des).join(' ; ')+'. Si le haut de cette image recoupe la fin de la précédente, ne relève pas ces articles une seconde fois.':'';
-  const prompt='Ce document est un ticket de caisse ou une facture de matériaux du bâtiment. Relève chaque article acheté, ainsi que les frais (port, éco-participation) en lignes séparées : désignation, référence, quantité, unité, montant TTC de la ligne après remise, taux de TVA (20 à défaut) et poste. Le poste est le corps de métier où l\'article sert, jugé d\'après l\'article lui-même et non d\'après le titre du rayon imprimé sur le ticket (ex. joints, bouchons, raccords au filetage 20x27 : Plomberie ; ciment : Maçonnerie ; câble : Électricité). Postes déjà utilisés, à reprendre à l\'identique s\'ils conviennent : '+(tkPostes().join(', ')||'aucun')+'. Ignore les totaux.'+suite+' Remplis l\'outil « fournisseur ».';
+  const prompt='Ce document est un ticket de caisse ou une facture de matériaux du bâtiment. Relève chaque article acheté, ainsi que les frais de port ou de livraison en lignes séparées. Les lignes « Dt Ecopart », « dont éco-participation », « Ecopart unit. » ou « TVA » sont DÉJÀ comprises dans le prix de l\'article au-dessus : ne les relève jamais comme des articles. Pour chaque article : désignation, référence, quantité, unité, montant TTC de la ligne après remise, taux de TVA (20 à défaut) et poste. Le poste est le corps de métier où l\'article sert, jugé d\'après l\'article lui-même et non d\'après le titre du rayon imprimé sur le ticket (ex. joints, bouchons, raccords au filetage 20x27 : Plomberie ; ciment : Maçonnerie ; câble : Électricité). Postes déjà utilisés, à reprendre à l\'identique s\'ils conviennent : '+(tkPostes().join(', ')||'aucun')+'. Renseigne total_ticket avec le TOTAL TTC imprimé en bas du ticket (un seul nombre). Ignore les autres totaux.'+suite+' Remplis l\'outil « fournisseur ».';
   const r=parseLoose(await streamAI([{role:'user',content:[src,{type:'text',text:prompt}]}],6000,null,TK_TOOL));
-  const lignes=(r.lignes||[]).map(l=>{const q=toNum(l.quantite)||1,ttc=toNum(l.total_ttc);return{id:uid(),des:l.designation||'Article',ref:l.reference||'',qte:q,unite:l.unite||'u',puTTC:ttc/q,tva:l.taux_tva==null?20:toNum(l.taux_tva),poste:l.poste||'Fournitures',use:[]};});
+  const lignes=(r.lignes||[]).filter(l=>!/^\s*(dt\.?\s+|dont\s+)?(eco|éco)[\s-]?part|eco-?participation|^\s*tva\b/i.test(String(l.designation||''))).map(l=>{const q=toNum(l.quantite)||1,ttc=toNum(l.total_ttc);return{id:uid(),des:l.designation||'Article',ref:l.reference||'',qte:q,unite:l.unite||'u',puTTC:ttc/q,tva:l.taux_tva==null?20:toNum(l.taux_tva),poste:l.poste||'Fournitures',use:[]};});
   return{r,lignes};}
 async function tkImport(files,appendId){files=(files||[]).slice(0,6);if(!files.length)return;const box=tkBox();box.style.display='block';
-  try{let t=appendId?tkList().find(x=>x.id===appendId):null;const all=t?t.lignes.slice():[];let four='',date='';
+  try{let t=appendId?tkList().find(x=>x.id===appendId):null;const all=t?t.lignes.slice():[];let four='',date='',totalLu=0;
     for(let i=0;i<files.length;i++){const m=files.length>1?'Lecture de la partie '+(i+1)+' sur '+files.length+'…':(t?'Lecture de la suite du ticket…':'Lecture du ticket…');
       box.innerHTML='<div class="aip-t"><span class="sp"></span><span>'+m+'</span></div>';if(t)notif('⏳ '+m);
-      const o=await tkReadOne(files[i],all);{const K=l=>shKey(l.des)+'|'+l.qte+'|'+r2(l.puTTC);let k=Math.min(o.lignes.length,all.length,8);while(k>0&&!o.lignes.slice(0,k).every((l,j)=>K(l)===K(all[all.length-k+j])))k--;o.lignes.splice(0,k);}all.push(...o.lignes);if(!four&&o.r.fournisseur&&!/^\s*(electricite|plomberie|sanitaire|quincaillerie|outillage|jardin|peinture|carrelage|menuiserie|chauffage|bricolage|rayon)[\s\-/&,]*(electricite|plomberie|sanitaire|quincaillerie|chauffage|jardin)?\s*$/i.test(shKey(o.r.fournisseur)))four=o.r.fournisseur;if(!date&&/^\d{4}-\d\d-\d\d$/.test(o.r.date||''))date=o.r.date;}
+      const o=await tkReadOne(files[i],all);{const K=l=>shKey(l.des)+'|'+l.qte+'|'+r2(l.puTTC);let k=Math.min(o.lignes.length,all.length,8);while(k>0&&!o.lignes.slice(0,k).every((l,j)=>K(l)===K(all[all.length-k+j])))k--;o.lignes.splice(0,k);}all.push(...o.lignes);{const tl=toNum(o.r.total_ticket)||0;if(tl>totalLu)totalLu=tl;}if(!four&&o.r.fournisseur&&!/^\s*(electricite|plomberie|sanitaire|quincaillerie|outillage|jardin|peinture|carrelage|menuiserie|chauffage|bricolage|rayon)[\s\-/&,]*(electricite|plomberie|sanitaire|quincaillerie|chauffage|jardin)?\s*$/i.test(shKey(o.r.fournisseur)))four=o.r.fournisseur;if(!date&&/^\d{4}-\d\d-\d\d$/.test(o.r.date||''))date=o.r.date;}
     const nouv=all.slice(t?t.lignes.length:0);
     if(!nouv.length)throw new Error('Aucun article trouvé sur ce ticket');
     if(t){t.lignes.push(...nouv);sv();box.innerHTML='';box.style.display='none';tkRender();tkOpen(t.id);notif('✅ '+nouv.length+' article(s) ajouté(s) au ticket');return;}
-    t={id:uid(),at:Date.now(),date:date||tod(),fournisseur:four||'Ticket',lignes:nouv};
+    t={id:uid(),at:Date.now(),date:date||tod(),fournisseur:four||'Ticket',lignes:nouv,totalLu:totalLu||undefined,cid:(tkCtx==='devis'?'':(getC()?.id||''))};
     const sig=x=>x.fournisseur+'|'+x.date+'|'+x.lignes.map(l=>l.des+'*'+l.qte+'*'+r2(l.qte*l.puTTC)).join(';');
     let cur=tkList().find(x=>sig(x)===sig(t));
     if(!cur){const sm=tkList().find(x=>tkSim(t,x));
       if(sm&&await uiConfirm('⚠️ Ce ticket ressemble au ticket « '+tkName(sm)+' » du '+new Date(sm.date).toLocaleDateString('fr-FR')+' ('+fmt(tkTot(sm))+') : mêmes articles, mêmes quantités. L’avez-vous déjà photographié ou téléchargé ?',{ok:'Oui, c’est le même',cancel:'Non, autre achat'}))cur=sm;}
+    if(cur&&tkCtx!=='devis'){const cc=getC();if(cc&&!tkVis(cur,cc)){cur.shared=Array.isArray(cur.shared)?cur.shared:[];cur.shared.push(cc.id);}}
     if(cur)notif('Ce ticket est déjà en mémoire : voici ce qu\'il en reste');else{tkList().unshift(t);cur=t;sv();}
     tkLO=false;box.innerHTML='';box.style.display='none';tkRender();tkOpen(cur.id);
   }catch(e){box.innerHTML=`<div class="ai-log">❌ ${esc(e.message)}</div>`;}}
@@ -4540,7 +4549,7 @@ function tkOpen(id,ctx){const t=tkList().find(x=>x.id===id);if(!t)return;if(ctx)
   document.getElementById('tk-title').innerHTML=esc(tkName(t))+(/^Ticket du /.test(tkName(t))?'':' · '+new Date(t.date).toLocaleDateString('fr-FR'))+' <button class="ib" title="Corriger le nom du magasin" onclick="tkRenFour()" style="font-size:14px">✏️</button>';
   document.getElementById('tk-postes').innerHTML=tkPostes().map(n=>`<option value="${esc(n)}">`).join('');
   const devis=tkCtx==='devis';
-  document.getElementById('tk-aide').textContent=devis?'Indiquez la quantité à chiffrer au client. Le ticket reste entier : rien n\'est retiré du stock.':'Indiquez la quantité dépensée sur ce chantier. Le reste est gardé pour plus tard.';
+  document.getElementById('tk-aide').textContent=devis?'Pour chaque article, indiquez la quantité à chiffrer au client. Le ticket reste entier : rien n\'est retiré du stock.':'Pour chaque article, indiquez combien vous en utilisez sur ce chantier. Ce que vous ne mettez pas reste en stock pour un autre chantier. Touchez « Tout prendre » si tout est pour ce chantier.';
   document.getElementById('tk-rows').innerHTML=t.lignes.map(l=>{const rest=tkRest(l);
     const hist=(l.use||[]).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=(db.devis||[]).find(x=>x.id===u.devisId);const ou=[d&&'devis '+esc(d.num),u.cid&&'chantier '+esc(c?chLbl(c):'supprimé')].filter(Boolean).join(' + ')||'devis';
       if(u.manuel)return `<div class="dq-mut">✋ ${tkQ(u.q)} retiré du stock${u.note?' · '+esc(u.note):''}</div>`;
@@ -4548,15 +4557,26 @@ function tkOpen(id,ctx){const t=tkList().find(x=>x.id===id);if(!t)return;if(ctx)
     return `<div class="tk-row" data-id="${l.id}" style="border-bottom:1px solid var(--bdr);padding:9px 0">
       <div style="font-size:13px;font-weight:600">${esc(l.des)}</div>
       <div class="dq-mut">Acheté ${tkQ(l.qte)} ${esc(l.unite)} · utilisé ${tkQ(l.qte-rest)} · <b>reste en stock ${tkQ(rest)}</b> · ${fmt(l.puTTC)} TTC l'unité</div>${hist}
-      ${devis||rest>0?`<div style="display:flex;gap:8px;margin-top:5px"><label style="font-size:11px;color:var(--mut)">Quantité<input class="tk-q" type="number" min="0" ${devis?'':`max="${rest}"`} data-tout="${devis?l.qte:rest}" step="any" inputmode="decimal" style="display:block;width:90px;padding:7px;border:1px solid var(--bdr);border-radius:6px"></label><label style="flex:1;font-size:11px;color:var(--mut)">Poste${tkDoute(l)?' <span style="color:#a15c00;font-weight:600">⚠️ à vérifier</span>':''}<select class="tk-p" onchange="tkPoAutre(this)" style="display:block;width:100%;padding:7px;border:1px solid var(--bdr);border-radius:6px;background:#fff;${tkDoute(l)?'border-color:#d9a441;':''}">${tkPoOpts(l.poste)}</select></label></div><div class="tk-px" style="font-size:12px;font-weight:600;margin-top:4px"></div>`:'<div class="dq-mut">Tout est utilisé.</div>'}
+      ${devis||rest>0?`<div style="display:flex;gap:8px;margin-top:5px"><label style="font-size:11px;color:var(--mut)">${devis?'Quantité à chiffrer':'À mettre sur ce chantier (max '+tkQ(rest)+')'}<input class="tk-q" placeholder="0" type="number" min="0" ${devis?'':`max="${rest}"`} data-tout="${devis?l.qte:rest}" step="any" inputmode="decimal" style="display:block;width:90px;padding:7px;border:1px solid var(--bdr);border-radius:6px"></label><label style="flex:1;font-size:11px;color:var(--mut)">Poste${tkDoute(l)?' <span style="color:#a15c00;font-weight:600">⚠️ à vérifier</span>':''}<select class="tk-p" onchange="tkPoAutre(this)" style="display:block;width:100%;padding:7px;border:1px solid var(--bdr);border-radius:6px;background:#fff;${tkDoute(l)?'border-color:#d9a441;':''}">${tkPoOpts(l.poste)}</select></label></div><div class="tk-px" style="font-size:12px;font-weight:600;margin-top:4px"></div>`:'<div class="dq-mut">Tout est utilisé.</div>'}
     </div>`;}).join('');
+  {const sm=tkTot(t),tl=t.totalLu,ok=tl&&Math.abs(tl-sm)<=0.05;document.getElementById('tk-rows').insertAdjacentHTML('beforeend',`<div class="dq-mut" style="margin-top:8px">Total des articles : <b>${fmt(sm)}</b>${tl?` · total lu sur le ticket : <b>${fmt(tl)}</b> ${ok?'✔':'<span style="color:#a15c00">⚠️ différent : un article manque ou est en trop, vérifiez</span>'}`:''}</div>`);}
   document.getElementById('tk-rows').insertAdjacentHTML('beforeend',`<button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="tkMore()">📷 Ajouter la suite du ticket (ticket long)</button>`);
   const sel='display:block;width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;margin:4px 0 10px';
   document.getElementById('tk-dest').innerHTML=tkCtx==='devis'
     ?`<label style="display:block;margin-top:10px;font-size:12px">Marge sur ces fournitures (%)<input id="tk-mg" type="number" value="0" min="0" style="${sel}"></label>`
-    :`<div style="margin:10px 0;font-size:12px">Dépense ajoutée au chantier <strong>${esc(chLbl(getC()))}</strong></div>`;
+    :`<div style="margin:10px 0;font-size:12px">Dépense ajoutée au chantier <strong>${esc(chLbl(getC()))}</strong></div><div id="tk-vis"></div>`;
+  if(tkCtx!=='devis')tkVisDraw();
   document.getElementById('tk-ok').textContent=tkCtx==='devis'?'Ajouter au devis':'Ajouter au chantier';
   oM('m-tk');tkPrix();}
+function tkVisMode(t){return t.shared==='all'?'all':(Array.isArray(t.shared)&&t.shared.length?'some':'own');}
+function tkVisDraw(){const t=tkList().find(x=>x.id===tkCur),el=document.getElementById('tk-vis');if(!t||!el)return;const m=tkVisMode(t),cc=getC(),oth=db.chantiers.filter(x=>x.id!==(t.cid||(cc&&cc.id)));
+  el.innerHTML=`<div style="margin:10px 0;font-size:12px"><div style="font-weight:600;margin-bottom:4px">Où ce ticket est-il visible ?</div>
+  <label style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="radio" name="tkv" style="width:auto" ${m==='own'?'checked':''} onchange="tkShare('own')"> Ce chantier seulement</label>
+  <label style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="radio" name="tkv" style="width:auto" ${m==='some'?'checked':''} onchange="tkShare('some')"> Ce chantier et d’autres…</label>
+  ${m==='some'?oth.map(x=>`<label style="display:flex;gap:6px;align-items:center;margin:2px 0 2px 22px"><input type="checkbox" style="width:auto" ${(t.shared||[]).includes(x.id)?'checked':''} onchange="tkShareC('${x.id}',this.checked)"> ${esc(chLbl(x))}</label>`).join('')||'<div class="dq-mut" style="margin-left:22px">Aucun autre chantier.</div>':''}
+  <label style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="radio" name="tkv" style="width:auto" ${m==='all'?'checked':''} onchange="tkShare('all')"> Tous les chantiers (stock général)</label></div>`;}
+function tkShare(m){const t=tkList().find(x=>x.id===tkCur);if(!t)return;t.shared=m==='all'?'all':(m==='some'?(Array.isArray(t.shared)?t.shared:[]):[]);if(m==='some'&&!t.shared.length){const cc=db.chantiers.find(x=>x.id!==(t.cid||getC()?.id));if(cc)t.shared.push(cc.id);}sv();tkVisDraw();tkRender();}
+function tkShareC(id,on){const t=tkList().find(x=>x.id===tkCur);if(!t)return;t.shared=Array.isArray(t.shared)?t.shared:[];t.shared=on?[...new Set([...t.shared,id])]:t.shared.filter(x=>x!==id);sv();tkRender();}
 function tkAll(){document.querySelectorAll('#tk-rows .tk-q').forEach(i=>i.value=i.dataset.tout);tkPrix();}
 // Montant affiché avant validation : le même calcul que celui qui sera enregistré
 function tkPrix(){const t=tkList().find(x=>x.id===tkCur);if(!t)return;const devis=tkCtx==='devis',mg=devis?1+(toNum(document.getElementById('tk-mg')?.value)||0)/100:1;let tot=0;
@@ -4577,6 +4597,7 @@ function tkApply(){const t=tkList().find(x=>x.id===tkCur);if(!t)return;
       n.produit={nom:l.des,ref:l.ref,fournisseur:t.fournisseur,prix:p};n.src='fournisseur';dq.lignes.push(n);u.devisId=dq.id;u.devisLineId=n.id;}
     if(c){const id=uid();posteOf(c,poste).lignes.push({id,desc:l.des,montant:r2(q*l.puTTC),date:t.date,type:'achat',source:t.fournisseur,note:'Ticket : '+tkQ(q)+' sur '+tkQ(l.qte)+' '+l.unite,quantite:q,unite:l.unite,tva:l.tva});u.cid=c.id;u.lineId=id;}
     (l.use=l.use||[]).push(u);});
+  if(!devis&&c&&!t.cid)t.cid=c.id;
   cM('m-tk');if(devis){dvRender();dvSave();}else{sv();renderDetail();}tkRender();
   notif('✅ '+picks.length+' article(s) ajouté(s)'+(devis?' au devis':' au chantier'));}
 async function tkUndo(lid,uidU){const t=tkList().find(x=>x.id===tkCur),l=t?.lignes.find(x=>x.id===lid),u=l?.use.find(x=>x.id===uidU);if(!u)return;
@@ -4589,7 +4610,7 @@ function nUsed(){const u=new Set();(db.devis||[]).forEach(d=>{const k=/^D(\d{4}-
 function nNext(){const y=new Date().getFullYear(),u=nUsed();let m=0;u.forEach(k=>{const[a,b]=k.split('-');if(+a===y)m=Math.max(m,+b);});return y+'-'+String(m+1).padStart(3,'0');}
 function chRef(c){const d=dvOfC(c),k=d&&/^D(\d{4}-\d+)$/.exec(d.num||'');if(k){c.ref='C'+k[1];return c.ref;}
   if(!/^C\d{4}-\d+$/.test(c.ref||''))c.ref='C'+nNext();return c.ref;}
-function chLbl(c){if(!c)return 'chantier supprimé';const d=dvOfC(c),cl=String(c.client||'').trim();return (cl||c.name)+' · '+chRef(c)+(cl?' · '+c.name:'');}
+function chLbl(c){if(!c)return 'chantier supprimé';const d=dvOfC(c),cl=String(c.client||'').trim();return (cl||c.name)+' · '+chRef(c)+(cl&&shKey(cl)!==shKey(c.name)?' · '+c.name:'');}
 function tkSim(a,b){if(!a||!b||a===b||a.id==='stock'||b.id==='stock')return false;const n=Math.max(a.lignes.length,b.lignes.length);if(!n)return false;let m=0;const used=new Set();
   a.lignes.forEach(l=>{const j=b.lignes.findIndex((x,i)=>!used.has(i)&&shKey(x.des)===shKey(l.des)&&Math.abs(x.qte-l.qte)<1e-6&&Math.abs(x.qte*x.puTTC-l.qte*l.puTTC)<=Math.max(0.02,0.02*l.qte*l.puTTC));if(j>=0){used.add(j);m++;}});
   return m>=Math.min(2,n)&&m/n>=0.6;}
@@ -4602,16 +4623,21 @@ function tkDupHtml(){const d=tkDups();if(!d)return '';const[a,b]=d,o=[a,b].sort(
 function tkTot(t){return r2(t.lignes.reduce((a,l)=>a+l.qte*l.puTTC,0));}
 function tkName(t){const f=String(t.fournisseur||'').trim();return (f&&!/^(ticket|stock)$/i.test(f)&&!/^\s*(electricite|plomberie|sanitaire|quincaillerie|outillage|jardin|peinture|carrelage|menuiserie|chauffage|bricolage|rayon)/i.test(f.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))?f:'Ticket du '+new Date(t.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
 function tkWhere(t){const n=new Set();t.lignes.forEach(l=>(l.use||[]).forEach(u=>{if(u.cid){const c=db.chantiers.find(x=>x.id===u.cid);if(c)n.add(chLbl(c).split(' · ').slice(0,2).join(' · '));}}));return[...n];}
-function tkRow(t){const n=t.lignes.filter(l=>tkRest(l)>0).length,des=t.lignes.slice(0,2).map(l=>String(l.des).toLowerCase()).join(', ')+(t.lignes.length>2?'…':''),w=tkWhere(t);
-  const st=n?`<b style="color:#8a5a00">📦 ${n} article${n>1?'s':''} à utiliser</b>`:'Rien à utiliser : tout est affecté'+(w.length?' ('+esc(w.slice(0,3).join(', '))+(w.length>3?'…':'')+')':'');
+function tkMig(){(db.tickets||[]).forEach(t=>{if(t.cid===undefined){const u=[].concat(...t.lignes.map(l=>l.use||[])).find(x=>x.cid);t.cid=u?u.cid:'';}});}
+function tkVis(t,c){if(!c)return !t.cid||t.shared==='all';return t.cid===c.id||t.shared==='all'||(Array.isArray(t.shared)&&t.shared.includes(c.id))||t.lignes.some(l=>(l.use||[]).some(u=>u.cid===c.id));}
+function tkUsedHere(t,c){return r2(t.lignes.reduce((a,l)=>a+(l.use||[]).filter(u=>u.cid===c.id).reduce((b,u)=>b+u.q*l.puTTC,0),0));}
+function tkRow(t,c){const n=t.lignes.filter(l=>tkRest(l)>0).length,des=t.lignes.slice(0,2).map(l=>String(l.des).toLowerCase()).join(', ')+(t.lignes.length>2?'…':''),w=tkWhere(t);
+  const ici=c?tkUsedHere(t,c):0;
+  const st=(ici>0?'Utilisé ici : '+fmt(ici)+' · ':'')+(n?`<b style="color:#8a5a00">📦 reste ${n} article${n>1?'s':''} disponible${n>1?'s':''} sur ce ticket</b>`:'plus rien de disponible'+(w.length&&!c?' ('+esc(w.slice(0,3).join(', '))+(w.length>3?'…':'')+')':''));
   return `<div class="pay-row"><span style="flex:1;min-width:0">${esc(tkName(t))}${/^Ticket du /.test(tkName(t))?'':' · '+new Date(t.date).toLocaleDateString('fr-FR')} · ${fmt(tkTot(t))}<div class="dq-mut">${esc(des)}</div><div class="dq-mut">${st}</div></span><button class="btn btn-s btn-sm" onclick="tkOpen('${t.id}',this.closest('#page-detail, #tab-mat')?'chantier':'devis')">Ouvrir</button><button class="ib" title="Retirer" onclick="tkDel('${t.id}')">✕</button></div>`;}
-function tkRender(){const L=(db.tickets||[]).filter(t=>!t.hidden),A=L.filter(t=>t.lignes.some(l=>tkRest(l)>0)),B=L.filter(t=>!A.includes(t));
-  const html=L.length?tkDupHtml()+`<details style="margin-top:10px" ${tkLO?'open':''} ontoggle="tkLO=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13px">📦 Stock : ${A.length} ticket${A.length>1?'s':''} à utiliser${B.length?' · '+B.length+' déjà affecté'+(B.length>1?'s':''):''}</summary>`
-    +(A.length?A.map(tkRow).join(''):'<div class="dq-mut" style="padding:8px 0">Rien en stock : tous vos tickets sont affectés.</div>')
-    +(B.length?`<details style="margin-top:6px"><summary class="dq-mut" style="cursor:pointer">Déjà affectés (${B.length})</summary>${B.map(tkRow).join('')}</details>`:'')+`</details>`:'';
-  document.querySelectorAll('.tk-list').forEach(e=>e.innerHTML=html);}
+function tkRender(){tkMig();
+  document.querySelectorAll('.tk-list').forEach(e=>{const inCh=!!e.closest('#page-detail, #tab-mat'),c=inCh?getC():((typeof dq!=='undefined'&&dq&&dq.chantierId)?db.chantiers.find(x=>x.id===dq.chantierId):null);
+    const L=(db.tickets||[]).filter(t=>!t.hidden&&tkVis(t,c)),A=L.filter(t=>t.lignes.some(l=>tkRest(l)>0)),B=L.filter(t=>!A.includes(t)),row=t=>tkRow(t,c);
+    e.innerHTML=L.length?(inCh?tkDupHtml():'')+`<details class="tk-fold" style="margin-top:10px" ${tkLO?'open':''} ontoggle="tkLO=this.open"><summary>🧾 <span>${c?'Tickets de ce chantier':'Tickets'} (${L.length})${A.length?'<small>'+A.length+' avec du reste</small>':''}</span><i>▾</i></summary>`
+      +(A.length?A.map(row).join(''):'<div class="dq-mut" style="padding:8px 0">Plus rien de disponible sur ces tickets.</div>')
+      +(B.length?`<details style="margin-top:6px"><summary class="dq-mut" style="cursor:pointer">Tickets épuisés (${B.length})</summary>${B.map(row).join('')}</details>`:'')+`</details>`:'';});}
 document.getElementById('fi-tk').addEventListener('change',e=>{const f=Array.from(e.target.files);e.target.value='';const ap=tkAppend;tkAppend=null;tkImport(f,ap);});
-Object.assign(window,{tkPick,tkOpen,tkAll,tkApply,tkUndo,tkDel});
+Object.assign(window,{tkPick,tkOpen,tkAll,tkApply,tkUndo,tkDel,tkShare,tkShareC,tkNoDup,tkClaim,invFil});
 // ═══ IMPORT D'UN DEVIS FOURNISSEUR ═══
 const FOURN_TOOL={name:'fournisseur',description:'Enregistre les articles lus sur le devis ou la facture du fournisseur.',input_schema:{type:'object',properties:{
   fournisseur:{type:'string'},date:{type:'string'},
@@ -4744,17 +4770,20 @@ function invUse(l){return(l.use||[]).slice().sort((a,b)=>a.at-b.at).map(u=>{cons
   if(u.manuel)return`<div class="dq-mut">✋ ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} retiré du stock${u.note?' · '+esc(u.note):''} <button class="ib" onclick="invUndo('${l.id}','${u.id}')">↩</button></div>`;
   if(u.cid)return`<div class="dq-mut">🔨 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} utilisé · chantier ${esc(c?chLbl(c):'supprimé')}</div>`;
   return`<div class="dq-mut">📄 ${invFr(u.at)} · ${tkQ(u.q)} ${esc(l.unite)} chiffré · devis ${d?esc(d.num):'?'} (non retiré du stock)</div>`;}).join('');}
-const invOp=new Set();
+const invOp=new Set();let invF='all';
+function invFil(f){invF=f;renderInv();}
+function tkClaim(id){const t=tkList().find(x=>x.id===id);if(!t)return;uiPrompt('Rattacher ce ticket à quel chantier ? Tapez son numéro (ex. '+(db.chantiers[0]?chRef(db.chantiers[0]):'C2026-001')+') ou son nom.','').then(v=>{v=shKey(v||'');if(!v)return;const c=db.chantiers.find(x=>shKey(chRef(x))===v||shKey(x.name).includes(v)||shKey(x.client||'').includes(v));if(!c){notif('⚠️ Chantier introuvable');return;}t.cid=c.id;sv();renderInv();tkRender();notif('✅ Ticket rattaché à '+chLbl(c));});}
 function invT(k,o){if(o)invOp.add(k);else invOp.delete(k);}
 function renderInv(){const el=document.getElementById('inv-body');if(!el)return;const all=document.getElementById('inv-all').checked,q=shKey(document.getElementById('inv-q').value||'');
-  let R=[];tkList().forEach(t=>t.lignes.forEach(l=>R.push({t,l,rest:tkRest(l),po:(l.poste&&l.poste!=='Stock'?l.poste:(l.poste==='Stock'?'Stock manuel':'Sans poste'))})));
-  const sm=document.getElementById('inv-sum');if(sm)sm.innerHTML='';
+  tkMig();let R=[];tkList().filter(t=>invF==='all'||(invF==='none'?!t.cid&&t.shared!=='all':invF==='gen'?t.shared==='all':tkVis(t,db.chantiers.find(x=>x.id===invF)))).forEach(t=>t.lignes.forEach(l=>R.push({t,l,rest:tkRest(l),po:(l.poste&&l.poste!=='Stock'?l.poste:(l.poste==='Stock'?'Stock manuel':'Sans poste'))})));
+  const sm=document.getElementById('inv-sum');if(sm){const chip=(k,lbl)=>`<button type="button" class="btn ${invF===k?'btn-p':'btn-s'} btn-sm" style="margin:0 4px 4px 0" onclick="invFil('${k}')">${esc(lbl)}</button>`;
+    sm.innerHTML=chip('all','Tous')+db.chantiers.filter(c=>tkList().some(t=>!t.hidden&&tkVis(t,c))).map(c=>chip(c.id,(c.client||c.name)+' · '+chRef(c))).join('')+(tkList().some(t=>!t.hidden&&t.shared==='all')?chip('gen','Stock général'):'')+(tkList().some(t=>!t.hidden&&!t.cid&&t.shared!=='all')?chip('none','Sans chantier'):'');}
   const G={};R.forEach(x=>{const k=shKey(x.po)||'sans';(G[k]=G[k]||{name:x.po,all:[],vis:[]}).all.push(x);});
   R.forEach(x=>{if((all||x.rest>0.0005)&&(!q||shKey([x.l.des,x.l.ref,x.l.four||x.t.fournisseur].join(' ')).includes(q)))G[shKey(x.po)||'sans'].vis.push(x);});
   const gs=Object.keys(G).filter(k=>G[k].vis.length||(!q&&G[k].all.length)).sort((a,b)=>G[a].name.localeCompare(G[b].name,'fr'));
   const card=({t,l,rest})=>{const pct=l.qte>0?Math.max(0,Math.min(100,rest/l.qte*100)):0,done=rest<=0.0005,bar=pct<=50?'var(--ylw,#c58a00)':'var(--grn,#2e7d32)',pu=l.puTTC>0?l.puTTC:0;
     return`<div style="background:var(--sur,#fff);border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(l.des)}</div>
-      <div class="dq-mut">${esc([l.ref?'réf. '+l.ref:'',l.four||t.fournisseur].filter(Boolean).join(' · '))} · acheté le ${D8(l.date||t.date)}${pu?' · '+fmt(pu)+' TTC l’unité':''}</div></div>
+      <div class="dq-mut">${esc([l.ref?'réf. '+l.ref:'',l.four||t.fournisseur].filter(Boolean).join(' · '))} · ${t.shared==='all'?'stock général':(t.cid?'🏗 '+esc(chLbl(db.chantiers.find(x=>x.id===t.cid)).split(' · ').slice(0,2).join(' · ')):'sans chantier')}${t.cid||t.shared==='all'||t.id==='stock'?'':` <a href="#" style="color:var(--blu)" onclick="tkClaim('${t.id}');return false">Rattacher à un chantier</a>`} · acheté le ${D8(l.date||t.date)}${pu?' · '+fmt(pu)+' TTC l’unité':''}</div></div>
       <div style="text-align:right;white-space:nowrap;font-weight:600"><span class="dq-mut">Reste</span> ${tkQ(rest)} <span class="dq-mut">sur ${tkQ(l.qte)} ${esc(l.unite)} achetés</span>${done?'<br><span class="badge b-neu">Tout utilisé</span>':''}</div></div>
       <div style="height:5px;border-radius:3px;background:var(--s2);overflow:hidden;margin:7px 0"><div style="height:100%;width:${pct}%;background:${bar}"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px" class="dq-mut"><span>${pu?'Acheté pour '+fmt(r2(l.qte*pu))+' · reste pour '+fmt(r2(rest*pu)):'Prix inconnu'}</span><span>${done?'':`<a href="#" style="color:var(--mut)" onclick="invAdj('${t.id}','${l.id}');return false">✋ Ajuster</a>`}${t.id==='stock'?` <button class="ib del" title="Retirer du stock" onclick="invDel('${l.id}')">✕</button>`:''}</span></div>
@@ -4811,10 +4840,11 @@ function rubLots(){return [...new Set(prixL().filter(p=>!p.hon).map(p=>p.lot))];
 function rubCur(p){const L=rubLots();if(p.rub==='__autres')return '';if(p.rub&&L.includes(p.rub))return p.rub;const m=shMatch(p.nom,L.map(n=>({name:n})));return m?m.name:'';}
 function rubOpts(p){const cur=rubCur(p);return `<option value="__autres" ${cur?'':'selected'}>📂 Autres produits</option>`+rubLots().map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>📂 ${esc(l)}</option>`).join('');}
 function shSetRub(id,v){const p=shData().prods.find(x=>x.id===id);if(!p)return;p.rub=v;sv();pdOpen=v==='__autres'?'Autres produits':v;shList();notif('✅ Produit classé dans '+(v==='__autres'?'Autres produits':v));}
-function fourLbl(p){if(p.fl)return p.fl;let d=String(p.designation||'').trim();
-  if(/^pose d(e|u|es|\')\s*/i.test(d)){d=d.replace(/^pose d(e|u|es|\')\s*/i,'').replace(/\s+au sol$/i,' de sol').replace(/\s+\(lames\)$/i,' (lames)');d=d.charAt(0).toUpperCase()+d.slice(1);}
-  else if(/^(préparation|peinture|dépose)/i.test(d)){d=d.replace(/^peinture\s+(murs|plafond)/i,(m,x)=>'Peinture '+x);}
-  return d;}
+const FOUR_L={"Protection des sols et des meubles": "Bâches et films de protection", "Évacuation des gravats en déchetterie": "Sacs et bennes à gravats", "Nettoyage de fin de chantier": "Produits de nettoyage", "Dépose de baignoire ou receveur": "Sacs et consommables : baignoire, receveur", "Dépose de WC ou lavabo": "Sacs et consommables : WC, lavabo", "Dépose de carrelage sol ou mur": "Sacs et consommables : carrelage", "Dépose d'une cuisine": "Sacs et consommables : cuisine", "Préparation des murs (rebouchage, ponçage)": "Enduit, bande à joint et abrasifs", "Peinture murs, impression + 2 couches": "Peinture et sous-couche pour murs", "Peinture plafond, impression + 2 couches": "Peinture et sous-couche pour plafond", "Peinture d'une porte (2 faces)": "Peinture et laque pour porte", "Pose de papier peint": "Papier peint et colle", "Ragréage du sol": "Ragréage (sacs)", "Pose de carrelage au sol": "Carrelage de sol, colle et joints", "Pose de faïence murale": "Faïence murale, colle et joints", "Pose de parquet stratifié": "Parquet stratifié et sous-couche", "Pose de parquet contrecollé": "Parquet contrecollé", "Pose de sol vinyle (lames)": "Lames de sol vinyle", "Pose de plinthes": "Plinthes", "Cloison en plaques de plâtre": "Plaques de plâtre, rails et montants", "Doublage isolant collé": "Panneaux de doublage isolant", "Faux plafond en plaques de plâtre": "Plaques, fourrures et suspentes", "Pose WC suspendu avec bâti-support": "WC suspendu et bâti-support", "Pose WC à poser": "WC à poser", "Pose meuble vasque avec mitigeur": "Meuble vasque et mitigeur", "Pose receveur et paroi de douche": "Receveur et paroi de douche", "Création douche à l'italienne (étanchéité, siphon)": "Étanchéité, siphon et caniveau", "Pose de baignoire": "Baignoire", "Remplacement d'un mitigeur": "Mitigeur", "Pose chauffe-eau électrique 200 L": "Chauffe-eau électrique 200 L", "Pose radiateur sèche-serviettes": "Radiateur sèche-serviettes", "Pose prise de courant": "Prise de courant (appareillage)", "Pose interrupteur": "Interrupteur (appareillage)", "Création point lumineux": "Câble, boîte et appareillage d'éclairage", "Prise spécialisée 32 A (plaque de cuisson)": "Prise 32 A, câble et disjoncteur", "Remplacement tableau électrique": "Tableau électrique et disjoncteurs", "Pose bloc-porte intérieur": "Bloc-porte intérieur", "Pose cuisine équipée": "Meubles de cuisine", "Pose plan de travail": "Plan de travail"};
+const fkey=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+const FOUR_K=Object.fromEntries(Object.entries(FOUR_L).map(([k,v])=>[fkey(k),v]));
+function fourLbl(p){if(p.fl)return p.fl;const d=String(p.designation||'').trim(),m=FOUR_K[fkey(d)];if(m)return m;
+  const g=d.replace(/^(pose|remplacement|création|creation|dépose|depose)\s+(de |d'|du |des |d’|un |une )?/i,'');return g.charAt(0).toUpperCase()+g.slice(1);}
 function shGroups(L,card){const P=prixL().filter(p=>!p.hon),lots=[...new Set(P.map(p=>p.lot))],q=((document.getElementById('pd-q')||{}).value||'').trim(),G={};lots.forEach(l=>G[l]=[]);G['Autres produits']=[];
   L.forEach(p=>{const m=p.rub==='__autres'?null:p.rub&&G[p.rub]?{name:p.rub}:shMatch(p.nom,lots.map(n=>({name:n})));(G[m?m.name:'Autres produits']).push(p);});
   const fi=(p,g)=>`<input type="number" step="0.01" value="${p.fo[g]}" onchange="prixSet('${p.id}','fo','${g}',this.value)" style="width:100%;padding:6px 4px;border:1px solid var(--bdr);border-radius:6px;text-align:center">`;
