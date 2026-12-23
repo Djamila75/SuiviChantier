@@ -438,7 +438,8 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .h-btn{background:#fff;color:#1A1714;border:1px solid #1A1714;border-radius:8px;height:34px;padding:0 10px;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 .h-btn:hover{background:#FFEB99}
 .h-new{background:#FFEB99}
-@media screen and (min-width:701px){#listEl .c-card{padding-right:52px}}
+#listEl .c-card{padding-right:52px}
+@media screen and (max-width:700px){#listEl .c-card{padding-right:18px;flex-wrap:wrap}#listEl .c-inf{min-width:0;padding-right:28px}#listEl .c-bgt{flex-basis:100%}}
 @media screen and (max-width:420px){header .logo{font-size:19px;padding:7px 9px}.h-btn{font-size:12px;padding:0 7px}#hList{gap:5px}header{padding-left:10px;padding-right:10px}}
 #page-list .empty{padding:32px 0 24px}
 #page-list.active:has(.empty) #rappels:empty{display:none}#page-list .empty .ei{display:none}
