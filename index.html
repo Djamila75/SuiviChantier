@@ -481,6 +481,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .mt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.mt-row>div{flex:1;cursor:pointer}
 .mt-l{border:1px solid var(--bdr);border-radius:10px;padding:8px;margin-bottom:8px}.mt-l input,.mt-l select{width:100%;margin-bottom:6px}
 .mt-l3{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mt-l3 label{font-size:11px;color:var(--mut)}
+.mt-o{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .mt-l1{display:flex;gap:6px;align-items:flex-start}.mt-l2{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:6px}.mt-l2 label{font-size:11px;color:var(--mut)}.mt-lt{text-align:right;font-weight:700}
 .mt-tot{margin-top:10px}.mt-tot>div{display:flex;justify-content:space-between}.mt-tot .b{font-weight:800;font-size:17px}
 .mt-chk{display:flex;gap:8px;align-items:center;padding:4px 0}.mt-chk input{width:auto}
@@ -4970,7 +4971,7 @@ const MT_T={
  'Extérieur':[['Surface du terrain','Type d’entretien','Fréquence'],['Entretien','Évacuation des déchets','Produits']],
  'Installation':[['Personnes à installer','Ville d’arrivée','Meubles à prévoir'],['Accompagnement','Ameublement','Démarches']],
  'Déménagement':[['Adresse d’arrivée','Volume en m³','Étage et ascenseur'],['Transport','Manutention','Emballage']]};
-const MT_OUT=[['shop','Mes achats'],['fact','Factures'],['grille','Mes tarifs']];
+const MT_OUT=[['fact','Factures'],['grille','Prix et stock']];
 let mtCur=null;
 const mtOther=()=>!!(db.metier&&db.metier!==BTP&&MT_T[db.metier]);
 const mtNum=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0;};
@@ -4994,21 +4995,30 @@ const MT_P={ // [prestations [nom, unité], catégories d'achats, stock utile]
 function mtTarifL(){db.tarifs=db.tarifs||{};return db.tarifs[db.metier]||(db.tarifs[db.metier]=MT_P[db.metier][0].map(([nom,unite])=>({id:uid(),nom,unite,pu:''})));}
 function mtAchL(){db.achats=db.achats||{};return db.achats[db.metier]||(db.achats[db.metier]=[]);}
 const mtIn=(v,f,ph,x='')=>`<input value="${esc(v)}" placeholder="${ph}" oninput="${f}" onchange="sv()" ${x}>`;
-function mtTarifs(){const L=mtTarifL();
-  document.getElementById('page-mtg').innerHTML=`<div class="list-hdr"><div class="pg-title">Mes tarifs</div></div><div class="dq-mut" style="margin-bottom:10px">${esc(db.metier)} · vos prix HT. Ils se reportent dans vos nouveaux devis.</div>`+
-  L.map((t,k)=>`<div class="mt-l"><div class="mt-l1">${mtIn(t.nom,`mtTarifL()[${k}].nom=this.value`,'Prestation')}<button class="ib del" title="Supprimer" onclick="mtSuppr(mtTarifL(),${k},mtTarifs)">✕</button></div><div class="mt-l3"><label>Unité${mtIn(t.unite,`mtTarifL()[${k}].unite=this.value`,'heure, m²…')}</label><label>Prix HT${mtIn(t.pu,`mtTarifL()[${k}].pu=this.value`,'0,00','inputmode="decimal"')}</label></div></div>`).join('')+
-  `<button class="btn btn-s btn-sm" onclick="mtTarifL().push({id:uid(),nom:'',unite:'',pu:''});sv();mtTarifs()">+ Ajouter une prestation</button>`;
+const MT_LIB={'Ménage':'Produits et matériel','Photo & vidéo':'Matériel','Tech & Web':'Logiciels et matériel','Livraison & Mobilité':'Véhicule et frais','Conciergerie':'Accueil et consommables','Linge':'Produits et linge','Maintenance':'Pièces et outillage','Fabrication & Artisanat':'Matières et outillage','Fournisseurs & Fabricants':'Matières et composants','Grossiste & Import':'Marchandises','Extérieur':'Végétaux et produits','Installation':'Fournitures','Déménagement':'Cartons et matériel'};
+let mtOng='presta';
+function mtAller(o){mtOng=o;mtTarifs();}
+function mtListe(cle){db[cle]=db[cle]||{};return db[cle][db.metier]||(db[cle][db.metier]=[]);}
+function mtTarifs(){const [,cats,stock]=MT_P[db.metier];
+  const O=[['presta','Prestations'],['achats',MT_LIB[db.metier]],...(stock?[['stock','Stock']]:[]),['four','Fournisseurs'],['avis','Bons plans / À éviter']];
+  if(!O.some(o=>o[0]===mtOng))mtOng='presta';
+  const x=(L,k)=>`<button class="ib del" title="Supprimer" onclick="mtSuppr(${L},${k},mtTarifs)">✕</button>`;
+  const champ=(L,k,p,v,ph,att='')=>mtIn(v,`${L}[${k}].${p}=this.value`,ph,att);
+  const plus=(L,obj,txt)=>`<button class="btn btn-s btn-sm" onclick="${L}.push(${obj});sv();mtTarifs()">+ ${txt}</button>`;
+  let c='';
+  if(mtOng==='presta'){const L='mtTarifL()';c=mtTarifL().map((t,k)=>`<div class="mt-l"><div class="mt-l1">${champ(L,k,'nom',t.nom,'Prestation')}${x(L,k)}</div><div class="mt-l3"><label>Unité${champ(L,k,'unite',t.unite,'heure, m²…')}</label><label>Prix HT${champ(L,k,'pu',t.pu,'0,00','inputmode="decimal"')}</label></div></div>`).join('')+plus(L,"{id:uid(),nom:'',unite:'',pu:''}",'Ajouter une prestation');}
+  if(mtOng==='achats'){const L='mtAchL()';c=cats.map((cat,ci)=>`<div class="mt-g">${esc(cat)}</div>`+mtAchL().map((a,k)=>a.cat!==cat?'':`<div class="mt-l"><div class="mt-l1">${champ(L,k,'nom',a.nom,'Article')}${x(L,k)}</div>${champ(L,k,'fourn',a.fourn,'Fournisseur')}<div class="mt-l3"><label>Référence${champ(L,k,'ref',a.ref,'')}</label><label>Prix HT${champ(L,k,'pu',a.pu,'0,00','inputmode="decimal"')}</label></div></div>`).join('')+`<button class="btn btn-s btn-sm" onclick="mtArticle(${ci})">+ Ajouter un article</button>`).join('');}
+  if(mtOng==='stock'){c=mtAchL().filter(a=>a.nom).length?mtAchL().map((a,k)=>!a.nom?'':`<div class="mt-l"><b>${esc(a.nom)}</b><div class="mt-l3"><label>En stock${champ('mtAchL()',k,'stock',a.stock,'0','inputmode="decimal"')}</label><label>Alerte sous${champ('mtAchL()',k,'mini',a.mini||'','0','inputmode="decimal"')}</label></div>${a.mini&&+a.stock<=+a.mini?'<div style="color:#b3261e;font-size:12px">À racheter</div>':''}</div>`).join(''):`<div class="dq-mut">Ajoutez d’abord vos articles dans « ${esc(MT_LIB[db.metier])} ».</div>`;}
+  if(mtOng==='four'){const L="mtListe('fours')";c=mtListe('fours').map((f,k)=>`<div class="mt-l"><div class="mt-l1">${champ(L,k,'nom',f.nom,'Nom')}${x(L,k)}</div><div class="mt-l3"><label>Téléphone${champ(L,k,'tel',f.tel,'','inputmode="tel"')}</label><label>Site ou e-mail${champ(L,k,'site',f.site,'')}</label></div></div>`).join('')+plus(L,"{nom:'',tel:'',site:''}",'Ajouter un fournisseur');}
+  if(mtOng==='avis'){const L="mtListe('avis')";c=mtListe('avis').map((v,k)=>`<div class="mt-l"><div class="mt-l1">${champ(L,k,'nom',v.nom,'Fournisseur, produit, outil…')}${x(L,k)}</div><select onchange="${L}[${k}].avis=this.value;sv()"><option value="bon"${v.avis==='bon'?' selected':''}>⭐ Bon plan</option><option value="non"${v.avis==='non'?' selected':''}>⛔ À éviter</option></select>${champ(L,k,'note',v.note,'Pourquoi ?')}</div>`).join('')+plus(L,"{nom:'',avis:'bon',note:''}",'Ajouter un avis');}
+  document.getElementById('page-mtg').innerHTML=`<div class="list-hdr"><div class="pg-title">Prix et stock</div></div><div class="dq-mut" style="margin-bottom:10px">${esc(db.metier)} · vos prix HT, reportés dans vos devis.</div><div class="mt-o">${O.map(([k,n])=>`<button class="btn btn-sm ${k===mtOng?'btn-p':'btn-s'}" onclick="mtAller('${k}')">${esc(n)}</button>`).join('')}</div>`+c;
   mtPage('mtg','grille');}
-function mtAchats(){const L=mtAchL(),[,cats,stock]=MT_P[db.metier],F=[...new Set(L.map(a=>a.fourn).filter(Boolean))];
-  document.getElementById('page-mach').innerHTML=`<div class="list-hdr"><div class="pg-title">Mes achats</div></div><div class="dq-mut" style="margin-bottom:10px">${esc(db.metier)} · vos fournisseurs, vos articles${stock?' et votre stock':''}.</div><datalist id="mt-four">${F.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>`+
-  cats.map((c,ci)=>`<div class="mt-g">${esc(c)}</div>`+L.map((a,k)=>a.cat!==c?'':`<div class="mt-l"><div class="mt-l1">${mtIn(a.nom,`mtAchL()[${k}].nom=this.value`,'Article')}<button class="ib del" title="Supprimer" onclick="mtSuppr(mtAchL(),${k},mtAchats)">✕</button></div>${mtIn(a.fourn,`mtAchL()[${k}].fourn=this.value`,'Fournisseur','list="mt-four"')}<div class="${stock?'mt-l2':'mt-l3'}"><label>Référence${mtIn(a.ref,`mtAchL()[${k}].ref=this.value`,'')}</label><label>Prix HT${mtIn(a.pu,`mtAchL()[${k}].pu=this.value`,'0,00','inputmode="decimal"')}</label>${stock?`<label>En stock${mtIn(a.stock,`mtAchL()[${k}].stock=this.value`,'0','inputmode="decimal"')}</label>`:''}</div></div>`).join('')+`<button class="btn btn-s btn-sm" onclick="mtArticle(${ci})">+ Ajouter un article</button>`).join('');
-  mtPage('mach','shop');}
-function mtArticle(ci){mtAchL().push({id:uid(),cat:MT_P[db.metier][1][ci],nom:'',fourn:'',ref:'',pu:'',stock:''});sv();mtAchats();}
+function mtArticle(ci){mtAchL().push({id:uid(),cat:MT_P[db.metier][1][ci],nom:'',fourn:'',ref:'',pu:'',stock:''});sv();mtTarifs();}
 async function mtSuppr(L,k,redessine){if(!await uiConfirm('Supprimer cette ligne ?',{ok:'Supprimer'}))return;L.splice(k,1);sv();redessine();}
 function mtDepuis(id){const t=mtTarifL().find(x=>x.id===id);if(!t)return;mtCur.lignes.push({nom:t.nom,detail:t.unite?'Unité : '+t.unite:'',qte:'1',pu:t.pu,tva:20});mtForm();}
 function mtApply(){
   const o=mtOther();trashSync();document.body.classList.toggle('hors-btp',o);
-  const off=db.masque||[];[['shop','Shopping pro','Mes achats'],['grille','Prix et stock','Mes tarifs']].forEach(([p,a,b])=>{const e=document.querySelector('#bnav [data-p="'+p+'"]');if(e)e.lastChild.textContent=o?b:a;});MT_OUT.forEach(([p])=>{const b=document.querySelector('#bnav [data-p="'+p+'"]');if(b)b.style.display=o&&off.includes(p)?'none':'';});
+  const off=db.masque||[];{const e=document.querySelector('#bnav [data-p=shop]');if(e)e.style.display=o?'none':'';}MT_OUT.forEach(([p])=>{const b=document.querySelector('#bnav [data-p="'+p+'"]');if(b)b.style.display=o&&off.includes(p)?'none':'';});
 }
 function mtPage(id,onglet){dictStop();cId=null;document.getElementById('hR').innerHTML='';mtApply();showPg(id);document.getElementById('hList').style.display='none';
   if(id!=='metier'){const n=onglet||'devis';document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));}}
@@ -5068,7 +5078,7 @@ function mtTool(p,on){db.masque=(db.masque||[]).filter(x=>x!==p);if(!on)db.masqu
  const l=document.querySelector('header .logo');l.style.cursor='pointer';l.title='Choisir mon métier';l.onclick=()=>mtHome();}
 {const _nav=nav,_home=goHome,_list=renderList,_auth=authEnter,_tr=trashSync;
  trashSync=function(){_tr();if(!mtOther())return;const n=mtBin().length;document.getElementById('hTrashN').textContent=n?' '+n:'';document.getElementById('tr-body').innerHTML=mtBinHtml();};
- nav=function(p){mtApply();if(mtOther()&&(p==='devis'||p==='list')){document.getElementById('accMenu')?.classList.remove('open');return mtList();}if(mtOther()&&(p==='grille'||p==='shop')){document.getElementById('accMenu')?.classList.remove('open');return p==='shop'?mtAchats():mtTarifs();}_nav(p);if(p==='reg')mtReg();};
+ nav=function(p){mtApply();if(mtOther()&&(p==='devis'||p==='list')){document.getElementById('accMenu')?.classList.remove('open');return mtList();}if(mtOther()&&(p==='grille'||p==='shop')){document.getElementById('accMenu')?.classList.remove('open');if(p==='shop')mtOng='achats';return mtTarifs();}_nav(p);if(p==='reg')mtReg();};
  goHome=function(){if(mtOther())return mtList();_home();};
  // Après une synchronisation, afficher l'écran du métier enregistré.
  renderList=function(){_list();mtApply();if(mtOther()&&['list','metier'].includes(curPg))mtList();};
