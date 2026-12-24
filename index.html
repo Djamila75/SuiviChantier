@@ -481,6 +481,7 @@ header .back-btn,header .back-btn:hover{background:#1A1714}
 .mt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.mt-row>div{flex:1;cursor:pointer}
 .mt-l{border:1px solid var(--bdr);border-radius:10px;padding:8px;margin-bottom:8px}.mt-l input,.mt-l select{width:100%;margin-bottom:6px}
 .mt-l3{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mt-l3 label{font-size:11px;color:var(--mut)}
+.mt-ph{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mt-ph>div{position:relative}.mt-ph img{width:72px;height:72px;object-fit:cover;border-radius:6px}.mt-ph .ib{position:absolute;top:-6px;right:-6px;background:#fff;border-radius:50%}
 .mt-o{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .mt-l1{display:flex;gap:6px;align-items:flex-start}.mt-l2{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:6px}.mt-l2 label{font-size:11px;color:var(--mut)}.mt-lt{text-align:right;font-weight:700}
 .mt-tot{margin-top:10px}.mt-tot>div{display:flex;justify-content:space-between}.mt-tot .b{font-weight:800;font-size:17px}
@@ -5029,20 +5030,52 @@ function mtList(){const L=(db.dm||[]).filter(d=>d.metier===db.metier);
    (L.length?L.map(d=>`<div class="card mt-row"><div onclick="mtOpen('${d.id}')"><b>${esc(d.num)} · ${esc(d.client||'Sans client')}</b><div class="dq-mut">${new Date(d.date).toLocaleDateString('fr-FR')} · ${fmt(mtTot(d).ttc)} TTC</div></div><button class="ib del" title="Supprimer" onclick="mtDel('${d.id}')">✕</button></div>`).join(''):'<div class="card empty">Aucun devis pour l’instant.</div>');
   mtPage('md');}
 function mtNew(){const t=MT_T[db.metier],n=(db.dm||[]).reduce((m,d)=>Math.max(m,+String(d.num).split('-')[2]||0),0)+1;
-  mtCur={id:uid(),num:'D-'+new Date().getFullYear()+'-'+String(n).padStart(3,'0'),date:tod(),metier:db.metier,client:'',adresse:'',details:'',vals:{},champs:[...t[0]],lignes:t[1].map(x=>({nom:x,detail:'',qte:'1',pu:mtTarifL().find(y=>y.nom===x)?.pu||'',tva:20}))};mtForm();}
+  mtCur={id:uid(),num:'D-'+new Date().getFullYear()+'-'+String(n).padStart(3,'0'),date:tod(),metier:db.metier,client:'',mail:'',tel:'',adresse:'',details:'',demande:'',photos:[],vals:{},champs:[...t[0]],lignes:t[1].map(x=>({nom:x,detail:'',qte:'1',pu:mtTarifL().find(y=>y.nom===x)?.pu||'',tva:20}))};mtForm();}
 function mtOpen(id){const d=(db.dm||[]).find(x=>x.id===id);if(!d)return;mtCur=JSON.parse(JSON.stringify(d));mtForm();}
 function mtForm(){const d=mtCur,fr=mtFranchise(),i=(v,f,ph,extra='')=>`<input value="${esc(v)}" placeholder="${ph}" oninput="${f}" ${extra}>`;
   document.getElementById('page-mdf').innerHTML=`<div class="list-hdr"><div class="pg-title">${esc(d.num)}</div><button class="btn btn-s btn-sm" onclick="mtList()">← Mes devis</button></div>
+  <div class="card"><div class="card-title">Client</div>
+    <div class="fg"><label>Nom</label>${i(d.client,`mtCur.client=this.value`,'Nom du client','list="mt-cl" onchange="mtClient()"')}<datalist id="mt-cl">${[...new Set((db.dm||[]).map(x=>x.client).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+    <div class="fg"><label>E-mail</label>${i(d.mail||'',`mtCur.mail=this.value`,'client@exemple.fr','type="email" inputmode="email"')}</div>
+    <div class="fg"><label>Téléphone</label>${i(d.tel||'',`mtCur.tel=this.value`,'06…','type="tel"')}</div>
+    <div class="fg"><label>Adresse</label>${i(d.adresse,`mtCur.adresse=this.value`,'Ville ou adresse')}</div></div>
+  <div class="card"><div class="card-title">Décrire le travail</div>
+    <textarea id="mt-dem" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Ex. : ménage de 80 m² deux fois par mois, plus 6 fenêtres" oninput="mtCur.demande=this.value">${esc(d.demande||'')}</textarea>
+    <div class="mt-o" style="margin-top:8px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('mt-dem',this)">🎤 Dicter</button><label class="btn btn-s btn-sm">📷 Photo ou dessin<input type="file" accept="image/*" multiple hidden onchange="mtPhotos(this)"></label></div>
+    ${(d.photos||[]).length?`<div class="mt-ph">${d.photos.map((p,k)=>`<div><img src="data:image/jpeg;base64,${p}" alt="Photo ${k+1}"><button class="ib del" title="Retirer la photo" onclick="mtCur.photos.splice(${k},1);mtForm()">✕</button></div>`).join('')}</div>`:''}
+    <button class="btn btn-p btn-sm" id="mt-ia" onclick="mtIA()">✨ Préparer les lignes avec l’IA</button><div class="dq-mut">Vos tarifs sont repris. Vérifiez chaque ligne avant d’envoyer.</div></div>
   <div class="card"><div class="card-title">Articles et prix</div>${d.lignes.map((l,k)=>`<div class="mt-l"><div class="mt-l1">${i(l.nom,`mtL(${k},'nom',this.value)`,'Article ou prestation')}<button class="ib del" title="Supprimer la ligne" onclick="mtCur.lignes.splice(${k},1);mtForm()">✕</button></div>${i(l.detail,`mtL(${k},'detail',this.value)`,'Détail (facultatif)')}
     <div class="mt-l2"><label>Qté${i(l.qte,`mtL(${k},'qte',this.value)`,'0','inputmode="decimal"')}</label><label>Prix unitaire HT${i(l.pu,`mtL(${k},'pu',this.value)`,'0,00','inputmode="decimal"')}</label><label>TVA<select onchange="mtL(${k},'tva',+this.value)" ${fr?'disabled':''}>${[20,10,5.5,0].map(t=>`<option value="${t}" ${(fr?0:l.tva)===t?'selected':''}>${String(t).replace('.',',')} %</option>`).join('')}</select></label></div><div class="mt-lt" id="mt-lt${k}"></div></div>`).join('')}
     <button class="btn btn-s btn-sm" onclick="mtCur.lignes.push({nom:'',detail:'',qte:'1',pu:'',tva:20});mtForm()">+ Ajouter une ligne</button> <select onchange="mtDepuis(this.value)" style="margin-top:6px;max-width:100%"><option value="">+ Depuis mes tarifs…</option>${mtTarifL().filter(t=>t.nom).map(t=>`<option value="${t.id}">${esc(t.nom)}${t.pu?' · '+esc(t.pu)+' €':''}</option>`).join('')}</select><div id="mt-tot"></div></div>
   <div class="card"><div class="card-title">La demande du client</div>
-    <div class="fg"><label>Client</label>${i(d.client,`mtCur.client=this.value`,'Nom du client')}</div><div class="fg"><label>Adresse</label>${i(d.adresse,`mtCur.adresse=this.value`,'Ville ou adresse')}</div>
     ${d.champs.map((c,k)=>`<div class="fg"><label>${esc(c)}</label>${i(d.vals[c]||'',`mtCur.vals[mtCur.champs[${k}]]=this.value`,'')}</div>`).join('')}
     <button class="btn btn-s btn-sm" onclick="mtChamp()">+ Ajouter une rubrique</button>
     <div class="fg" style="margin-top:10px"><label>Précisions</label><textarea id="mt-det" rows="3" oninput="mtCur.details=this.value">${esc(d.details)}</textarea><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('mt-det',this)">🎤 Dicter</button></div></div>
-  <div class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn btn-p" onclick="mtSave()">💾 Enregistrer</button><button class="btn btn-s" onclick="mtPdf()">📄 Voir / télécharger le PDF</button></div>`;
+  <div class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn btn-p" onclick="mtSave()">💾 Enregistrer</button><button class="btn btn-s" onclick="mtPdf()">📄 Voir / télécharger le PDF</button><button class="btn btn-s" onclick="mtEnvoyer()">✉️ Envoyer au client</button></div>`;
   mtCalc();mtPage('mdf');}
+function mtClient(){const x=(db.dm||[]).find(x=>x.client===mtCur.client&&x.id!==mtCur.id);if(!x)return;for(const k of ['mail','tel','adresse'])if(!mtCur[k]&&x[k])mtCur[k]=x[k];mtForm();}
+async function mtPhotos(input){const d=mtCur;d.photos=d.photos||[];for(const f of [...input.files]){if(d.photos.length>=4){notif('⚠️ 4 photos maximum par devis');break;}try{d.photos.push((await shrinkP(f,900,0.6)).d);}catch(e){notif('⚠️ Photo illisible');}}if(mtCur===d)mtForm();}
+// L'IA propose des lignes ; les prix viennent uniquement de « Mes tarifs », jamais d'elle.
+async function mtIA(){dictStop();const d=mtCur,txt=(d.demande||'').trim(),ph=d.photos||[];
+  if(!txt&&!ph.length){notif('Décrivez le travail ou ajoutez une photo');return;}
+  const b=document.getElementById('mt-ia');b.disabled=true;b.textContent='⏳ Préparation…';
+  const tarifs=mtTarifL().filter(t=>t.nom);
+  const prompt=`Tu prépares les lignes d'un devis pour un professionnel français (métier : ${d.metier}).
+Ses tarifs (id | prestation | unité) :
+${tarifs.map(t=>t.id+' | '+t.nom+' | '+t.unite).join('\n')||'(aucun)'}
+Demande décrite : ${txt||'(voir les images)'}
+${ph.length?'Les images jointes sont des photos ou des dessins du travail à faire. N’invente aucune dimension qui n’est pas écrite ou dite.':''}
+Réponds uniquement par un tableau JSON : [{"tarif":"id ou vide","nom":"désignation","detail":"précision courte ou vide","qte":nombre ou null si inconnue}]. Aucun prix.`;
+  try{const out=await apiCall([{role:'user',content:[...ph.map(p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p}})),{type:'text',text:prompt}]}]);
+    const L=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1)).filter(x=>x&&x.nom).map(x=>{const t=tarifs.find(t=>t.id===x.tarif);return{nom:String(x.nom),detail:String(x.detail||''),qte:x.qte==null?'':String(x.qte).replace('.',','),pu:t?t.pu:'',tva:20};});
+    if(!L.length)throw new Error('aucune ligne proposée');
+    // On garde les lignes déjà chiffrées ou saisies ; les lignes d'exemple vides disparaissent.
+    const modele=MT_T[d.metier][1];d.lignes=[...d.lignes.filter(l=>l.nom&&(mtNum(l.pu)||l.detail||!modele.includes(l.nom))),...L];
+    if(mtCur===d){mtForm();notif('✅ '+L.length+' ligne(s) proposée(s) : vérifiez quantités et prix');}
+  }catch(e){notif('⚠️ '+(e.message||'IA indisponible'));if(mtCur===d)mtForm();}}
+function mtEnvoyer(){const d=mtCur,T=mtTot(d),e=entGet();if(!d.mail){notif('Ajoutez l’e-mail du client');return;}
+  const corps=`Bonjour ${d.client||''},\n\nVoici le devis ${d.num} :\n${d.lignes.filter(l=>l.nom&&mtNum(l.pu)).map(l=>`- ${l.nom} : ${l.qte} × ${fmt(mtNum(l.pu))} HT`).join('\n')}\n\nTotal TTC : ${fmt(T.ttc)}\n\nCordialement,\n${e.nm||''}`;
+  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(d.mail)+'?subject='+encodeURIComponent('Devis '+d.num)+'&body='+encodeURIComponent(corps);a.click();}
 function mtL(k,f,v){mtCur.lignes[k][f]=v;mtCalc();}
 function mtCalc(){const T=mtTot(mtCur);mtCur.lignes.forEach((l,k)=>{const e=document.getElementById('mt-lt'+k);if(e)e.textContent=fmt(mtNum(l.qte)*mtNum(l.pu))+' HT';});
   document.getElementById('mt-tot').innerHTML=`<div class="mt-tot"><div><span>Total HT</span><span>${fmt(T.ht)}</span></div><div><span>TVA</span><span>${fmt(T.tva)}</span></div><div class="b"><span>Total TTC</span><span>${fmt(T.ttc)}</span></div>${mtFranchise()?'<div class="dq-mut">TVA non applicable, art. 293 B du CGI.</div>':''}</div>`;}
@@ -5062,11 +5095,12 @@ function mtPdf(){const d=mtCur,e=entGet(),T=mtTot(d),fr=mtFranchise(),t=document
   document.getElementById('print-devis').innerHTML=`
   <div class="p-head"><div>${logoImg()}<div class="p-ent">${esc(e.nm||'Nom de l\'entreprise')}</div><div>${esc(e.ad||'')}</div><div>${esc([e.tel,e.mail].filter(Boolean).join(' · '))}</div><div>SIRET : ${esc(e.siret||'—')}</div>${entLeg(e)}</div>
     <div class="p-box"><div class="p-ti">DEVIS N° ${esc(d.num)}</div><div>Date : ${new Date(d.date).toLocaleDateString('fr-FR')}</div><div>Valable jusqu'au ${fin.toLocaleDateString('fr-FR')}</div></div></div>
-  <div class="p-cl"><strong>Client :</strong> ${esc(d.client||'—')}<br><strong>Adresse :</strong> ${esc(d.adresse||'—')}<br><strong>Objet :</strong> ${esc(d.metier)}</div>
+  <div class="p-cl"><strong>Client :</strong> ${esc(d.client||'—')}<br><strong>Adresse :</strong> ${esc(d.adresse||'—')}<br>${[d.tel,d.mail].filter(Boolean).length?esc([d.tel,d.mail].filter(Boolean).join(' · '))+'<br>':''}<strong>Objet :</strong> ${esc(d.metier)}</div>
   ${infos.map(x=>`<p class="p-m">${esc(x)}</p>`).join('')}
   <table class="p-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th>TVA</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody>${d.lignes.filter(l=>l.nom&&mtNum(l.pu)).map(l=>`<tr><td>${esc(l.nom)}${l.detail?`<div class="p-gm">${esc(l.detail)}</div>`:''}</td><td class="r">${esc(l.qte)}</td><td>${fr?'—':String(l.tva).replace('.',',')+' %'}</td><td class="r">${fmt(mtNum(l.pu))}</td><td class="r">${fmt(mtNum(l.qte)*mtNum(l.pu))}</td></tr>`).join('')}</tbody></table>
   <table class="p-sum"><tr><td>Total HT</td><td class="r">${fmt(T.ht)}</td></tr>${Object.entries(T.by).map(([r,v])=>`<tr><td>TVA ${r.replace('.',',')} %</td><td class="r">${fmt(v)}</td></tr>`).join('')}<tr class="b"><td>Total TTC</td><td class="r">${fmt(T.ttc)}</td></tr></table>
   ${fr?'<p class="p-m">TVA non applicable, art. 293 B du CGI.</p>':''}
+  ${(d.photos||[]).length?`<div>${d.photos.map(p=>`<img src="data:image/jpeg;base64,${p}" style="width:48%;margin:0 1% 8px 0;vertical-align:top">`).join('')}</div>`:''}
   <p class="p-m">Devis gratuit. Conditions de paiement : à préciser.</p>
   <div class="p-sig"><div>Bon pour accord<br>Date et signature du client :</div></div>`;
   pdfShow('Devis '+d.num,'Devis-'+d.num);}
