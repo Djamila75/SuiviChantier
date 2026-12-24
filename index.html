@@ -4999,8 +4999,8 @@ const MT_LIB={'Ménage':'Produits et matériel','Photo & vidéo':'Matériel','Te
 let mtOng='presta';
 function mtAller(o){mtOng=o;mtTarifs();}
 function mtListe(cle){db[cle]=db[cle]||{};return db[cle][db.metier]||(db[cle][db.metier]=[]);}
-function mtTarifs(){const [,cats,stock]=MT_P[db.metier];
-  const O=[['presta','Prestations'],['achats',MT_LIB[db.metier]],...(stock?[['stock','Stock']]:[]),['four','Fournisseurs'],['avis','Bons plans / À éviter']];
+function mtTarifs(){const [,cats]=MT_P[db.metier];
+  const O=[['presta','Prestations'],['achats',MT_LIB[db.metier]],['stock','Stock'],['four','Fournisseurs'],['avis','Bons plans / À éviter']];
   if(!O.some(o=>o[0]===mtOng))mtOng='presta';
   const x=(L,k)=>`<button class="ib del" title="Supprimer" onclick="mtSuppr(${L},${k},mtTarifs)">✕</button>`;
   const champ=(L,k,p,v,ph,att='')=>mtIn(v,`${L}[${k}].${p}=this.value`,ph,att);
