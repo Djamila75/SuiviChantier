@@ -3006,7 +3006,8 @@ function pdfParse(){const root=document.getElementById('print-devis'),M=[];
   [...root.children].forEach(n=>{
     if(n.classList.contains('p-head')){const li=n.querySelector('img.p-logo');const L=[...n.children[0].children].filter(d=>d.tagName!=='IMG').map((d,i)=>({t:tx(d),b:i===0,sz:i===0?15:10})).filter(x=>x.t);const R=[...n.querySelectorAll('.p-box > div')].map((d,i)=>({t:tx(d),b:i===0,sz:i===0?13:10})).filter(x=>x.t);M.push({k:'head',logo:li?{d:li.src.split(',')[1],w:+li.dataset.w,h:+li.dataset.h}:null,L,R});}
     else if(n.classList.contains('p-cl')){const h=n.innerHTML.split(/<br\s*\/?>/i).map(x=>{const d=document.createElement('div');d.innerHTML=x;const st=d.querySelector('strong');return{lab:st?tx(st):'',t:tx(d).slice(st?tx(st).length:0).trim()};});M.push({k:'cl',h});}
-    else if(n.tagName==='TABLE'&&n.classList.contains('p-t')){const rows=[...n.tBodies[0].rows].map(r=>r.classList.contains('p-lot')?{lot:tx(r)}:{d:(r.cells[0].firstChild?.textContent||'').trim(),g:tx(r.cells[0].querySelector('.p-gm')||{textContent:''}),q:tx(r.cells[1]),u:tx(r.cells[2]),pu:tx(r.cells[3]),t:tx(r.cells[4])});M.push({k:'tab',rows});}
+    else if(n.tagName==='TABLE'&&n.classList.contains('p-t')){const rows=[...n.tBodies[0].rows].map(r=>r.classList.contains('p-lot')?{lot:tx(r)}:{d:(r.cells[0].firstChild?.textContent||'').trim(),g:tx(r.cells[0].querySelector('.p-gm')||{textContent:''}),q:tx(r.cells[1]),u:tx(r.cells[2]),pu:tx(r.cells[3]),t:tx(r.cells[4])});M.push({k:'tab',rows,u:tx(n.tHead.rows[0].cells[2])});}
+    else if(n.classList.contains('p-imgs')){M.push({k:'imgs',L:[...n.querySelectorAll('img')].map(i=>({d:i.src.split(',')[1],w:i.naturalWidth,h:i.naturalHeight})).filter(i=>i.w)});}
     else if(n.tagName==='TABLE'&&n.classList.contains('p-sum')){M.push({k:'sum',rows:[...n.rows].map(r=>({a:tx(r.cells[0]),v:tx(r.cells[1]),b:r.classList.contains('b')}))});}
     else if(n.classList.contains('p-h')){M.push({k:'h',t:tx(n)});}
     else if(n.classList.contains('p-s')){M.push({k:'s',t:tx(n)});}
@@ -3032,7 +3033,7 @@ function pdfBuild(M){
       y=Math.max(yl,y+hh)+14;}
     else if(m.k==='cl'){m.h.forEach(l=>{const lab=l.lab?l.lab+' ':'';const lw=pdfW(lab,10.5,true);const ls=wrap(l.t,CW-lw,10.5,false);need(15*ls.length);
         T(MX,y+10.5,lab.trim(),10.5,true);ls.forEach((s,i)=>{T(MX+lw,y+10.5,s,10.5,false);y+=15;});});y+=8;}
-    else if(m.k==='tab'){const cx=[MX+4,MX+262,MX+318,MX+408,MX+CW-4],hdr=()=>{need(30);T(cx[0],y+10,'Désignation',9.5,true);T(cx[1]+30,y+10,'Qté',9.5,true,'r');T(cx[2],y+10,'Unité',9.5,true);T(cx[3]+30,y+10,'PU HT',9.5,true,'r');T(cx[4],y+10,'Total HT',9.5,true,'r');y+=16;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
+    else if(m.k==='tab'){const cx=[MX+4,MX+262,MX+318,MX+408,MX+CW-4],hdr=()=>{need(30);T(cx[0],y+10,'Désignation',9.5,true);T(cx[1]+30,y+10,'Qté',9.5,true,'r');T(cx[2],y+10,m.u||'Unité',9.5,true);T(cx[3]+30,y+10,'PU HT',9.5,true,'r');T(cx[4],y+10,'Total HT',9.5,true,'r');y+=16;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
       m.rows.forEach(r=>{if(r.lot!==undefined){need(22);RC(MX,y,CW,17,0.94);T(cx[0],y+12,r.lot,10,true);y+=19;return;}
         const dl=wrap(r.d,250,10,false),gl=r.g?wrap(r.g,250,8.5,false):[],h=dl.length*13+gl.length*11+8;if(y+h>PH-MB){newPage();hdr();}
         let yy=y;dl.forEach(s=>{T(cx[0],yy+10,s,10,false);yy+=13;});gl.forEach(s=>{cur.push('0.4 g');T(cx[0],yy+8.5,s,8.5,false);cur.push('0 g');yy+=11;});
@@ -5100,7 +5101,7 @@ function mtPdf(){const d=mtCur,e=entGet(),T=mtTot(d),fr=mtFranchise(),t=document
   <table class="p-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th>TVA</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody>${d.lignes.filter(l=>l.nom&&mtNum(l.pu)).map(l=>`<tr><td>${esc(l.nom)}${l.detail?`<div class="p-gm">${esc(l.detail)}</div>`:''}</td><td class="r">${esc(l.qte)}</td><td>${fr?'—':String(l.tva).replace('.',',')+' %'}</td><td class="r">${fmt(mtNum(l.pu))}</td><td class="r">${fmt(mtNum(l.qte)*mtNum(l.pu))}</td></tr>`).join('')}</tbody></table>
   <table class="p-sum"><tr><td>Total HT</td><td class="r">${fmt(T.ht)}</td></tr>${Object.entries(T.by).map(([r,v])=>`<tr><td>TVA ${r.replace('.',',')} %</td><td class="r">${fmt(v)}</td></tr>`).join('')}<tr class="b"><td>Total TTC</td><td class="r">${fmt(T.ttc)}</td></tr></table>
   ${fr?'<p class="p-m">TVA non applicable, art. 293 B du CGI.</p>':''}
-  ${(d.photos||[]).length?`<div>${d.photos.map(p=>`<img src="data:image/jpeg;base64,${p}" style="width:48%;margin:0 1% 8px 0;vertical-align:top">`).join('')}</div>`:''}
+  ${(d.photos||[]).length?`<div class="p-imgs">${d.photos.map(p=>`<img src="data:image/jpeg;base64,${p}" style="width:48%;margin:0 1% 8px 0;vertical-align:top">`).join('')}</div>`:''}
   <p class="p-m">Devis gratuit. Conditions de paiement : à préciser.</p>
   <div class="p-sig"><div>Bon pour accord<br>Date et signature du client :</div></div>`;
   pdfShow('Devis '+d.num,'Devis-'+d.num);}
