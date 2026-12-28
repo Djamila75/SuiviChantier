@@ -155,5 +155,16 @@
     return mtOther() ? m.replace('décrivez vos travaux', 'décrivez votre besoin').split(_url(rqLink.token)).join(rqLienMetier(rqLink.token)) : m;
   };
 
+  // Un écran redessiné sur place (marge, ligne ajoutée, onglet) garde sa position au lieu de remonter en haut.
+  let devisAffiche = null;
+  const surPlace = (dessine, page, cle) => function (...a) {
+    const y = window.scrollY, meme = curPg === page && (!cle || devisAffiche === cle());
+    dessine.apply(this, a);
+    if (cle) devisAffiche = cle();
+    if (meme) window.scrollTo(0, y);
+  };
+  mtForm = surPlace(mtForm, 'mdf', () => mtCur && mtCur.id);
+  mtTarifs = surPlace(mtTarifs, 'mtg');
+
   setTimeout(noter, 0);
 })();

@@ -59,6 +59,7 @@
     await Promise.all([ouvrier(), ouvrier(), ouvrier()]);
   }
   function rendre(l, r) {
+    if (l === 'en' && textes[r.i] === 'passage') return 'visit';
     const M = memoire(l);
     let t = M[textes[r.i]];
     if (t === undefined) return null;
