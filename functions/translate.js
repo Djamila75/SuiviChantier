@@ -23,15 +23,15 @@ exports.handler = async function (event) {
         headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251001', max_tokens: 6000,
-          system: `Tu traduis en ${LANGUES[lang]} les textes d'une application de suivi de chantier et de devis pour artisans français. Tu reçois un tableau JSON. Réponds uniquement par un tableau JSON de même longueur, dans le même ordre. Garde exactement les marques ⟦⟧ (valeurs insérées), les balises HTML, les symboles et les emojis. Ne traduis pas ChantierTrack, les noms propres, SIRET, ni les noms de lois.`,
-          messages: [{ role: 'user', content: JSON.stringify(textes) }]
+          system: `Tu traduis en ${LANGUES[lang]} les textes d'une application de suivi de chantier et de devis pour artisans français. Tu reçois un objet JSON numéroté. Réponds uniquement par un objet JSON avec les mêmes numéros, chaque valeur étant traduite. Garde exactement les marques ⟦⟧ (valeurs insérées), les balises HTML, les symboles et les emojis. Ne traduis pas ChantierTrack, les noms propres, SIRET, ni les noms de lois.`,
+          messages: [{ role: 'user', content: JSON.stringify(Object.fromEntries(textes.map((t, k) => [k, t]))) }]
         })
       });
       const d = await r.json();
       const brut = (d.content && d.content[0] && d.content[0].text) || '';
-      const out = JSON.parse(brut.slice(brut.indexOf('['), brut.lastIndexOf(']') + 1));
-      if (!Array.isArray(out) || out.length !== manquants.length) throw new Error('Réponse incomplète');
-      manquants.forEach((i, k) => { memoire[lang + i] = String(out[k]); });
+      const out = JSON.parse(brut.slice(brut.indexOf('{'), brut.lastIndexOf('}') + 1));
+      if (manquants.some((i, k) => typeof out[k] !== 'string')) throw new Error('Réponse incomplète');
+      manquants.forEach((i, k) => { memoire[lang + i] = out[k]; });
     } catch (e) { return rep(502, { error: 'Traduction indisponible' }); }
   }
   return rep(200, { textes: ids.map((i) => memoire[lang + i]) });

@@ -27,21 +27,36 @@
   const memoires = {};
   const memoire = (l) => memoires[l] || (memoires[l] = (() => { try { return JSON.parse(lire('ct_tr_' + l, '{}')); } catch (e) { return {}; } })());
   let echecs = 0;
+  async function demander(l, lot) {
+    try {
+      const r = await fetch('/.netlify/functions/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: l, ids: lot }) });
+      const d = await r.json();
+      return r.ok && Array.isArray(d.textes) && d.textes.length === lot.length ? d.textes : null;
+    } catch (e) { return null; }
+  }
+  // Petits lots, trois à la fois. Un lot refusé est recoupé en deux : un texte difficile ne bloque pas les autres.
   async function obtenir(l, indices) {
-    const M = memoire(l);
-    let manques = [...new Set(indices)].filter((i) => M[textes[i]] === undefined);
-    while (manques.length && echecs < 3) {
-      let n = 1, taille = textes[manques[0]].length;
-      while (n < 40 && n < manques.length && taille + textes[manques[n]].length <= 3000) taille += textes[manques[n++]].length;
-      const lot = manques.splice(0, n);
-      try {
-        const r = await fetch('/.netlify/functions/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: l, ids: lot }) });
-        const d = await r.json();
-        if (!r.ok || !Array.isArray(d.textes) || d.textes.length !== lot.length) { echecs++; manques = lot.concat(manques); continue; }
-        lot.forEach((i, k) => { M[textes[i]] = d.textes[k]; });
-        ecrire('ct_tr_' + l, JSON.stringify(M));
-      } catch (e) { echecs++; manques = lot.concat(manques); }
-    }
+    const M = memoire(l), lots = [];
+    let lot = [], taille = 0;
+    [...new Set(indices)].filter((i) => M[textes[i]] === undefined).forEach((i) => {
+      if (lot.length && (lot.length >= 15 || taille + textes[i].length > 1500)) { lots.push(lot); lot = []; taille = 0; }
+      lot.push(i); taille += textes[i].length;
+    });
+    if (lot.length) lots.push(lot);
+    echecs = 0;
+    const ouvrier = async () => {
+      while (lots.length && echecs < 8) {
+        const x = lots.shift(), t = await demander(l, x);
+        if (t) {
+          x.forEach((i, k) => { if (typeof t[k] === 'string') M[textes[i]] = t[k]; });
+          ecrire('ct_tr_' + l, JSON.stringify(M)); echecs = 0;
+          continue;
+        }
+        echecs++;
+        if (x.length > 1) lots.push(x.slice(0, x.length >> 1), x.slice(x.length >> 1));
+      }
+    };
+    await Promise.all([ouvrier(), ouvrier(), ouvrier()]);
   }
   function rendre(l, r) {
     const M = memoire(l), t = M[textes[r.i]];
@@ -114,9 +129,9 @@
     if (choix !== undefined) ecrire(cle, choix);
     sel.value = l; window.ctDocLangue = l;
     if (l !== 'fr') {
-      st.textContent = '⏳'; echecs = 0;
+      st.textContent = '⏳';
       await bilingue(racine, l);
-      st.textContent = echecs >= 3 ? '⚠️ Traduction indisponible : document en français.' : '';
+      st.textContent = echecs ? '⚠️ Traduction indisponible : document en français.' : '';
     }
     apercu.innerHTML = racine.innerHTML;
   };
@@ -148,7 +163,7 @@
     const liste = [];
     const voir = (noeud, cle, valeur, poser) => {
       const deja = poses.get(noeud); if (deja && deja[cle] === valeur) return;
-      const t = valeur.trim(); if (t.length < 2) return;
+      const t = valeur.trim().replace(/\s*·$/, ''); if (t.length < 2) return;
       const r = reconnaitre(t);
       if (!r) { // ligne composée « … · Démarré le … » : chaque morceau est reconnu à part
         const morceaux = t.split(' · ').map((x) => [x, reconnaitre(x)]).filter((x) => x[1]); if (t.indexOf(' · ') < 0 || !morceaux.length) return;

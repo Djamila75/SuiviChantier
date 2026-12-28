@@ -13,6 +13,9 @@
 [functions."ai"]
   timeout = 26
 
+[functions."translate"]
+  timeout = 26
+
 [[headers]]
   for = "/*"
   [headers.values]

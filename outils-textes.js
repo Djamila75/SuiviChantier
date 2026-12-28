@@ -36,5 +36,6 @@ const legal = fs.readFileSync('informations-legales.html', 'utf8');
 })(p5.parse(legal));
 add('La version française fait foi.'); add('Langue du document'); add('Français seul'); add('Langue'); add('Avancement du chantier : ⟦⟧ %'); add('Page');
 ['Désignation', 'Qté', 'Unité', 'PU HT', 'Total HT', 'Total TTC', 'Client :', 'Adresse :', 'Adresse du chantier :', 'Objet :', 'Date : ⟦⟧', 'Valable jusqu’au ⟦⟧', "Valable jusqu'au ⟦⟧", 'DEVIS N° ⟦⟧', 'FACTURE N° ⟦⟧', 'Bon pour accord', 'Date et signature du client :'].forEach(add);
+['+ Ajouter une prestation', '+ Ajouter un fournisseur', '+ Ajouter un avis', '🆕 Nouvelle', '👀 Vue', '📝 Devis en cours', '✖️ Classée', '⟦⟧ nouvelle', '⟦⟧ nouvelles'].forEach(add);
 fs.writeFileSync('i18n-textes.json', JSON.stringify([...S]));
 console.log(S.size, 'textes');
