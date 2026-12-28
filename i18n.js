@@ -59,8 +59,11 @@
     await Promise.all([ouvrier(), ouvrier(), ouvrier()]);
   }
   function rendre(l, r) {
-    const M = memoire(l), t = M[textes[r.i]];
+    const M = memoire(l);
+    let t = M[textes[r.i]];
     if (t === undefined) return null;
+    // En anglais, « devis » s'écrit toujours « quote ».
+    if (l === 'en' && /devis/i.test(textes[r.i])) t = t.replace(/\ban (estimate)/gi, 'a $1').replace(/\b([Ee])stimate(s?)\b/g, (x, e, s) => (e === 'E' ? 'Quote' : 'quote') + s);
     let k = 0;
     return t.replace(/⟦⟧/g, () => { const v = r.valeurs[k++] || ''; const interne = rang.get(v.trim()); return interne !== undefined && M[textes[interne]] !== undefined ? v.replace(v.trim(), () => M[textes[interne]]) : v; });
   }
@@ -184,10 +187,34 @@
     });
     return liste;
   }
+  // Lignes proposées d'origine : montrées traduites tant qu'elles ne sont pas modifiées. La valeur enregistrée reste française.
+  let defauts;
+  function listeDefauts() {
+    if (!defauts && typeof MT_P !== 'undefined') {
+      defauts = new Set();
+      Object.values(MT_P).forEach((m) => m[0].forEach((p) => p.forEach((x) => defauts.add(x))));
+      Object.values(MT_T).forEach((m) => m[1].forEach((x) => defauts.add(x)));
+    }
+    return defauts || new Set();
+  }
+  const montrees = new WeakMap(); // case → { fr, vu }
+  function releverCases(liste) {
+    const D = listeDefauts();
+    document.querySelectorAll('#page-mtg input, #page-mdf input').forEach((e) => {
+      const deja = montrees.get(e); if ((deja && e.value === deja.vu) || e === document.activeElement) return;
+      const fr = e.value; if (!D.has(fr)) return;
+      const r = reconnaitre(fr); if (!r) return;
+      liste.push({ r, poser: () => { const v = rendre(langue, r); if (v === null || e.value !== fr || e === document.activeElement) return; e.value = v; montrees.set(e, { fr, vu: v }); } });
+    });
+  }
+  // Pendant la saisie, la case reprend son texte d'origine.
+  document.addEventListener('focusin', (ev) => { const m = montrees.get(ev.target); if (m && ev.target.value === m.vu) { ev.target.value = m.fr; montrees.delete(ev.target); } });
+  document.addEventListener('focusout', () => { if (langue !== 'fr') prevoir(); });
   async function traduire() {
     if (enCours) { encore = true; return; }
     enCours = true;
     const liste = relever();
+    releverCases(liste);
     const faire = () => liste.forEach((x) => x.poser());
     faire(); // ce qui est déjà connu s'affiche tout de suite
     await obtenir(langue, liste.map((x) => x.r.i));

@@ -5067,7 +5067,7 @@ function mtForm(){const d=mtCur,fr=mtFranchise(),i=(v,f,ph,extra='')=>`<input va
     <div class="fg"><label>Téléphone</label>${i(d.tel||'',`mtCur.tel=this.value`,'06…','type="tel"')}</div>
     <div class="fg"><label>Adresse</label>${i(d.adresse,`mtCur.adresse=this.value`,'Ville ou adresse')}</div></div>
   <div class="card"><div class="card-title">Décrire le travail</div>
-    <textarea id="mt-dem" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Ex. : ménage de 80 m² deux fois par mois, plus 6 fenêtres" oninput="mtCur.demande=this.value">${esc(d.demande||'')}</textarea>
+    <textarea id="mt-dem" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="${d.metier==='Événementiel'?'Ex. : mariage de 80 personnes, salle, traiteur et musique':'Ex. : ménage de 80 m² deux fois par mois, plus 6 fenêtres'}" oninput="mtCur.demande=this.value">${esc(d.demande||'')}</textarea>
     <div class="mt-o" style="margin-top:8px"><button type="button" class="btn btn-s btn-sm mic" onclick="dictate('mt-dem',this)">🎤 Dicter</button><label class="btn btn-s btn-sm">📷 Photo ou dessin<input type="file" accept="image/*" multiple hidden onchange="mtPhotos(this)"></label></div>
     ${(d.photos||[]).length?`<div class="mt-ph">${d.photos.map((p,k)=>`<div><img src="data:image/jpeg;base64,${p}" alt="Photo ${k+1}"><button class="ib del" title="Retirer la photo" onclick="mtCur.photos.splice(${k},1);mtForm()">✕</button></div>`).join('')}</div>`:''}
     <button class="btn btn-p btn-sm" id="mt-ia" onclick="mtIA()">✨ Préparer les lignes avec l’IA</button><div class="dq-mut">Vos tarifs sont repris. Vérifiez chaque ligne avant d’envoyer.</div></div>
