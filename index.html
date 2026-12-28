@@ -4992,7 +4992,7 @@ const mtFranchise=()=>entGet().tva==='ae';
 function mtTot(d){let ht=0,tva=0;const by={};d.lignes.forEach(l=>{const m=mtNum(l.qte)*mtNum(l.pu);ht+=m;if(!mtFranchise()){const v=m*l.tva/100;tva+=v;if(v)by[l.tva]=(by[l.tva]||0)+v;}});return{ht,tva,ttc:ht+tva,by};}
 // ── Mes tarifs et Mes achats : propres à chaque métier hors BTP (aucun prix imposé) ──
 const MT_P={ // [prestations [nom, unité], catégories d'achats, stock utile]
- 'Événementiel':[[['Organisation (honoraires)','forfait'],['Coordination le jour J','forfait'],['Heure de conseil','heure']],['Décoration','Matériel','Consommables'],false],
+ 'Événementiel':[[['Organisation (honoraires)','forfait'],['Coordination le jour J','forfait'],['Heure de conseil','heure']],['Salle et lieux','Décoration','Matériel','Consommables'],false],
  'Grossiste & Import':[[['Marchandise','unité'],['Transport','envoi'],['Douane','dossier']],['Marchandise','Emballage','Transport'],true],
  'Fournisseurs & Fabricants':[[['Échantillon','pièce'],['Production','pièce'],['Livraison','envoi']],['Matière première','Composants','Emballage'],true],
  'Fabrication & Artisanat':[[['Préparation','heure'],['Fabrication','pièce'],['Matière','unité']],['Matière première','Consommables','Outillage'],true],
@@ -5009,12 +5009,12 @@ const MT_P={ // [prestations [nom, unité], catégories d'achats, stock utile]
 function mtTarifL(){db.tarifs=db.tarifs||{};return db.tarifs[db.metier]||(db.tarifs[db.metier]=MT_P[db.metier][0].map(([nom,unite])=>({id:uid(),nom,unite,pu:''})));}
 function mtAchL(){db.achats=db.achats||{};return db.achats[db.metier]||(db.achats[db.metier]=[]);}
 const mtIn=(v,f,ph,x='')=>`<input value="${esc(v)}" placeholder="${ph}" oninput="${f}" onchange="sv()" ${x}>`;
-const MT_LIB={'Ménage':'Produits et matériel','Photo & vidéo':'Matériel','Tech & Web':'Logiciels et matériel','Livraison & Mobilité':'Véhicule et frais','Conciergerie':'Accueil et consommables','Linge':'Produits et linge','Maintenance':'Pièces et outillage','Fabrication & Artisanat':'Matières et outillage','Fournisseurs & Fabricants':'Matières et composants','Grossiste & Import':'Marchandises','Extérieur':'Végétaux et produits','Installation':'Fournitures','Déménagement':'Cartons et matériel'};
+const MT_LIB={'Événementiel':'Salle, décoration et matériel','Ménage':'Produits et matériel','Photo & vidéo':'Matériel','Tech & Web':'Logiciels et matériel','Livraison & Mobilité':'Véhicule et frais','Conciergerie':'Accueil et consommables','Linge':'Produits et linge','Maintenance':'Pièces et outillage','Fabrication & Artisanat':'Matières et outillage','Fournisseurs & Fabricants':'Matières et composants','Grossiste & Import':'Marchandises','Extérieur':'Végétaux et produits','Installation':'Fournitures','Déménagement':'Cartons et matériel'};
 let mtOng='presta';
 function mtAller(o){mtOng=o;mtTarifs();}
 function mtListe(cle){db[cle]=db[cle]||{};return db[cle][db.metier]||(db[cle][db.metier]=[]);}
 function mtTarifs(){const [,cats]=MT_P[db.metier];
-  const O=[['presta','Prestations'],['achats',MT_LIB[db.metier]],['stock','Stock'],['four','Fournisseurs'],['avis','Bons plans / À éviter']];
+  const O=[['presta','Prestations'],['achats',MT_LIB[db.metier]||'Articles'],['stock','Stock'],['four','Fournisseurs'],['avis','Bons plans / À éviter']];
   if(!O.some(o=>o[0]===mtOng))mtOng='presta';
   const x=(L,k)=>`<button class="ib del" title="Supprimer" onclick="mtSuppr(${L},${k},mtTarifs)">✕</button>`;
   const champ=(L,k,p,v,ph,att='')=>mtIn(v,`${L}[${k}].${p}=this.value`,ph,att);
@@ -5128,7 +5128,7 @@ function mtResultats(){const el=document.getElementById('mt-res');if(!el)return;
 // Le prix trouvé n'est qu'une indication : le professionnel saisit lui-même son prix HT.
 function mtGarder(k){const p=mtRes[k],vu=p.prix?'Vu à '+p.prix+(p.vendeur?' chez '+p.vendeur:''):'';
   if(mtDevis){mtCur.lignes.push({nom:p.titre,detail:'',qte:'1',pu:'',tva:20});notif('✅ Ajouté au devis : saisissez votre prix HT'+(vu?' ('+vu+')':''));}
-  else{mtAchL().push({id:uid(),cat:MT_P[db.metier][1][0],nom:p.titre,fourn:p.vendeur||'',ref:vu,pu:'',stock:''});sv();notif('✅ Ajouté à vos articles');}}
+  else{mtAchL().push({id:uid(),cat:MT_P[db.metier][1].find(c=>c!=='Salle et lieux'),nom:p.titre,fourn:p.vendeur||'',ref:vu,pu:'',stock:''});sv();notif('✅ Ajouté à vos articles');}}
 function mtL(k,f,v){mtCur.lignes[k][f]=v;mtCalc();}
 function mtCalc(){const T=mtTot(mtCur);mtCur.lignes.forEach((l,k)=>{const e=document.getElementById('mt-lt'+k);if(e)e.textContent=fmt(mtNum(l.qte)*mtNum(l.pu))+' HT';});
   document.getElementById('mt-tot').innerHTML=`<div class="mt-tot"><div><span>Total HT</span><span>${fmt(T.ht)}</span></div><div><span>TVA</span><span>${fmt(T.tva)}</span></div><div class="b"><span>Total TTC</span><span>${fmt(T.ttc)}</span></div>${mtFranchise()?'<div class="dq-mut">TVA non applicable, art. 293 B du CGI.</div>':''}</div>`;}
