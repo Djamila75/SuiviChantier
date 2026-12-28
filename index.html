@@ -492,7 +492,7 @@ body.hors-btp #bnav [data-p="list"],body.hors-btp #hList{display:none!important}
 </head>
 <body>
 <header>
-  <div class="logo">Chantier<span>Track</span></div>
+  <div class="logo" translate="no">Chantier<span>Track</span></div>
   <div style="display:flex;align-items:center;gap:8px"><div id="hR"></div>
     <div id="hList"><button class="h-btn h-new" onclick="openNC()">+ Nouveau chantier</button></div>
     <div style="position:relative"><button id="hAcc" class="acc-btn" style="display:none" onclick="accToggle(event)">👤</button>
@@ -1518,6 +1518,7 @@ body.hors-btp #bnav [data-p="list"],body.hors-btp #hList{display:none!important}
 
 <div class="notif" id="notif"></div>
 
+<script src="i18n.js"></script>
 <script>
 // ═══ STATE ═══
 let db={chantiers:[]};
@@ -2219,7 +2220,7 @@ function dictStop(){const r=dictRec;dictRec=null;if(r){try{r.stop();}catch(e){}}
 function dictate(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(dictRec){dictStop();return;}
   if(!SR){notif('Dictée non disponible ici : utilisez le micro du clavier');document.getElementById(id).focus();return;}
-  const ta=document.getElementById(id),rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.continuous=false;
+  const ta=document.getElementById(id),rec=new SR();rec.lang=window.ctLocale||'fr-FR';rec.interimResults=false;rec.continuous=false;
   rec.onresult=e=>{const t=[...e.results].slice(e.resultIndex).map(r=>r[0].transcript.trim()).join(' ');if(t){ta.value=(ta.value.trim()?ta.value.trim()+' ':'')+t;ta.dispatchEvent(new Event('input'));ta.dispatchEvent(new Event('dictdone'));}};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){notif('⚠️ Autorisez le micro dans le navigateur');dictStop();}else if(e.error!=='no-speech'){notif('⚠️ Dictée interrompue');dictStop();}};
   // Une phrase par écoute : on relance tant que l'utilisateur n'a pas arrêté
@@ -3002,12 +3003,16 @@ function pdfW(t,sz,b){_mc.font=(b?'bold ':'')+sz+'px Arial, Helvetica, sans-seri
 function pdfEnc(t){const M={'−':0x2D,'€':0x80,'’':0x92,'‘':0x91,'“':0x93,'”':0x94,'–':0x96,'—':0x97,'…':0x85,'œ':0x9C,'Œ':0x8C,' ':0x20,' ':0x20};let o='';
   for(const ch of String(t)){const c=ch.codePointAt(0);if(M[ch]!==undefined)o+=String.fromCharCode(M[ch]);else if(c<256&&c>=32)o+=ch;else if(c===10||c===9)o+=' ';else if(c>=0x2000&&c<0x2200||c>=0x1F000||c===0xFE0F||c===0x200D)continue;else o+='?';}
   return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function pdfHorsLatin(t){return /[^\x00-\xff€’‘“”–—…œŒ−\u2000-\u21ff\u{1F000}-\u{1FFFF}\uFE0F]/u.test(String(t));}
+function pdfImageTexte(t,sz,b){const k=3,cv=document.createElement('canvas'),g=cv.getContext('2d'),font=(b?'bold ':'')+sz*k+'px Arial, Helvetica, sans-serif';g.font=font;
+  cv.width=Math.ceil(g.measureText(t).width)+4;cv.height=Math.ceil(sz*k*1.18);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.font=font;g.fillStyle='#000';g.fillText(t,2,sz*k*0.92);
+  return{d:cv.toDataURL('image/jpeg',0.92).split(',')[1],w:cv.width,h:cv.height,lw:cv.width/k,lh:cv.height/k};}
 function pdfParse(){const root=document.getElementById('print-devis'),M=[];
   const tx=n=>(n.textContent||'').replace(/\s+/g,' ').trim();
   [...root.children].forEach(n=>{
     if(n.classList.contains('p-head')){const li=n.querySelector('img.p-logo');const L=[...n.children[0].children].filter(d=>d.tagName!=='IMG').map((d,i)=>({t:tx(d),b:i===0,sz:i===0?15:10})).filter(x=>x.t);const R=[...n.querySelectorAll('.p-box > div')].map((d,i)=>({t:tx(d),b:i===0,sz:i===0?13:10})).filter(x=>x.t);M.push({k:'head',logo:li?{d:li.src.split(',')[1],w:+li.dataset.w,h:+li.dataset.h}:null,L,R});}
     else if(n.classList.contains('p-cl')){const h=n.innerHTML.split(/<br\s*\/?>/i).map(x=>{const d=document.createElement('div');d.innerHTML=x;const st=d.querySelector('strong');return{lab:st?tx(st):'',t:tx(d).slice(st?tx(st).length:0).trim()};});M.push({k:'cl',h});}
-    else if(n.tagName==='TABLE'&&n.classList.contains('p-t')){const rows=[...n.tBodies[0].rows].map(r=>r.classList.contains('p-lot')?{lot:tx(r)}:{d:(r.cells[0].firstChild?.textContent||'').trim(),g:tx(r.cells[0].querySelector('.p-gm')||{textContent:''}),q:tx(r.cells[1]),u:tx(r.cells[2]),pu:tx(r.cells[3]),t:tx(r.cells[4])});M.push({k:'tab',rows,u:tx(n.tHead.rows[0].cells[2])});}
+    else if(n.tagName==='TABLE'&&n.classList.contains('p-t')){const rows=[...n.tBodies[0].rows].map(r=>r.classList.contains('p-lot')?{lot:tx(r)}:{d:(r.cells[0].firstChild?.textContent||'').trim(),g:tx(r.cells[0].querySelector('.p-gm')||{textContent:''}),q:tx(r.cells[1]),u:tx(r.cells[2]),pu:tx(r.cells[3]),t:tx(r.cells[4])});M.push({k:'tab',rows,u:tx(n.tHead.rows[0].cells[2]),h:[...n.tHead.rows[0].cells].map(tx)});}
     else if(n.classList.contains('p-imgs')){M.push({k:'imgs',L:[...n.querySelectorAll('img')].map(i=>({d:i.src.split(',')[1],w:i.naturalWidth,h:i.naturalHeight})).filter(i=>i.w)});}
     else if(n.tagName==='TABLE'&&n.classList.contains('p-sum')){M.push({k:'sum',rows:[...n.rows].map(r=>({a:tx(r.cells[0]),v:tx(r.cells[1]),b:r.classList.contains('b')}))});}
     else if(n.classList.contains('p-h')){M.push({k:'h',t:tx(n)});}
@@ -3021,7 +3026,7 @@ function pdfBuild(M){
   const newPage=()=>{pages.push(cur.join('\n'));cur=[];y=MT;};
   const need=h=>{if(y+h>PH-MB)newPage();};
   // coordonnées : y mesuré depuis le haut, converti à l'écriture
-  const T=(x,yy,t,sz,b,al)=>{const w=pdfW(t,sz,b);const xx=al==='r'?x-w:x;cur.push(`BT /${b?'F2':'F1'} ${sz} Tf ${xx.toFixed(2)} ${(PH-yy).toFixed(2)} Td (${pdfEnc(t)}) Tj ET`);};
+  const T=(x,yy,t,sz,b,al)=>{const w=pdfW(t,sz,b);const xx=al==='r'?x-w:x;if(pdfHorsLatin(t)){const g=pdfImageTexte(t,sz,b);IM.push(g);const x2=al==='r'?x-g.lw:x;cur.push(`q ${g.lw.toFixed(2)} 0 0 ${g.lh.toFixed(2)} ${x2.toFixed(2)} ${(PH-yy-sz*0.26).toFixed(2)} cm /Im${IM.length} Do Q`);return;}cur.push(`BT /${b?'F2':'F1'} ${sz} Tf ${xx.toFixed(2)} ${(PH-yy).toFixed(2)} Td (${pdfEnc(t)}) Tj ET`);};
   const LN=(x1,yy,x2,wd,g)=>cur.push(`${g} G ${wd} w ${x1.toFixed(2)} ${(PH-yy).toFixed(2)} m ${x2.toFixed(2)} ${(PH-yy).toFixed(2)} l S`);
   const RC=(x,yy,w,h,g)=>cur.push(`${g} g ${x.toFixed(2)} ${(PH-yy-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f 0 g`);
   const wrap=(t,w,sz,b)=>{const out=[];let line='';String(t).split(' ').forEach(wd=>{const tr=line?line+' '+wd:wd;if(pdfW(tr,sz,b)<=w||!line)line=tr;else{out.push(line);line=wd;}});if(line)out.push(line);return out.length?out:[''];};
@@ -3034,7 +3039,7 @@ function pdfBuild(M){
       y=Math.max(yl,y+hh)+14;}
     else if(m.k==='cl'){m.h.forEach(l=>{const lab=l.lab?l.lab+' ':'';const lw=pdfW(lab,10.5,true);const ls=wrap(l.t,CW-lw,10.5,false);need(15*ls.length);
         T(MX,y+10.5,lab.trim(),10.5,true);ls.forEach((s,i)=>{T(MX+lw,y+10.5,s,10.5,false);y+=15;});});y+=8;}
-    else if(m.k==='tab'){const cx=[MX+4,MX+262,MX+318,MX+408,MX+CW-4],hdr=()=>{need(30);T(cx[0],y+10,'Désignation',9.5,true);T(cx[1]+30,y+10,'Qté',9.5,true,'r');T(cx[2],y+10,m.u||'Unité',9.5,true);T(cx[3]+30,y+10,'PU HT',9.5,true,'r');T(cx[4],y+10,'Total HT',9.5,true,'r');y+=16;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
+    else if(m.k==='tab'){const cx=[MX+4,MX+262,MX+318,MX+408,MX+CW-4],hdr=()=>{need(40);const H=(m.h||['Désignation','Qté',m.u||'Unité','PU HT','Total HT']).map(x=>x.split(' / '));[[cx[0]],[cx[1]+30,'r'],[cx[2]],[cx[3]+30,'r'],[cx[4],'r']].forEach(([x,al],i)=>(H[i]||[]).forEach((s,k)=>T(x,y+10+k*11,s,9.5,true,al)));y+=16+(Math.max(...H.map(a=>a.length))-1)*11;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
       m.rows.forEach(r=>{if(r.lot!==undefined){need(22);RC(MX,y,CW,17,0.94);T(cx[0],y+12,r.lot,10,true);y+=19;return;}
         const dl=wrap(r.d,250,10,false),gl=r.g?wrap(r.g,250,8.5,false):[],h=dl.length*13+gl.length*11+8;if(y+h>PH-MB){newPage();hdr();}
         let yy=y;dl.forEach(s=>{T(cx[0],yy+10,s,10,false);yy+=13;});gl.forEach(s=>{cur.push('0.4 g');T(cx[0],yy+8.5,s,8.5,false);cur.push('0 g');yy+=11;});
@@ -3047,7 +3052,7 @@ function pdfBuild(M){
       const hdr=()=>{need(30);m.h.forEach((c,i)=>put(c,i,y,true));y+=15;LN(MX,y,MX+CW,1,0);y+=4;};hdr();
       m.rows.forEach(r=>{const h=Math.max(...r.map((c,i)=>wl(c.t,cw[i]-6,false).length))*11+6;if(y+h>PH-MB){newPage();hdr();}r.forEach((c,i)=>put(c,i,y,false));y+=h;LN(MX,y-2,MX+CW,0.4,0.8);});y+=8;}
     else if(m.k==='m'){const ls=wrap(m.t,CW,9.5,false);need(13*ls.length);ls.forEach(s=>{T(MX,y+9.5,s,9.5,false);y+=13;});y+=4;}
-    else if(m.k==='bar'){need(40);T(MX,y+11,'Avancement du chantier : '+m.pct+' %',11,true);y+=18;cur.push(`0.6 w 0 G ${MX} ${(PH-y-10).toFixed(2)} ${CW} 10 re S`);cur.push(`0.25 g ${MX} ${(PH-y-10).toFixed(2)} ${(CW*Math.max(0,Math.min(100,m.pct))/100).toFixed(2)} 10 re f 0 g`);y+=26;}
+    else if(m.k==='bar'){need(40);T(MX,y+11,(window.ctDocMot?ctDocMot('Avancement du chantier : ⟦⟧ %'):'Avancement du chantier')+' : '+m.pct+' %',11,true);y+=18;cur.push(`0.6 w 0 G ${MX} ${(PH-y-10).toFixed(2)} ${CW} 10 re S`);cur.push(`0.25 g ${MX} ${(PH-y-10).toFixed(2)} ${(CW*Math.max(0,Math.min(100,m.pct))/100).toFixed(2)} 10 re f 0 g`);y+=26;}
     else if(m.k==='p'){String(m.t).split('\n').forEach(par=>{wrap(par,CW,10.5,false).forEach(sx=>{need(15);T(MX,y+10.5,sx,10.5,false);y+=15;});if(!par)y+=6;});y+=8;}
     else if(m.k==='imgs'){const gw=(CW-12)/2;for(let i=0;i<m.L.length;i+=2){const row=m.L.slice(i,i+2),hs=row.map(im=>Math.min(gw*im.h/im.w,260)),rh=Math.max(...hs);need(rh+10);
         row.forEach((im,j)=>{const h=hs[j],w=h/(im.h/im.w);IM.push(im);const x=MX+j*(gw+12);cur.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(PH-y-h).toFixed(2)} cm /Im${IM.length} Do Q`);});y+=rh+12;}}
@@ -3068,7 +3073,7 @@ function pdfBuild(M){
   const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'});}
 function pdfShow(title,name){pdfName=name+'.pdf';pdfBlob=null;
   document.getElementById('pdf-t').textContent=title;document.getElementById('pdf-prev').innerHTML=document.getElementById('print-devis').innerHTML;
-  document.getElementById('pdf-st').textContent='';oM('m-pdf');}
+  document.getElementById('pdf-st').textContent='';oM('m-pdf');if(window.ctDocument)ctDocument();}
 function pdfDl(){const st=document.getElementById('pdf-st');try{pdfBlob=pdfBuild();}catch(e){st.textContent='⚠️ Création du PDF impossible : '+e.message+'. Utilisez « Imprimer » puis « Enregistrer au format PDF ».';return;}
   const u=URL.createObjectURL(pdfBlob),a=document.createElement('a');a.href=u;a.download=pdfName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);st.textContent='✅ '+pdfName+' téléchargé';}
 function dvPrint(){
@@ -3552,7 +3557,7 @@ async function rqChantier(id){const x=rqL.find(r=>r.id===id);if(!x)return;
   notif('✅ Chantier créé : le devis est prêt à remplir');rqDevis(x,c);}
 function rqReprendre(id){const x=rqL.find(r=>r.id===id),c=rqExist(x);if(!c){notif('Chantier introuvable');return;}rqDevis(x,c);}
 function rqRender(){const el=document.getElementById('rq-card');if(!el)return;rqCount();
-  const link=rqLink?`<div class="eq-box" style="margin-bottom:10px"><b style="font-size:13px">🔗 Votre lien de demande de devis</b><div class="dq-mut" style="margin:4px 0 8px;font-size:12px">Envoyez-le à vos clients : ils décrivent leurs travaux, joignent des photos, et la demande arrive ici.</div><input type="text" readonly value="${esc(rqUrl(rqLink.token))}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bdr);border-radius:8px;font-size:12px;margin-bottom:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="rqCopy()">📋 Copier le message</button><button class="btn btn-s btn-sm" onclick="rqShare()">✉️ Mail</button><button class="btn btn-s btn-sm" onclick="rqSms()">💬 SMS</button><button class="btn btn-s btn-sm" onclick="rqOff()">🔒 Désactiver</button></div></div>`
+  const link=rqLink?`<div class="eq-box" style="margin-bottom:10px"><b style="font-size:13px">🔗 Votre lien de demande de devis</b><div class="dq-mut" style="margin:4px 0 8px;font-size:12px">Envoyez-le à vos clients : ils décrivent leurs travaux, joignent des photos, et la demande arrive ici.</div><input type="text" readonly value="${esc((window.rqLienMetier||rqUrl)(rqLink.token))}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bdr);border-radius:8px;font-size:12px;margin-bottom:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-s btn-sm" onclick="rqCopy()">📋 Copier le message</button><button class="btn btn-s btn-sm" onclick="rqShare()">✉️ Mail</button><button class="btn btn-s btn-sm" onclick="rqSms()">💬 SMS</button><button class="btn btn-s btn-sm" onclick="rqOff()">🔒 Désactiver</button></div></div>`
     :`<div class="eq-box" style="margin-bottom:10px"><b style="font-size:13px">🔗 Lien de demande de devis</b><div class="dq-mut" style="margin:4px 0 8px;font-size:12px">Créez votre lien et envoyez-le à vos clients pour recevoir leurs demandes ici.</div><button class="btn btn-p btn-sm" onclick="rqMkLink()">Créer mon lien</button></div>`;
   const nT=rqL.filter(rqTodo).length,L=rqL.filter(x=>rqFil==='all'||rqTodo(x)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
   el.innerHTML=`<div class="card-title">📥 Demandes de devis</div><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn btn-sm ${rqFil==='todo'?'btn-p':'btn-s'}" onclick="rqFil='todo';rqRender()">À traiter (${nT})</button><button class="btn btn-sm ${rqFil==='all'?'btn-p':'btn-s'}" onclick="rqFil='all';rqRender()">Toutes (${rqL.length})</button></div>`+link+(L.length?L.map(x=>{const open=rqOpen===x.id,st=RQ_ST[x.statut]||RQ_ST.nouvelle;
@@ -3599,9 +3604,12 @@ async function rqPublic(){document.querySelectorAll('body > *').forEach(e=>{if(e
     <p class="dq-mut" style="font-size:12px">Indiquez au moins un téléphone ou un e-mail. Ces informations sont transmises uniquement à <b>${esc(info.entreprise||'l’entreprise')}</b>, pour répondre à votre demande de devis. Vous pouvez demander leur suppression à tout moment.</p>
     <button class="btn btn-p" style="width:100%;margin-top:8px;padding:12px;font-size:16px" onclick="rqSend()">Envoyer ma demande</button>`;
   window.rqPh=[];window.rqMet='';window.rqAns={};rqMetDraw();
+  if(new URLSearchParams(location.search).get('m')){const m=document.getElementById('rq-met');m.previousElementSibling.style.display=m.style.display='none';
+    const L=pb.querySelectorAll('label');L.forEach(l=>{if(l.textContent==='Adresse des travaux')l.textContent='Adresse';if(l.textContent==='Décrivez vos travaux')l.textContent='Décrivez votre besoin';});
+    document.getElementById('rq-tx').placeholder='Décrivez ce que vous souhaitez (vous pouvez dicter)';}
   document.getElementById('rq-ph').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';for(const f of F){if(window.rqPh.length>=3)break;try{window.rqPh.push((await shrinkP(f,1000,0.6)).d);}catch(err){notif('Photo illisible');}}document.getElementById('rq-pv').textContent=window.rqPh.length?'📷 '+window.rqPh.length+' photo'+(window.rqPh.length>1?'s':'')+' jointe'+(window.rqPh.length>1?'s':''):'';});}
 async function rqSend(){dictStop();const g=k=>document.getElementById(k).value.trim(),nom=g('rq-nom'),tx=g('rq-tx'),tel=g('rq-tel'),ml=g('rq-mail');
-  const texte=rqCompose(tx);if(!nom||!texte){notif('Indiquez votre nom et vos travaux');return;}if(!tel&&!ml){notif('Indiquez un téléphone ou un e-mail');return;}
+  const texte=rqCompose(tx);if(!nom||!texte){notif('Indiquez votre nom et votre besoin');return;}if(!tel&&!ml){notif('Indiquez un téléphone ou un e-mail');return;}
   const pb=document.getElementById('rq-pb');try{const r=await fetch(SB_URL+'/rest/v1/rpc/dv_envoyer',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:RQ_TOKEN,p_nom:nom,p_tel:tel,p_mail:ml,p_adresse:g('rq-ad'),p_delai:g('rq-dl'),p_budget:g('rq-bu'),p_texte:texte,p_photos:window.rqPh||[]})});
     if(!r.ok){const e=await r.text();throw new Error(/trop de demandes/.test(e)?'Trop de demandes aujourd’hui, réessayez demain.':/invalide/.test(e)?'Ce lien n’est plus valide.':'Envoi impossible, réessayez.');}
     pb.innerHTML='<h2 style="margin:0 0 8px">✅ Merci, c’est envoyé</h2><p>Votre demande a bien été transmise. L’entreprise vous répondra rapidement.</p>';}catch(e){notif(e.message);}}
@@ -4959,8 +4967,10 @@ document.getElementById('fi-sh').addEventListener('change',e=>{if(e.target.files
 const BTP='btp';
 const MT_G=[['Bâtiment',[['btp','Construction & BTP','Suivi de chantier complet','🏗️']]],
  ['Entreprises',[['Grossiste & Import','','',"📦"],['Fournisseurs & Fabricants','','','🏭'],['Fabrication & Artisanat','','','🛠️'],['Tech & Web','','','💻'],['Livraison & Mobilité','','','🚚']]],
+ ['Événements',[['Événementiel','','Devis avec votre marge','🎉']]],
  ['Logement et équipes',[['Conciergerie','','','🔑'],['Ménage','','','🧽'],['Maintenance','','','🔧'],['Linge','','','🧺'],['Photo & vidéo','','','📷'],['Extérieur','','','🌿'],['Installation','','','📦'],['Déménagement','','','🚛']]]];
 const MT_T={
+ 'Événementiel':[['Date de l’événement','Lieu','Nombre d’invités','Acompte demandé'],['Salle','Traiteur','Animation et musique','Fleurs et décoration','Organisation (honoraires)']],
  'Grossiste & Import':[['Référence produit','Quantité','Conditionnement','Pays d’origine'],['Marchandise','Transport','Douane']],
  'Fournisseurs & Fabricants':[['Produit à fabriquer','Quantité minimale','Matière','Échantillon voulu'],['Échantillon','Production','Livraison']],
  'Fabrication & Artisanat':[['Technique','Quantité','Dimensions','Fichier ou modèle fourni'],['Préparation','Fabrication','Matière']],
@@ -4982,6 +4992,7 @@ const mtFranchise=()=>entGet().tva==='ae';
 function mtTot(d){let ht=0,tva=0;const by={};d.lignes.forEach(l=>{const m=mtNum(l.qte)*mtNum(l.pu);ht+=m;if(!mtFranchise()){const v=m*l.tva/100;tva+=v;if(v)by[l.tva]=(by[l.tva]||0)+v;}});return{ht,tva,ttc:ht+tva,by};}
 // ── Mes tarifs et Mes achats : propres à chaque métier hors BTP (aucun prix imposé) ──
 const MT_P={ // [prestations [nom, unité], catégories d'achats, stock utile]
+ 'Événementiel':[[['Organisation (honoraires)','forfait'],['Coordination le jour J','forfait'],['Heure de conseil','heure']],['Décoration','Matériel','Consommables'],false],
  'Grossiste & Import':[[['Marchandise','unité'],['Transport','envoi'],['Douane','dossier']],['Marchandise','Emballage','Transport'],true],
  'Fournisseurs & Fabricants':[[['Échantillon','pièce'],['Production','pièce'],['Livraison','envoi']],['Matière première','Composants','Emballage'],true],
  'Fabrication & Artisanat':[[['Préparation','heure'],['Fabrication','pièce'],['Matière','unité']],['Matière première','Consommables','Outillage'],true],
@@ -5149,5 +5160,7 @@ function mtTool(p,on){db.masque=(db.masque||[]).filter(x=>x!==p);if(!on)db.masqu
 if(CR_TOKEN)crPublic();else if(RQ_TOKEN)rqPublic();else if(DEMO)renderList();else authBoot();
 </script>
 <div id="print-devis"></div>
+<script src="evenement.js"></script>
+<script src="retour.js"></script>
 </body>
 </html>
