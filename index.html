@@ -503,7 +503,7 @@ body.hors-btp #bnav [data-p="list"],body.hors-btp #hList{display:none!important}
   <button data-p="devis" onclick="nav('devis')"><span class="ni">📝</span>Devis<b id="rq-nav" style="color:#c0392b"></b></button>
   <button data-p="shop" onclick="nav('shop')"><span class="ni">🛒</span>Shopping pro</button>
   <button data-p="fact" onclick="nav('fact')"><span class="ni">🧾</span>Factures</button>
-  <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Prix et stock</button>
+  <button data-p="grille" onclick="nav('grille')"><span class="ni">💰</span>Tarifs et achats</button>
   <button data-p="reg" onclick="nav('reg')"><span class="ni">⚙️</span>Mon espace</button>
   <button id="hTrash" title="Corbeille" onclick="trashOpen()"><span class="ni">🗑️</span><span>Corbeille<span id="hTrashN"></span></span></button>
 </nav>
@@ -619,7 +619,7 @@ body.hors-btp #bnav [data-p="list"],body.hors-btp #hList{display:none!important}
 
 <!-- MA GRILLE -->
 <div class="page" id="page-grille">
-  <div class="list-hdr"><div class="pg-title">Prix et stock</div><span id="px-n" class="badge b-neu"></span></div>
+  <div class="list-hdr"><div class="pg-title">Tarifs et achats</div><span id="px-n" class="badge b-neu"></span></div>
   <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="gt-p" onclick="gtTab('p')">🔨 Main d'œuvre</button><button class="btn btn-s btn-sm" id="gt-d" onclick="gtTab('d')">🧱 Fournitures</button><button class="btn btn-s btn-sm" id="gt-i" onclick="gtTab('i')">📦 Stock</button><button class="btn btn-s btn-sm" id="gt-r" onclick="gtTab('r')">📇 Fournisseurs et artisans</button><button class="btn btn-s btn-sm" id="gt-b" onclick="gtTab('b')">⭐ Bons plans / À éviter</button></div>
   <div class="card" id="pd-card" style="display:none">
     <div class="px-top"><input type="search" id="pd-q" placeholder="🔍 Rechercher (ex. peinture)" oninput="shList()"></div>
@@ -685,7 +685,7 @@ body.hors-btp #bnav [data-p="list"],body.hors-btp #hList{display:none!important}
   </div>
   <div class="card">
     <div class="card-title">📦 Mes produits</div>
-    <p class="reg-h">Vos produits enregistrés sont maintenant dans <b>Prix et stock</b>, onglet Fournitures.</p>
+    <p class="reg-h">Vos produits enregistrés sont maintenant dans <b>Tarifs et achats</b>, onglet Fournitures.</p>
     <button class="btn btn-s btn-sm" onclick="nav('grille');gtTab('d')">📦 Voir mes produits</button>
   </div>
 </div>
@@ -761,14 +761,14 @@ body.hors-btp #bnav [data-p="list"],body.hors-btp #hList{display:none!important}
       <details class="faq-q"><summary>Comment suivre les acomptes ?</summary><p>Dans le chantier, encart « Encaissements ». Vous pouvez planifier un acompte : un rappel s’affiche 2 jours avant, avec un message à envoyer vous-même au client.</p></details>
       <details class="faq-q"><summary>Est-ce compatible avec la facturation électronique ?</summary><p>ChantierTrack n’est pas une plateforme agréée de facturation électronique. L’export CSV sert au suivi ; il ne constitue pas une facture électronique.</p></details>
     </details>
-    <details class="faq-g"><summary>🛒 Shopping pro et 💰 Prix et stock</summary>
+    <details class="faq-g"><summary>🛒 Shopping pro et 💰 Tarifs et achats</summary>
       <details class="faq-q"><summary>À quoi sert « Shopping pro » ?</summary><p>À chercher un produit chez un fournisseur et à l’enregistrer, à la main ou à partir d’une capture d’écran.</p></details>
-      <details class="faq-q"><summary>À quoi sert « Prix et stock » ?</summary><p>À garder vos prix, repris dans vos devis, et le répertoire de vos fournisseurs et artisans.</p></details>
+      <details class="faq-q"><summary>À quoi sert « Tarifs et achats » ?</summary><p>À garder vos prix, repris dans vos devis, et le répertoire de vos fournisseurs et artisans.</p></details>
     </details>
     <details class="faq-g"><summary>🔒 Compte, IA et données</summary>
       <details class="faq-q"><summary>L’utilisation de l’IA est-elle limitée ?</summary><p>Oui, à un nombre de lectures et de générations par mois : 5 avec un compte gratuit, 50 avec un abonnement. Au-delà, vous pouvez toujours saisir à la main.</p></details>
       <details class="faq-q"><summary>La dictée ne fonctionne pas.</summary><p>Autorisez le micro pour le site. La dictée dépend du navigateur : essayez Chrome, Edge ou Safari.</p></details>
-      <details class="faq-q"><summary>Comment noter un fournisseur, un artisan ou un produit, et les mettre sur liste noire ?</summary><p>Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit : étoiles, étiquettes (qualité, ponctualité…), statut (Favori, Correct, À surveiller, Liste noire) et commentaire dicté si vous voulez. La note vaut pour tous vos chantiers. Prix et stock puis « ⭐ Bons plans / À éviter » les regroupe. Vous êtes averti si vous choisissez quelqu’un de la liste noire, et vos produits favoris passent en premier dans les suggestions vocales. Ces notes restent pour vous : jamais sur un devis ni dans un message envoyé.</p></details>
+      <details class="faq-q"><summary>Comment noter un fournisseur, un artisan ou un produit, et les mettre sur liste noire ?</summary><p>Touchez « ⭐ Noter » sur un fournisseur, un artisan, une personne en main d’œuvre ou un produit : étoiles, étiquettes (qualité, ponctualité…), statut (Favori, Correct, À surveiller, Liste noire) et commentaire dicté si vous voulez. La note vaut pour tous vos chantiers. Tarifs et achats puis « ⭐ Bons plans / À éviter » les regroupe. Vous êtes averti si vous choisissez quelqu’un de la liste noire, et vos produits favoris passent en premier dans les suggestions vocales. Ces notes restent pour vous : jamais sur un devis ni dans un message envoyé.</p></details>
       <details class="faq-q"><summary>Un produit est dans la mauvaise rubrique, comment le déplacer ?</summary><p>Dans « Fournitures », ouvrez la rubrique, puis sur le produit touchez la liste « 📂 » sous son nom et choisissez la bonne rubrique. Il y reste ensuite.</p></details>
       <details class="faq-q"><summary>Où sont passés « Mes prix » ?</summary><p>L’onglet s’appelle maintenant « Main d’œuvre » : il ne garde que vos prix de pose. Les fournitures sont dans « Fournitures » (ancien « Produits ») : ouvrez une rubrique pour voir l’estimation du pro (modifiable) puis la liste de vos produits de cette rubrique. Touchez les étoiles ou le ⛔ à côté d’un nom pour relire la note et le motif.</p></details>
       <details class="faq-q"><summary>Comment récupérer mes données ?</summary><p>« Mon compte et mes données » puis « Exporter mes données ». Pour un seul chantier, utilisez « Dossier » en haut du chantier. Téléchargez aussi les PDF de vos devis et factures.</p></details>
@@ -2915,7 +2915,7 @@ function dvRender(){
     const hasF=l.fo[dqG]>0||l.fo.eco>0||l.fo.std>0||l.fo.prem>0;
     h+=`<div class="dq-l ${l.on?'':'off'}">
       <div class="dq-l1"><input type="checkbox" class="dq-ck" ${l.on?'checked':''} onchange="dvSet(${i},'on',this.checked)" title="Inclure cette ligne"><input class="dq-des" placeholder="Nom de la ligne (ex. Remplacement prise)" value="${esc(l.designation)}" onchange="dvSet(${i},'designation',this.value)"><button class="dq-x" onclick="dvDel(${i})" title="Supprimer">✕</button></div>
-      ${l.src==='grille'?'<span class="src g">📗 Prix et stock</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
+      ${l.src==='grille'?'<span class="src g">📗 Tarifs et achats</span>':l.src==='fournisseur'?'<span class="src f">🧾 Prix fournisseur</span>':l.src==='ia'?'<span class="src ia">🤖 Estimé par l\'IA</span>':''}
       ${l.produit?`<div class="dq-gm">${l.produit.img?`<img class="dq-th" src="data:image/jpeg;base64,${l.produit.img}" alt="" onclick="this.classList.toggle('big')">`:''}🛒 ${l.produit.url?`<a href="${esc(l.produit.url)}" target="_blank" rel="noopener">${esc(prodTxt(l)||'Voir le produit')}</a>`:esc(prodTxt(l,1))}${l.produit.prix?` <span class="dq-mut">· ${prodPrix(l.produit)}</span>`:''}</div>`:l.gamme[dqG]&&l.fourni?`<div class="dq-gm">${esc(l.gamme[dqG])}</div>`:''}
       <div style="margin:6px 0 2px"><button class="dq-pb" onclick="dvxOpen(${i})">🎤 Modifier par la voix</button></div>
       ${orgBadge(l.origine||(l.produit&&l.produit.origine),l)}
@@ -4452,7 +4452,7 @@ async function dvxRun(){dictStop();const i=dvxI,l=dq.lignes[i],t=gv('dvx-tx');if
   if(d.produit){const pr=d.produit,q=(pr.mots||[]).join(' ')+' '+t,L=dvxSearch(q,pr.ref,+pr.prix||0);
     L.sort((a,b)=>rtRank('prod',a.nom)-rtRank('prod',b.nom));
     if(L.length)h+='<div><b>🛒 Produits de Mes produits</b> — touchez celui que vous voulez :</div>'+L.map(p=>`<button class="dq-pb" style="display:block;width:100%;text-align:left;margin:5px 0;padding:8px" onclick="dvxPick('${p.id}')"><span style="${rtRank('prod',p.nom)===3?'text-decoration:line-through':''}">${rtRank('prod',p.nom)===0?'⭐ ':''}${esc(p.nom)}</span>${rtBadge('prod',p.nom)}<br><span class="dq-mut">${p.ref?'réf. '+esc(p.ref)+' · ':''}${p.fournisseur?esc(p.fournisseur)+' · ':''}${fmt(p.ttc||0)} TTC</span></button>`).join('');
-    else h+='<div class="dq-mut">Aucun produit correspondant dans Mes produits. Précisez la référence, la marque ou le type de produit, ou ajoutez-le dans Prix et stock.</div>';}
+    else h+='<div class="dq-mut">Aucun produit correspondant dans Mes produits. Précisez la référence, la marque ou le type de produit, ou ajoutez-le dans Tarifs et achats.</div>';}
   if(!done.length&&!d.produit)h+='<div class="dq-mut">'+esc(d.remarque||'Je n\'ai rien compris de modifiable. Précisez : quantité, prix, nom ou produit.')+'</div>';
   if(aiErr)h+='<div class="dq-mut" style="margin-top:6px">Assistant indisponible ('+esc(aiErr)+') : recherche simple dans Mes produits seulement.</div>';
   R.innerHTML=h;go.disabled=false;}
@@ -4807,7 +4807,7 @@ function tkKeep(id){const t=tkList().find(x=>x.id===id);if(!t)return;let add=0,u
     const pr={id:uid(),nom:l.des,ref:l.ref||'',unite:l.unite||'u',ht,ttc,tva,url:'',fournisseur:t.fournisseur||'',img:'',src:'ticket',date:t.date};
     const old=shData().prods.find(x=>shProdKey(x)===shProdKey(pr));
     if(old){if(Math.abs(old.ttc-ttc)>0.004){old.ttc=ttc;old.ht=ht;old.tva=tva;upd++;}if(l.ref&&!old.ref)old.ref=l.ref;}else{shData().prods.unshift(pr);add++;}});
-  sv();shList();notif('📦 '+add+' produit(s) ajouté(s)'+(upd?', '+upd+' prix mis à jour':'')+(skip?' · '+skip+' ligne(s) de frais ignorée(s)':'')+' · voir Prix et stock > Produits');}
+  sv();shList();notif('📦 '+add+' produit(s) ajouté(s)'+(upd?', '+upd+' prix mis à jour':'')+(skip?' · '+skip+' ligne(s) de frais ignorée(s)':'')+' · voir Tarifs et achats > Produits');}
 // ═══ INVENTAIRE (reste des tickets) ═══
 const invFr=ts=>new Date(ts).toLocaleDateString('fr-FR');
 function invUse(l){return(l.use||[]).slice().sort((a,b)=>a.at-b.at).map(u=>{const c=db.chantiers.find(x=>x.id===u.cid),d=u.devisId?(db.devis||[]).find(x=>x.id===u.devisId):(c?dvOfC(c):null);
@@ -4967,7 +4967,7 @@ document.getElementById('fi-sh').addEventListener('change',e=>{if(e.target.files
 const BTP='btp';
 const MT_G=[['Bâtiment',[['btp','Construction & BTP','Suivi de chantier complet','🏗️']]],
  ['Entreprises',[['Grossiste & Import','','',"📦"],['Fournisseurs & Fabricants','','','🏭'],['Fabrication & Artisanat','','','🛠️'],['Tech & Web','','','💻'],['Livraison & Mobilité','','','🚚']]],
- ['Événements',[['Événementiel','','Devis avec votre marge','🎉']]],
+ ['Événements',[['Événementiel','','','🎉']]],
  ['Logement et équipes',[['Conciergerie','','','🔑'],['Ménage','','','🧽'],['Maintenance','','','🔧'],['Linge','','','🧺'],['Photo & vidéo','','','📷'],['Extérieur','','','🌿'],['Installation','','','📦'],['Déménagement','','','🚛']]]];
 const MT_T={
  'Événementiel':[['Date de l’événement','Lieu','Nombre d’invités','Acompte demandé'],['Salle','Traiteur','Animation et musique','Fleurs et décoration','Organisation (honoraires)']],
@@ -4984,7 +4984,7 @@ const MT_T={
  'Extérieur':[['Surface du terrain','Type d’entretien','Fréquence'],['Entretien','Évacuation des déchets','Produits']],
  'Installation':[['Personnes à installer','Ville d’arrivée','Meubles à prévoir'],['Accompagnement','Ameublement','Démarches']],
  'Déménagement':[['Adresse d’arrivée','Volume en m³','Étage et ascenseur'],['Transport','Manutention','Emballage']]};
-const MT_OUT=[['fact','Factures'],['grille','Prix et stock']];
+const MT_OUT=[['fact','Factures'],['grille','Tarifs et achats']];
 let mtCur=null;
 const mtOther=()=>!!(db.metier&&db.metier!==BTP&&MT_T[db.metier]);
 const mtNum=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0;};
@@ -5025,8 +5025,22 @@ function mtTarifs(){const [,cats]=MT_P[db.metier];
   if(mtOng==='stock'){c=mtAchL().filter(a=>a.nom).length?mtAchL().map((a,k)=>!a.nom?'':`<div class="mt-l"><b>${esc(a.nom)}</b><div class="mt-l3"><label>En stock${champ('mtAchL()',k,'stock',a.stock,'0','inputmode="decimal"')}</label><label>Alerte sous${champ('mtAchL()',k,'mini',a.mini||'','0','inputmode="decimal"')}</label></div>${a.mini&&+a.stock<=+a.mini?'<div style="color:#b3261e;font-size:12px">À racheter</div>':''}</div>`).join(''):`<div class="dq-mut">Ajoutez d’abord vos articles dans « ${esc(MT_LIB[db.metier])} ».</div>`;}
   if(mtOng==='four'){const L="mtListe('fours')";c=mtListe('fours').map((f,k)=>`<div class="mt-l"><div class="mt-l1">${champ(L,k,'nom',f.nom,'Nom')}${x(L,k)}</div><div class="mt-l3"><label>Téléphone${champ(L,k,'tel',f.tel,'','inputmode="tel"')}</label><label>Site ou e-mail${champ(L,k,'site',f.site,'')}</label></div></div>`).join('')+plus(L,"{nom:'',tel:'',site:''}",'Ajouter un fournisseur');}
   if(mtOng==='avis'){const L="mtListe('avis')";c=mtListe('avis').map((v,k)=>`<div class="mt-l"><div class="mt-l1">${champ(L,k,'nom',v.nom,'Fournisseur, produit, outil…')}${x(L,k)}</div><select onchange="${L}[${k}].avis=this.value;sv()"><option value="bon"${v.avis==='bon'?' selected':''}>⭐ Bon plan</option><option value="non"${v.avis==='non'?' selected':''}>⛔ À éviter</option></select>${champ(L,k,'note',v.note,'Pourquoi ?')}</div>`).join('')+plus(L,"{nom:'',avis:'bon',note:''}",'Ajouter un avis');}
-  document.getElementById('page-mtg').innerHTML=`<div class="list-hdr"><div class="pg-title">Prix et stock</div></div><div class="dq-mut" style="margin-bottom:10px">${esc(db.metier)} · vos prix HT, reportés dans vos devis.</div><button class="btn btn-s btn-sm" style="margin-bottom:10px" onclick="mtCherche(false)">🔎 Chercher un produit ou un fournisseur</button><div class="mt-o">${O.map(([k,n])=>`<button class="btn btn-sm ${k===mtOng?'btn-p':'btn-s'}" onclick="mtAller('${k}')">${esc(n)}</button>`).join('')}</div>`+c;
+  document.getElementById('page-mtg').innerHTML=`<div class="list-hdr"><div class="pg-title">Tarifs et achats</div></div><div class="dq-mut" style="margin-bottom:10px">${esc(db.metier)} · vos prix HT, reportés dans vos devis.</div><button class="btn btn-s btn-sm" style="margin-bottom:10px" onclick="mtCherche(false)">🔎 Chercher un produit ou un fournisseur</button>${mfCarte()}<div class="mt-o">${O.map(([k,n])=>`<button class="btn btn-sm ${k===mtOng?'btn-p':'btn-s'}" onclick="mtAller('${k}')">${esc(n)}</button>`).join('')}</div>`+c;
   mtPage('mtg','grille');}
+// Même recherche chez un fournisseur qu'en BTP, avec des enseignes adaptées au métier.
+const MF={amazon:['Amazon','https://www.amazon.fr/','https://www.amazon.fr/s?k={q}'],metro:['Metro','https://www.metro.fr/'],leroy:['Leroy Merlin','https://www.leroymerlin.fr/','https://www.leroymerlin.fr/search?q={q}'],casto:['Castorama','https://www.castorama.fr/','https://www.castorama.fr/search?term={q}'],mano:['ManoMano','https://www.manomano.fr/','https://www.manomano.fr/recherche/{q}'],raja:['Raja (emballage)','https://www.raja.fr/'],bureau:['Bureau Vallée','https://www.bureau-vallee.fr/'],ldlc:['LDLC','https://www.ldlc.com/'],darty:['Darty','https://www.darty.com/'],ikea:['IKEA','https://www.ikea.com/fr/fr/'],truffaut:['Truffaut','https://www.truffaut.com/'],gamm:['Gamm vert','https://www.gammvert.fr/'],norauto:['Norauto','https://www.norauto.fr/'],photo:['Digit-Photo','https://www.digit-photo.com/'],nisbets:['Nisbets (réception)','https://www.nisbets.fr/'],vista:['Vistaprint','https://www.vistaprint.fr/']};
+const MF_M={'Événementiel':['metro','nisbets','vista','amazon'],'Ménage':['metro','leroy','amazon'],'Linge':['metro','darty','amazon'],'Conciergerie':['ikea','metro','amazon'],'Maintenance':['leroy','casto','mano','amazon'],'Extérieur':['gamm','truffaut','leroy','mano'],'Installation':['ikea','leroy','amazon'],'Déménagement':['raja','leroy','amazon'],'Photo & vidéo':['photo','ldlc','amazon'],'Tech & Web':['ldlc','darty','amazon'],'Livraison & Mobilité':['norauto','raja','amazon'],'Fabrication & Artisanat':['mano','leroy','amazon'],'Fournisseurs & Fabricants':['raja','mano','amazon'],'Grossiste & Import':['metro','raja','amazon']};
+let mfCur='',mfQ='';
+function mfSites(){return (MF_M[db.metier]||['metro','amazon']).map(k=>({id:k,nm:MF[k][0],home:MF[k][1],tpl:MF[k][2]})).concat(mtListe('sites'));}
+function mfSite(){return mfSites().find(x=>x.id===mfCur)||mfSites()[0];}
+function mfGo(accueil){const x=mfSite(),q=mfQ.trim();if(accueil||!q)return shOpen(x.home);
+  shOpen(x.tpl?x.tpl.replace('{q}',encodeURIComponent(q)):'https://www.google.com/search?q='+encodeURIComponent(q+' site:'+new URL(x.home).hostname.replace(/^www\./,'')));}
+function mfAjout(){const n=document.getElementById('mf-nm').value.trim(),u=shUrl(document.getElementById('mf-url').value);if(!n||!u){notif('Indiquez le nom et le site');return;}const id=uid();mtListe('sites').push({id,nm:n,home:u});mfCur=id;sv();mtTarifs();}
+function mfCarte(){const x=mfSite();return `<div class="card"><div class="card-title">🔎 Chercher chez un fournisseur</div>
+  <div class="fg"><label>Fournisseur</label><select onchange="mfCur=this.value">${mfSites().map(s=>`<option value="${esc(s.id)}"${s.id===x.id?' selected':''}>${esc(s.nm)}</option>`).join('')}</select></div>
+  <div class="fg"><label>Produit ou référence</label><input value="${esc(mfQ)}" placeholder="Ex. : nom du produit ou référence" oninput="mfQ=this.value" onkeydown="if(event.key==='Enter')mfGo()"></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="mfGo()">🔎 Chercher</button><button class="btn btn-s btn-sm" onclick="mfGo(true)">🏬 Ouvrir le site</button></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:12px">⚙️ Ajouter un fournisseur</summary><div class="fg" style="margin-top:8px"><label>Nom</label><input id="mf-nm" placeholder="Nom"></div><div class="fg"><label>Site</label><input id="mf-url" placeholder="www.exemple.fr"></div><button class="btn btn-s btn-sm" onclick="mfAjout()">+ Ajouter à la liste</button></details></div>`;}
 function mtArticle(ci){mtAchL().push({id:uid(),cat:MT_P[db.metier][1][ci],nom:'',fourn:'',ref:'',pu:'',stock:''});sv();mtTarifs();}
 async function mtSuppr(L,k,redessine){if(!await uiConfirm('Supprimer cette ligne ?',{ok:'Supprimer'}))return;L.splice(k,1);sv();redessine();}
 function mtDepuis(id){const t=mtTarifL().find(x=>x.id===id);if(!t)return;mtCur.lignes.push({nom:t.nom,detail:t.unite?'Unité : '+t.unite:'',qte:'1',pu:t.pu,tva:20});mtForm();}

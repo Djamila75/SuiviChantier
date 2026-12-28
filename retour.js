@@ -29,8 +29,7 @@
   let n = 0, prevu = false, restaure = false;
   function habille() {
     bRet.style.visibility = n > 0 || curPg !== accueil() ? '' : 'hidden';
-    const nom = !db.metier || db.metier === BTP ? 'Construction & BTP' : db.metier;
-    bMet.textContent = '🧭 ' + nom + ' ▾';
+    bMet.textContent = '☰ Menu';
   }
   function noter() {
     prevu = false;
